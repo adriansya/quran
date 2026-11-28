@@ -16,9 +16,11 @@ Keterangan kolom:
 
 ## Harf حَرْفٌ (32 kata · 36,7%)
 
+**Harf** (حَرْفٌ) adalah kata tugas: kata yang tidak punya arti lengkap kalau berdiri sendiri, tetapi menghubungkan dan memberi makna pada kata lain, seperti "dan", "dari", "tidak". Jumlahnya sedikit, tetapi paling sering muncul, sehingga paling cepat menaikkan pemahaman.
+
 ### Kata sambung (10 kata · 15,6%)
 
-_dan, lalu, atau, bahkan, bahwa, kecuali, agar_
+Kata yang menghubungkan kata atau kalimat: "dan", "lalu", "kemudian", "atau", "bahkan", "bahwa", "kecuali", "agar". Dalam nahwu sebagian besar disebut **harf 'athf** (حَرْفُ عَطْفٍ, huruf penghubung). وَ dan فَ ditulis menempel pada kata sesudahnya.
 
 | No. | Kata | Arti | × |
 |---|---|---|---|
@@ -35,7 +37,7 @@ _dan, lalu, atau, bahkan, bahwa, kecuali, agar_
 
 ### Kata depan (9 kata · 13,6%)
 
-_dari, di, ke, untuk, dengan_
+Kata yang diletakkan di depan kata benda untuk menunjukkan tempat, arah, asal, atau tujuan: "dari", "di", "ke", "atas", "untuk", "dengan". Dalam nahwu disebut **harf jar** (حَرْفُ جَرٍّ), karena kata benda sesudahnya dibaca kasrah (majrur). لِ، بِ، كَ ditulis menempel.
 
 | No. | Kata | Arti | × |
 |---|---|---|---|
@@ -51,7 +53,7 @@ _dari, di, ke, untuk, dengan_
 
 ### Kata keterangan (7 kata · 5,5%)
 
-_sungguh, telah, tidak, belum, akan_
+Kata yang memberi warna pada kalimat: **penegas** ("sesungguhnya", "sungguh", "telah"), **ingkar** atau peniadaan ("tidak", "belum", "tidak akan"; dalam nahwu disebut **harf nafy**, حَرْفُ نَفْيٍ), dan penanda masa depan (سَ = "akan").
 
 | No. | Kata | Arti | × |
 |---|---|---|---|
@@ -65,7 +67,7 @@ _sungguh, telah, tidak, belum, akan_
 
 ### Kata tanya, syarat & seru (6 kata · 2,0%)
 
-_apakah, bagaimana, jika, seandainya, wahai_
+Kata untuk **bertanya** ("apakah", "bagaimana"; dalam nahwu **istifham**, اسْتِفْهَامٌ), membuat **pengandaian** ("jika", "seandainya"; dalam nahwu **syarth**, شَرْطٌ), dan **memanggil** ("wahai"; dalam nahwu **nida'**, نِدَاءٌ).
 
 | No. | Kata | Arti | × |
 |---|---|---|---|
@@ -78,11 +80,11 @@ _apakah, bagaimana, jika, seandainya, wahai_
 
 ## Isim اسْمٌ (98 kata · 25,2%)
 
+**Isim** (اسْمٌ) adalah kata yang menunjuk orang, benda, tempat, waktu, sifat, atau nama, dan tidak terikat waktu. Dalam bahasa Indonesia mencakup kata benda, kata ganti, kata sifat, dan sebagian kata keterangan. Isim ditulis dalam bentuk tunggal (mufrad); bentuk jamak dan lainnya ikut terhitung.
+
 ### Kata ganti orang (13 kata · 3,3%)
 
-_dia, kamu, kami, mereka_
-
-Setiap kata ganti punya dua bentuk dengan arti sama: **terpisah** (berdiri sendiri) dan **bersambung** (menempel di akhir kata, ditandai ـ). هُمْ ditulis sama dalam kedua bentuk, jadi dihitung satu kata.
+Kata pengganti orang: dia, kamu, kalian, aku, kami, mereka. Dalam nahwu disebut **dhamir** (ضَمِيرٌ). Setiap kata ganti punya dua bentuk dengan arti sama: **terpisah** (berdiri sendiri, dhamir munfashil) dan **bersambung** (menempel di akhir kata, dhamir muttashil, ditandai ـ). هُمْ ditulis sama dalam kedua bentuk, jadi dihitung satu kata.
 
 | No. | Orang | Terpisah | Bersambung | Contoh | × |
 |---|---|---|---|---|---|
@@ -96,7 +98,7 @@ Setiap kata ganti punya dua bentuk dengan arti sama: **terpisah** (berdiri sendi
 
 ### Kata tunjuk (3 kata · 0,9%)
 
-_ini, itu_
+Kata untuk menunjuk sesuatu: "ini", "itu", "mereka itu". Dalam nahwu disebut **isim isyarah** (اسْمُ إِشَارَةٍ).
 
 | No. | Kata | Arti | × |
 |---|---|---|---|
@@ -106,7 +108,7 @@ _ini, itu_
 
 ### Kata penghubung (4 kata · 4,5%)
 
-_yang, siapa, apa_
+Kata "yang" untuk menyambung dengan keterangan sesudahnya, misalnya "orang-orang yang beriman". Dalam nahwu disebut **isim maushul** (اسْمٌ مَوْصُولٌ). مَا dan مَنْ juga sering berarti "apa" dan "siapa".
 
 | No. | Kata | Arti | × |
 |---|---|---|---|
@@ -117,7 +119,7 @@ _yang, siapa, apa_
 
 ### Nama (3 kata · 3,0%)
 
-_Allah, nama nabi, dll._
+Nama diri: nama Allah, nabi, dan makhluk tertentu. Dalam nahwu disebut **isim 'alam** (اسْمُ عَلَمٍ).
 
 | No. | Kata | Arti | × |
 |---|---|---|---|
@@ -127,7 +129,7 @@ _Allah, nama nabi, dll._
 
 ### Sifat-sifat Allah (10 kata · 0,8%)
 
-_Maha …_
+Sifat-sifat Allah yang paling sering disebut di Al-Qur'an, bagian dari **Asmaul Husna** (الْأَسْمَاءُ الْحُسْنَى, nama-nama Allah yang indah). Kebanyakan berpola **shighah mubalaghah** (صِيغَةُ مُبَالَغَةٍ), bentuk yang berarti "sangat" atau "Maha". Sering muncul di akhir ayat, misalnya عَلِيمٌ حَكِيمٌ.
 
 | No. | Kata | Arti | × |
 |---|---|---|---|
@@ -144,7 +146,7 @@ _Maha …_
 
 ### Keterangan waktu (5 kata · 1,3%)
 
-_ketika, sebelum, sesudah_
+Kata yang menunjukkan waktu: "ketika", "apabila", "sebelum", "sesudah". Dalam nahwu disebut **zharaf zaman** (ظَرْفُ زَمَانٍ).
 
 | No. | Kata | Arti | × |
 |---|---|---|---|
@@ -156,7 +158,7 @@ _ketika, sebelum, sesudah_
 
 ### Keterangan tempat (4 kata · 0,8%)
 
-_antara, di sisi, bersama_
+Kata yang menunjukkan tempat atau posisi: "antara", "di sisi", "bersama", "selain". Dalam nahwu disebut **zharaf makan** (ظَرْفُ مَكَانٍ).
 
 | No. | Kata | Arti | × |
 |---|---|---|---|
@@ -167,7 +169,7 @@ _antara, di sisi, bersama_
 
 ### Kata sifat (7 kata · 0,9%)
 
-_baik, besar, pertama, lebih …_
+Kata yang menerangkan keadaan: "baik", "saleh", "jelas", "agung", "pertama", "lebih banyak". Termasuk **isim tafdhil** (اسْمُ تَفْضِيلٍ), yaitu bentuk "lebih …" atau "paling …" seperti أَكْثَرُ.
 
 | No. | Kata | Arti | × |
 |---|---|---|---|
@@ -181,7 +183,7 @@ _baik, besar, pertama, lebih …_
 
 ### Kata jumlah (3 kata · 0,7%)
 
-_setiap, sebagian, selain_
+Kata yang menunjukkan jumlah atau batasan: "setiap/semua", "sebagian", "selain".
 
 | No. | Kata | Arti | × |
 |---|---|---|---|
@@ -191,7 +193,7 @@ _setiap, sebagian, selain_
 
 ### Kata seru (1 kata · 0,2%)
 
-_wahai_
+Kata panggilan "wahai" yang selalu diikuti kata benda ber-al, seperti يَا أَيُّهَا النَّاسُ (wahai manusia).
 
 | No. | Kata | Arti | × |
 |---|---|---|---|
@@ -199,7 +201,7 @@ _wahai_
 
 ### Kata benda: orang & makhluk (18 kata · 4,0%)
 
-_Tuhan, rasul, manusia, hamba_
+Sebutan untuk Tuhan, manusia, malaikat, dan kelompok orang: "Tuhan", "rasul", "kaum", "hamba", "orang beriman". Sebagian berpola **isim fa'il** (اسْمُ فَاعِلٍ, sebutan pelaku), misalnya مُؤْمِنٌ "orang yang beriman".
 
 | No. | Kata | Arti | × |
 |---|---|---|---|
@@ -224,7 +226,7 @@ _Tuhan, rasul, manusia, hamba_
 
 ### Kata benda: benda & hal (27 kata · 4,9%)
 
-_bumi, hari, kitab, rahmat_
+Benda nyata (bumi, langit, api, tangan) dan hal yang abstrak (rahmat, ilmu, agama, petunjuk). Sebagian berupa **masdar** (مَصْدَرٌ), yaitu kata benda yang berasal dari kata kerja, misalnya قَوْلٌ "perkataan" dari قَالَ "berkata".
 
 | No. | Kata | Arti | × |
 |---|---|---|---|
@@ -258,11 +260,11 @@ _bumi, hari, kitab, rahmat_
 
 ## Fi'il فِعْلٌ (30 kata · 8,7%)
 
+**Fi'il** (فِعْلٌ) adalah kata kerja: kata yang menunjukkan perbuatan atau kejadian yang terikat waktu (lampau, sekarang, atau perintah).
+
 ### Kata kerja (30 kata · 8,7%)
 
-_berkata, mengetahui, menjadikan, adalah_
-
-Ditulis madhi – mudhari'. Satu kata kerja mewakili **semua bentuknya**: madhi (lampau), mudhari' (sekarang/akan datang), dan amr (perintah), termasuk perubahan untuk dia/kamu/mereka. Jumlah kemunculan (×) sudah menghitung semuanya. Contoh: قَالَ mencakup قَالُوا، يَقُولُ، نَقُولُ، قُلْ، قُولُوا; كَانَ mencakup يَكُونُ، كَانُوا، كُنْ.
+Kata yang menunjukkan perbuatan. Ditulis dalam dua bentuk: **madhi** (مَاضٍ, lampau) – **mudhari'** (مُضَارِعٌ, sekarang/akan datang). Satu kata kerja mewakili **semua bentuknya**: madhi, mudhari', dan **amr** (أَمْرٌ, perintah), termasuk perubahan untuk dia/kamu/mereka. Jumlah kemunculan (×) sudah menghitung semuanya. Contoh: قَالَ mencakup قَالُوا، يَقُولُ، نَقُولُ، قُلْ، قُولُوا. Termasuk juga كَانَ "adalah/ada" dan لَيْسَ "bukan" (dalam nahwu disebut **fi'il naqish**, kata kerja bantu).
 
 | No. | Kata | Arti | × |
 |---|---|---|---|
