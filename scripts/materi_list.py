@@ -40,7 +40,7 @@ GROUPS = {
           ("Kata jumlah", "setiap, sebagian, selain"), ("Kata seru", "wahai"),
           ("Kata benda: orang & makhluk", "Tuhan, rasul, manusia, hamba"),
           ("Kata benda: benda & hal", "bumi, hari, kitab, rahmat")],
-    "f": [("Kata kerja", "berkata, mengetahui, menjadikan"), ("Kata kerja bantu", "adalah, bukan")],
+    "f": [("Kata kerja", "berkata, mengetahui, menjadikan, adalah")],
 }
 BY_JENIS = {
     "Harf 'athf": "Kata sambung", "Harf idhrab": "Kata sambung", "Harf mashdari": "Kata sambung",
@@ -52,7 +52,7 @@ BY_JENIS = {
     "Isim dhamir": "Kata ganti orang", "Isim isyarah": "Kata tunjuk", "Isim maushul": "Kata penghubung",
     "Isim istifham": "Kata tanya, syarat & seru", "Isim 'alam": "Nama", "Shighah mubalaghah": "Sifat-sifat Allah",
     "Zharaf zaman": "Keterangan waktu", "Zharaf makan": "Keterangan tempat",
-    "Isim tafdhil": "Kata sifat", "Fi'il naqish": "Kata kerja bantu",
+    "Isim tafdhil": "Kata sifat",
 }
 BY_BW = {  # pengecualian per kata
     "<in~": "Kata keterangan", "baSiyr": "Sifat-sifat Allah", ">an~": "Kata sambung", "laEal~": "Kata sambung",
@@ -71,8 +71,7 @@ NOTE = {
     "Kata kerja": "Ditulis madhi – mudhari'. Satu kata kerja mewakili **semua bentuknya**: madhi (lampau), "
                   "mudhari' (sekarang/akan datang), dan amr (perintah), termasuk perubahan untuk dia/kamu/mereka. "
                   "Jumlah kemunculan (×) sudah menghitung semuanya. Contoh: قَالَ mencakup قَالُوا، يَقُولُ، "
-                  "نَقُولُ، قُلْ، قُولُوا.",
-    "Kata kerja bantu": "Sama seperti kata kerja: كَانَ mencakup يَكُونُ، كَانُوا، كُنْ, dan seterusnya.",
+                  "نَقُولُ، قُلْ، قُولُوا; كَانَ mencakup يَكُونُ، كَانُوا، كُنْ.",
     "Kata ganti orang": "Setiap kata ganti punya dua bentuk dengan arti sama: **terpisah** (berdiri sendiri) dan "
                         "**bersambung** (menempel di akhir kata, ditandai ـ). هُمْ ditulis sama dalam kedua bentuk, "
                         "jadi dihitung satu kata.",
@@ -87,13 +86,21 @@ PRON_PAIRS = [("dia (laki-laki)", "PRON:hw", "PRON:h", "لَهُ (baginya)"),
               ("kami", "PRON:nHn", "PRON:nA", "رَبَّنَا (Tuhan kami)")]
 
 
+SEQ = [0]
+
+
+def nomor():
+    SEQ[0] += 1
+    return SEQ[0]
+
+
 def num(n):
     return f"{n:,}".replace(",", ".")
 
 
 def pron_table(ys):
     have = {x["bw"]: x for x in ys}
-    rows = ["| Orang | Terpisah | Bersambung | Contoh | × |", "|---|---|---|---|---|"]
+    rows = ["| No. | Orang | Terpisah | Bersambung | Contoh | × |", "|---|---|---|---|---|---|"]
     used = set()
     for orang, a, b, contoh in PRON_PAIRS:
         if a not in have and b not in have:
@@ -101,7 +108,8 @@ def pron_table(ys):
         ta = have[a]["ar"] if a in have else "—"
         tb = "ـ" + have[b]["ar"] if b in have else "—"
         n = num(have[a]["n"]) if a == b else " · ".join(num(have[k]["n"]) for k in (a, b) if k in have)
-        rows.append(f"| {orang} | {ta} | {tb} | {contoh} | {n} |")
+        nos = [str(nomor()) for k in dict.fromkeys((a, b)) if k in have]
+        rows.append(f"| {'–'.join(nos)} | {orang} | {ta} | {tb} | {contoh} | {n} |")
         used |= {a, b}
     rest = [x for x in ys if x["bw"] not in used]
     assert not rest, [x["bw"] for x in rest]
@@ -124,7 +132,7 @@ out = [f"# Materi {judul}", "",
 for k, name, ar in CLASS:
     out.append(f"| {name} {ar} | {len(pick[k])} | {pct(pick[k])}% |")
 out += ["", "Keterangan kolom:",
-        "- **No.** adalah peringkat kata di seluruh Al-Qur'an (1 = paling sering muncul).",
+        "- **No.** adalah nomor urut kata dalam materi ini.",
         "- **×** adalah jumlah kemunculan, termasuk semua bentuk turunannya.",
         "- Fi'il ditulis madhi – mudhari'; isim dalam bentuk tunggal; ـ menandai huruf yang menempel pada kata sesudahnya.",
         "- Persentase dihitung dari 97.722 satuan kata (semua kata + huruf menempel; ال tidak dihitung).", ""]
@@ -150,7 +158,7 @@ for k, name, ar in CLASS:
             w = x["ar"] + ("ـ" if x.get("menempel") else "")
             if x.get("mudhari"):
                 w += " – " + x["mudhari"]
-            out.append(f"| {x['id'] + 1} | {w} | {'; '.join(x['mean'][:3])} | {str(f"{x['n']:,}").replace(",", ".")} |")
+            out.append(f"| {nomor()} | {w} | {'; '.join(x['mean'][:3])} | {str(f"{x['n']:,}").replace(",", ".")} |")
         out.append("")
     assert not g, f"kelompok tak terdaftar: {list(g)}"
 
