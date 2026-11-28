@@ -1,0 +1,67 @@
+"""Data jalur belajar "70% Plus" untuk aplikasi -> web/data/modul.json
+
+    python3 build_modul.py
+
+Isi: daftar kata per level (kunci Buckwalter + nama kelompok), urut seperti di materi.
+Level 1 = 160 kata inti (urutan & kelompok dari materi_list.py), Level 2 = 100 kata bonus.
+Nomor kata (id) sengaja tidak dipakai supaya data ini tetap benar walau nomor kata bergeser.
+"""
+import json, os, runpy, sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+
+# materi inti: jalankan materi_list.py dengan argumen yang sama dengan materi 70% Plus
+sys.argv = ["materi_list.py", "90", "30", "30", "Jenjang 70%",
+            "+hal,+kayof,+PRON:hy,+PRON:>nA,+r~aHoma`n,+$ahiyd,+baSiyr,+samiyE,+qadiyr,+*ikor"]
+M = runpy.run_path(os.path.join(HERE, "materi_list.py"))
+os.replace(os.path.join(ROOT, "materi", "kata-90-30-30.md"), os.path.join(ROOT, "materi", "jenjang-70-persen.md"))
+
+inti = []
+for k, _, _ in M["CLASS"]:
+    g = {}
+    for x in M["pick"][k]:
+        g.setdefault(M["group_of"](x), []).append(x)
+    for j, _ in M["GROUPS"][k]:
+        ys = g.get(j, [])
+        if j == "Kata ganti orang":  # urutan tabel berpasangan: terpisah lalu bersambung
+            have = {x["bw"] for x in ys}
+            order = [b for _, a, c, _ in M["PRON_PAIRS"] for b in dict.fromkeys((a, c)) if b in have]
+            ys = sorted(ys, key=lambda x: order.index(x["bw"]))
+        inti += [[x["bw"], j] for x in ys]
+assert len(inti) == 160, len(inti)
+
+BONUS = [
+    ("Sifat-sifat Allah", ["xabiyr", "Hay~", "ganiY~", "Hamiyd", "Haliym", "wa`siE", "HafiyZ", "taw~aAb", "Ealiy~",
+                           "qawiY~", "ra'uwf", "muHiyT", "$akuwr", "laTiyf", "qah~aAr", "gaf~aAr"]),
+    # urut masa hidup; Musa sudah di inti, Dzulkifli (ذُو الْكِفْلِ) dua kata sehingga tidak jadi kartu
+    ("25 nabi dan rasul", ["A^dam", "<idoriys", "nuwH", "huwd", "Sa`liH2", "<iboraAhiym", "luwT", "<isomaAEiyl",
+                           "<isoHaAq", "yaEoquwb", "yuwsuf", ">ay~uwb", "$uEayob", "ha`ruwn", "daAwud", "sulayoma`n",
+                           "<iloyaAs", "{loyasaEa", "yuwnus", "zakariy~aA", "yaHoyaY`", "EiysaY", "muHam~ad"]),
+    ("Kitab, tokoh & tempat", ["quro'aAn", "t~aworaY`p", "<injiyl", "firoEawon", "<isoraA}iyl", "maroyam", "vamuwd",
+                               "EaAd2", "<iboliys", "masiyH", "ha`ma`n", "qa`ruwn", "jiboriyl", "jahan~am", "Eadon",
+                               "madoyan", "miSor"]),
+    ("Alam", ["nahaAr", "nuwr", "$amos", "riyH", "qamar", "$ahor", "sanap", "Zil~", "n~ajom", "saHaAb", "SaAEiqap",
+              "m~aTar", "fajor", "baroq", "kawokab", "maA^'", "nahar", "baHor", "jabal", "bar~", "turaAb", "Tiyn",
+              "HijaArap", "*ahab", "waAd", "Hadiyd", "fiD~ap", "$ajarap", "naxol", "vamarap", "fa`kihap", "Einab",
+              "zaroE", "nabaAt", "Hab~", "z~ayotuwn", "n~aEam", "Tayor", "daA^b~ap", "naAqap", "baqarap", "kalob",
+              "xayol"]),
+]
+L = json.load(open(os.path.join(ROOT, "web", "data", "lemmas.json")))
+bws = {x["bw"] for x in L}
+bonus = [[b, g] for g, bs in BONUS for b in bs]
+missing = [b for b, _ in inti + bonus if b not in bws]
+assert not missing, missing
+dup = {b for b, _ in bonus} & {b for b, _ in inti}
+assert not dup, dup
+
+out = {
+    "nama": "70% Plus",
+    "level": [
+        {"nama": "70% Plus · Inti", "ket": "160 kata kunci: harf, isim, dan fi'il yang paling sering muncul", "kata": inti},
+        {"nama": "70% Plus · Bonus", "ket": "sifat-sifat Allah, 25 nabi, nama kitab/tokoh/tempat, dan alam", "kata": bonus},
+    ],
+}
+path = os.path.join(ROOT, "web", "data", "modul.json")
+json.dump(out, open(path, "w"), ensure_ascii=False, separators=(",", ":"))
+print(path, len(inti), len(bonus))

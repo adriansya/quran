@@ -99,8 +99,32 @@ async function pageHome() {
       <div class="me-s">${fmt(c.nl)} kata dasar lulus · ${fmt(c.lrn)} sedang dipelajari · ${fmt(c.nm)} dikuasai · <a href="#/statistik">statistik</a></div>
     </aside>
   </section>
+  <div class="sect-h"><h2>Pilih jalur belajar</h2><p class="muted">Dua cara mengambil kata baru. Bisa diganti kapan saja di halaman Latihan; progres hafalan tetap sama.</p></div>
+  <section class="paths">
+    <a class="path card" href="#/latihan" data-src="freq">
+      <span class="path-k">Jalur 1 · Paling sering muncul</span>
+      <b>Mulai dari 70% Plus</b>
+      <span class="small muted">Level 1: <b id="p70">160 kata kunci</b> dari modul 70% Plus. Level 2: bonus sifat-sifat Allah, 25 nabi, nama, dan alam. Setelah itu naik level menuju 75%, 80%, 85%, dan seterusnya.</span>
+      <span class="path-on">Jalur aktif</span>
+    </a>
+    <a class="path card" href="#/latihan" data-src="seq">
+      <span class="path-k">Jalur 2 · Urut mushaf</span>
+      <b>Mulai dari Juz 1</b>
+      <span class="small muted">Kata baru diambil sesuai urutan kemunculan pertamanya, mulai Al-Fātiḥah. Tiap kata hanya dipelajari sekali; satu level = satu juz.</span>
+      <span class="path-on">Jalur aktif</span>
+    </a>
+  </section>
   <div class="sect-h"><h2>Statistik isi Al-Qur'an</h2><p class="muted">Analisis ${fmt(WORDS)} kata dari 114 surah; huruf yang menempel (<span class="ar">وَ، فَ، بِ، لِ</span> …) dihitung sebagai kata tersendiri. Arahkan kursor (atau ketuk) grafik untuk detail; setiap grafik punya tabel datanya.</p></div>
   <div id="dash"><p class="muted">Menghitung statistik…</p></div>`;
+  document.querySelectorAll(".path[data-src]").forEach((el) => {
+    el.classList.toggle("on", el.dataset.src === S.st.src);
+    el.onclick = () => { S.st.src = el.dataset.src; S.save(); };
+  });
+  getJSON("data/modul.json").then((M) => {
+    const byBw = new Map(LEMMAS.map((L) => [L.bw, L])), ids = M.level[0].kata.map(([b]) => byBw.get(b)).filter(Boolean);
+    const el = document.getElementById("p70");
+    if (el) el.textContent = `${fmt(ids.length)} kata kunci = ${pct(ids.reduce((a, L) => a + L.n, 0) / TOTAL_WORDS)} kata Al-Qur'an`;
+  }).catch(() => {});
   await renderDashboard(document.getElementById("dash"), { LEMMAS, TOTAL_WORDS, WORDS, fmt, getJSON, roots, npd: S.st.npd, level: S.level });
 }
 
@@ -300,7 +324,7 @@ async function route() {
   for (const sn in M) M[sn].p.forEach((p, i) => { if (!PAGE_LABEL[p]) PAGE_LABEL[p] = `${CHAPTERS[sn - 1].name} ${i + 1}`; });
   const fat = await surah(1);
   initStudy({
-    app: $app, LEMMAS, CHAPTERS, TOTAL_WORDS, occ, mushaf, verseHTML, esc, fmt, pct, rootSpaced,
+    app: $app, LEMMAS, CHAPTERS, TOTAL_WORDS, occ, mushaf, modul: () => getJSON("data/modul.json"), verseHTML, esc, fmt, pct, rootSpaced,
     pageLabel: (p) => PAGE_LABEL[p] || "", rasmHTML, sharafRows, surahLemmas: { 1: [...new Set(fat.flatMap((v) => v.w.map((w) => w[3])))] },
   });
   window.addEventListener("hashchange", route);

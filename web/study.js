@@ -30,6 +30,57 @@ export async function index() {
   return IDX;
 }
 
+// ---------- jalur belajar & level ----------
+// "freq": mulai dari modul 70% Plus (inti 160 kata, lalu bonus), lalu kata paling sering berikutnya per target cakupan.
+// "seq" : urut mushaf dari Juz 1 menurut kemunculan pertama; tiap kata hanya sekali; satu level = satu juz.
+let JAL = null;
+export async function jalur() {
+  if (JAL) return JAL;
+  await index();
+  const MD = await C.modul();
+  const byBw = new Map(C.LEMMAS.map((L) => [L.bw, L.id])), grp = {}, used = new Set();
+  const T = C.TOTAL_WORDS, nOf = (id) => C.LEMMAS[id].n;
+  let cum = 0;
+  const freq = MD.level.map((lv) => {
+    const ids = [];
+    for (const [bw, g] of lv.kata) {
+      const id = byBw.get(bw);
+      if (id == null || used.has(id)) continue;
+      used.add(id); ids.push(id); grp[id] = g; cum += nOf(id);
+    }
+    return { nama: lv.nama, ket: lv.ket, ids, cum: cum / T };
+  });
+  const rest = C.LEMMAS.filter((L) => !used.has(L.id)).map((L) => L.id);
+  let i = 0;
+  for (const t of [75, 80, 85, 90, 95, 100]) {
+    const ids = [];
+    while (i < rest.length && (t === 100 || (cum / T) * 100 < t)) { ids.push(rest[i]); cum += nOf(rest[i]); i++; }
+    if (ids.length) freq.push({ nama: t === 100 ? "Semua kata" : `Menuju ${t}%`, ket: t === 100 ? "sisa kata yang jarang muncul" : `kata paling sering berikutnya sampai ${t}% kata Al-Qur'an`, ids, cum: cum / T });
+  }
+  const first = [];
+  IDX.occ.forEach((os, id) => { if (!os.length) return; let b = os[0]; for (const o of os) if (o.key < b.key) b = o; first.push([b.key, id, b.j]); });
+  first.sort((a, b) => a[0] - b[0]);
+  const seq = Array.from({ length: 30 }, (_, k) => ({ nama: `Juz ${k + 1}`, ket: `mulai ${C.pageLabel(IDX.juzPages[k + 1][0])}`, ids: [] }));
+  for (const [, id, j] of first) seq[j - 1].ids.push(id);
+  JAL = { freq, seq, grp };
+  return JAL;
+}
+const isPath = (src) => src === "freq" || src === "seq";
+export const pathName = (src) => (src === "seq" ? "Urut mushaf" : "Paling sering");
+function levelInfo(lv) {
+  let all = 0, start = 0, pass = 0;
+  for (const id of lv.ids) {
+    if (!inType(C.LEMMAS[id])) continue;
+    all++; if (S.card(id)) start++; if (S.level(id) >= 2) pass++;
+  }
+  return { all, start, pass };
+}
+// level aktif = level pertama yang masih punya kata belum dimulai
+function curLevel(path) {
+  const i = path.findIndex((lv) => lv.ids.some((id) => inType(C.LEMMAS[id]) && !S.card(id)));
+  return i < 0 ? path.length - 1 : i;
+}
+
 // ---------- kumpulan kartu ----------
 const inType = (L) => (S.st.scope === "all" || L.k === S.st.scope) && L.mean.length > 0;
 const inRange = (o, src) => (src[0] === "j" ? o.j === +src.slice(1) : o.p === +src.slice(1));
@@ -38,7 +89,7 @@ function newPool() {
   const src = S.st.src, key = src + "|" + S.st.scope;
   if (newCache.key !== key) {
     let list;
-    if (src === "freq") list = C.LEMMAS.filter(inType).map((L) => L.id);
+    if (isPath(src)) list = JAL[src].flatMap((lv) => lv.ids).filter((id) => inType(C.LEMMAS[id]));
     else {
       const first = [];
       IDX.occ.forEach((os, id) => {
@@ -117,6 +168,7 @@ function badgeDefs() {
   for (const n of [3, 7, 30, 100]) d.push({ id: "s" + n, t: `${n} hari beruntun`, s: "Streak latihan", ok: sk >= n });
   const fat = C.surahLemmas?.[1];
   d.push({ id: "fatihah", t: "Al-Fātiḥah", s: "Semua kata Al-Fātiḥah", ok: !!fat && fat.every((id) => S.level(id) >= 2) });
+  if (JAL) JAL.freq.forEach((lv, i) => { const f = levelInfo(lv); d.push({ id: "L" + (i + 1), t: `Level ${i + 1}: ${lv.nama}`, s: `Lulus semua ${f.all} kata level ini`, ok: f.all > 0 && f.pass === f.all, lv: true }); });
   for (const x of js) d.push({ id: "j" + x.j, t: `Juz ${x.j} 90%`, s: `Paham 90% kata juz ${x.j}`, ok: x.tok / x.total >= 0.9, juz: true });
   return d;
 }
@@ -139,7 +191,7 @@ export const leaveStudy = () => { keyHandler = null; };
 
 export async function pageStudy() {
   C.app.innerHTML = `<p class="muted">Menyiapkan kartu…</p>`;
-  await index();
+  await jalur();
   const juzName = (j) => { const p = IDX.juzPages[j][0]; return C.pageLabel(p); };
   C.app.innerHTML = `
   <section class="study-head">
@@ -187,13 +239,17 @@ export async function pageStudy() {
       </section>
     </div>
     <aside class="side card">
-      <h3>Ambil kata baru dari</h3>
-      <div class="seg" id="srcMode"><button data-m="freq">Paling sering</button><button data-m="mushaf">Urut mushaf</button></div>
-      <div id="mushafSel" class="row" hidden>
-        <select id="juz" aria-label="Juz">${Array.from({ length: 30 }, (_, i) => `<option value="${i + 1}">Juz ${i + 1} · ${C.esc(juzName(i + 1))}</option>`).join("")}</select>
-        <select id="hal" aria-label="Halaman"></select>
-      </div>
+      <h3>Jalur belajar</h3>
+      <div class="seg" id="srcMode"><button data-m="freq" title="Mulai dari modul 70% Plus">Paling sering</button><button data-m="seq" title="Mulai dari Juz 1, urut kemunculan pertama">Urut mushaf</button></div>
       <p class="small muted" id="srcNote"></p>
+      <div class="lvls" id="lvls"></div>
+      <details class="how" id="custom"><summary>Atau pilih juz/halaman tertentu</summary>
+        <div class="row" style="margin-top:8px">
+          <select id="juz" aria-label="Juz">${Array.from({ length: 30 }, (_, i) => `<option value="${i + 1}">Juz ${i + 1} · ${C.esc(juzName(i + 1))}</option>`).join("")}</select>
+          <select id="hal" aria-label="Halaman"></select>
+        </div>
+        <p class="small muted">Kata baru diambil dari juz/halaman ini saja. Pilih salah satu jalur di atas untuk kembali.</p>
+      </details>
       <h3>Kata baru per hari</h3>
       <div class="seg" id="npd">${[5, 10, 20, 30].map((n) => `<button data-v="${n}">${n}</button>`).join("")}</div>
       <h3>Jenis kata</h3>
@@ -212,23 +268,38 @@ export async function pageStudy() {
 
   // --- panel pengaturan ---
   function syncSide() {
-    const mode = S.st.src === "freq" ? "freq" : "mushaf";
-    $("srcMode").querySelectorAll("button").forEach((b) => b.classList.toggle("on", b.dataset.m === mode));
+    const src = S.st.src, path = isPath(src);
+    $("srcMode").querySelectorAll("button").forEach((b) => b.classList.toggle("on", b.dataset.m === src));
     $("npd").querySelectorAll("button").forEach((b) => b.classList.toggle("on", +b.dataset.v === S.st.npd));
     $("scope").querySelectorAll("button").forEach((b) => b.classList.toggle("on", b.dataset.v === S.st.scope));
-    $("mushafSel").hidden = mode !== "mushaf";
-    if (mode === "mushaf") {
-      const j = S.st.src[0] === "j" ? +S.st.src.slice(1) : IDX.pageJuz[+S.st.src.slice(1)];
-      $("juz").value = j;
-      $("hal").innerHTML = `<option value="j${j}">Semua halaman juz ${j}</option>` + IDX.juzPages[j].map((p) => `<option value="p${p}">Hal. ${p} · ${C.esc(C.pageLabel(p))}</option>`).join("");
-      $("hal").value = S.st.src;
-    }
+    const j = path ? 1 : src[0] === "j" ? +src.slice(1) : IDX.pageJuz[+src.slice(1)];
+    $("juz").value = j;
+    $("hal").innerHTML = `<option value="j${j}">Semua halaman juz ${j}</option>` + IDX.juzPages[j].map((p) => `<option value="p${p}">Hal. ${p} · ${C.esc(C.pageLabel(p))}</option>`).join("");
+    if (!path) { $("hal").value = src; $("custom").open = true; }
     const left = newPool().length;
-    $("srcLab").textContent = mode === "freq" ? "Kata baru: paling sering muncul dulu" : `Kata baru: urut mushaf, ${S.st.src[0] === "j" ? "juz " + S.st.src.slice(1) : "hal. " + S.st.src.slice(1)}`;
-    $("srcNote").textContent = left ? `${C.fmt(left)} kata baru tersisa di sumber ini.` : "Semua kata di sumber ini sudah mulai dipelajari.";
+    if (path) {
+      const P = JAL[src], ci = curLevel(P), lv = P[ci];
+      $("srcLab").textContent = `Jalur ${pathName(src).toLowerCase()} · Level ${ci + 1}: ${lv.nama}`;
+      $("srcNote").textContent = src === "freq"
+        ? "Mulai dari modul 70% Plus, lalu naik level menuju 75%, 80%, dan seterusnya."
+        : "Mulai dari Juz 1. Kata baru diambil sesuai urutan kemunculan pertamanya, tiap kata hanya sekali. Satu level = satu juz.";
+      $("lvls").hidden = false;
+      $("lvls").innerHTML = P.map((L, i) => {
+        const f = levelInfo(L), done = f.all > 0 && f.pass === f.all, p = f.all ? f.pass / f.all : 1;
+        return `<div class="lv${i === ci ? " on" : ""}${done ? " ok" : ""}"><div class="lv-h"><b>Level ${i + 1}</b> <span>${C.esc(L.nama)}</span>${done ? ' <span class="lv-ok">✓</span>' : ""}</div>
+          <div class="small muted">${C.esc(L.ket)}${L.cum ? ` · total ${C.pct(L.cum)}` : ""}</div>
+          <div class="progress"><div style="width:${p * 100}%"></div></div>
+          <div class="small muted">${C.fmt(f.pass)}/${C.fmt(f.all)} lulus${f.start > f.pass ? ` · ${C.fmt(f.start - f.pass)} sedang dipelajari` : ""}</div></div>`;
+      }).join("");
+      $("lvls").querySelector(".lv.on")?.scrollIntoView({ block: "nearest" });
+    } else {
+      $("lvls").hidden = true;
+      $("srcLab").textContent = `Kata baru: ${src[0] === "j" ? "juz " + src.slice(1) : "hal. " + src.slice(1)}`;
+      $("srcNote").textContent = left ? `${C.fmt(left)} kata baru tersisa di sumber ini.` : "Semua kata di sumber ini sudah mulai dipelajari.";
+    }
   }
   const setSrc = (src) => { S.st.src = src; S.save(); syncSide(); if (!answered && !drill) next(); };
-  $("srcMode").onclick = (e) => { const m = e.target.dataset.m; if (!m) return; setSrc(m === "freq" ? "freq" : "j" + (IDX.pageJuz[+S.st.src.slice(1)] || +S.st.src.slice(1) || 1)); };
+  $("srcMode").onclick = (e) => { const m = e.target.closest("button")?.dataset.m; if (!m) return; $("custom").open = false; setSrc(m); };
   $("juz").onchange = (e) => setSrc("j" + e.target.value);
   $("hal").onchange = (e) => setSrc(e.target.value);
   $("npd").onclick = (e) => { if (!e.target.dataset.v) return; S.st.npd = +e.target.dataset.v; S.save(); syncSide(); updateCounts(); if (cur == null && !drill) next(); };
@@ -249,7 +320,7 @@ export async function pageStudy() {
     ["card", "opts"].forEach((x) => ($(x).hidden = false));
     $("card").classList.remove("in"); void $("card").offsetWidth; $("card").classList.add("in");
     $("qLab").innerHTML = `Apa artinya? <span class="tag ${kind}">${KIND[kind]}</span>`;
-    $("qMeta").textContent = `No. ${C.fmt(L.id + 1)} · ${L.jenis[0]} · ${C.fmt(L.n)}× dalam Al-Qur'an`;
+    $("qMeta").textContent = `No. ${C.fmt(L.id + 1)} · ${JAL.grp[L.id] || L.jenis[0]} · ${C.fmt(L.n)}× dalam Al-Qur'an`;
     $("word").textContent = L.ar;
     $("hint").hidden = true; // transliterasi tidak ditampilkan saat menjawab (tetap ada di detail jawaban)
     $("rasm").innerHTML = C.rasmHTML(L);
@@ -310,9 +381,13 @@ export async function pageStudy() {
 
   function grade(r) {
     if (!answered || drill) return;
-    const isNew = !S.card(cur);
+    const isNew = !S.card(cur), src = S.st.src, before = isPath(src) ? curLevel(JAL[src]) : 0;
     S.rate(cur, r, isNew);
     checkBadges();
+    if (isPath(src)) {
+      const P = JAL[src], now = curLevel(P);
+      if (now > before) toast(`🎉 Semua kata <b>Level ${before + 1}</b> sudah mulai dipelajari. Naik ke <b>Level ${now + 1}: ${C.esc(P[now].nama)}</b>`);
+    }
     next();
   }
   function next() {
@@ -374,7 +449,7 @@ export async function pageStudy() {
 // ---------- halaman Statistik ----------
 export async function pageStats() {
   C.app.innerHTML = `<p class="muted">Menghitung…</p>`;
-  await index();
+  await jalur();
   const cv = coverage(), js = juzStats(), sk = S.streak(), badges = badgeDefs();
   const T = S.today(), days = Array.from({ length: 30 }, (_, i) => { const d = T - 29 + i; return { d, ...(S.st.days["d" + d] || { n: 0, r: 0, ok: 0 }) }; });
   const due = Object.values(S.st.cards).filter((x) => x.due <= Date.now()).length;
@@ -400,13 +475,17 @@ export async function pageStats() {
   <h2>Aktivitas 30 hari</h2>
   <div class="card"><div class="leg small"><span><i class="sw rev"></i>Ulasan</span><span><i class="sw new"></i>Kata baru</span></div>${chart}
     <div class="small muted">Jadwal ulangan 7 hari ke depan: ${forecast.map((n, i) => `${i === 0 ? "hari ini" : "+" + i}: <b>${n}</b>`).join(" · ")}</div></div>
+  <h2>Level jalur paling sering</h2>
+  <p class="muted small">Level 1–2 = modul 70% Plus. Level berikutnya menambah kata yang paling sering muncul sampai target cakupan tercapai.</p>
+  <div class="lvtab">${JAL.freq.map((L, i) => { const f = levelInfo(L), p = f.all ? f.pass / f.all : 0; return `<div class="lv${f.all && f.pass === f.all ? " ok" : ""}"><div class="lv-h"><b>Level ${i + 1}</b> <span>${C.esc(L.nama)}</span></div>
+    <div class="small muted">${C.fmt(f.all)} kata · total ${C.pct(L.cum)}</div><div class="progress"><div style="width:${p * 100}%"></div></div><div class="small">${C.fmt(f.pass)}/${C.fmt(f.all)} lulus</div></div>`; }).join("")}</div>
   <h2>Pemahaman per juz</h2>
   <p class="muted small">Persentase kata di juz itu (dihitung semua kemunculan) yang kata dasarnya sudah kamu lulus. Klik untuk belajar urut mushaf dari juz tersebut.</p>
   <div class="juzgrid">${js.map((x) => { const p = x.tok / x.total; return `<a class="jz" href="#/latihan" data-j="${x.j}" style="--p:${p}">
       <b>Juz ${x.j}</b><span class="small muted">${C.esc(C.pageLabel(IDX.juzPages[x.j][0]))}</span>
       <div class="progress"><div style="width:${p * 100}%"></div></div><span class="small"><b>${Math.round(p * 100)}%</b> · ${x.nl}/${x.lemmas} kata dasar</span></a>`; }).join("")}</div>
   <h2>Lencana <span class="muted small">(${got.length}/${badges.length})</span></h2>
-  <div class="badges">${badges.filter((b) => !b.juz || b.ok || [1, 2, 30].includes(+b.id.slice(1))).map((b) => `<div class="badge ${b.ok ? "on" : ""}" title="${C.esc(b.s)}"><span class="medal">${b.ok ? "🏅" : "○"}</span><b>${C.esc(b.t)}</b><span class="small muted">${C.esc(b.s)}</span></div>`).join("")}</div>
+  <div class="badges">${badges.filter((b) => (!b.juz && !b.lv) || b.ok || (b.lv ? +b.id.slice(1) <= 2 : [1, 2, 30].includes(+b.id.slice(1)))).map((b) => `<div class="badge ${b.ok ? "on" : ""}" title="${C.esc(b.s)}"><span class="medal">${b.ok ? "🏅" : "○"}</span><b>${C.esc(b.t)}</b><span class="small muted">${C.esc(b.s)}</span></div>`).join("")}</div>
   <h2>Cadangan progres</h2>
   <div class="card"><p class="small muted" style="margin-top:0">Progres tersimpan di browser ini${S.canStore ? "" : " (penyimpanan browser tidak tersedia, progres hilang saat halaman ditutup)"}. Unduh cadangan untuk dipindah ke perangkat lain.</p>
     <div class="row"><button class="btn" id="exp">Unduh cadangan</button><label class="btn" for="imp">Pulihkan dari file</label><input type="file" id="imp" accept=".json,application/json" hidden>
