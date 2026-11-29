@@ -1,6 +1,7 @@
 // Halaman Latihan (SRS + pilihan ganda) dan Statistik.
 import * as S from "./srs.js";
 import { freqLevels } from "./levels.js";
+import { enabled as loginOn, currentUser, openLogin } from "./sync.js";
 
 let C; // konteks dari app.js: data & util bersama
 export const initStudy = (ctx) => { C = ctx; };
@@ -64,15 +65,23 @@ function curLevel(path) {
   return i < 0 ? path.length - 1 : i;
 }
 
+// ---------- akses tanpa masuk ----------
+// Tanpa masuk, kata baru hanya dari Level 1–2 jalur paling sering (modul 70% Plus).
+// Level berikutnya, jalur urut mushaf, dan pilihan juz/halaman perlu masuk (gratis). Ulangan kartu lama tetap jalan.
+const FREE_LEVELS = 2;
+const guest = () => loginOn() && !currentUser();
+const freeIds = () => new Set(JAL.freq.slice(0, FREE_LEVELS).flatMap((lv) => lv.ids));
+
 // ---------- kumpulan kartu ----------
 const inType = (L) => (S.st.scope === "all" || L.k === S.st.scope) && L.mean.length > 0;
 const inRange = (o, src) => (src[0] === "j" ? o.j === +src.slice(1) : o.p === +src.slice(1));
 let newCache = { key: "", list: [] };
 function newPool() {
-  const src = S.st.src, key = src + "|" + S.st.scope;
+  const src = S.st.src, g = guest(), key = src + "|" + S.st.scope + "|" + g;
   if (newCache.key !== key) {
     let list;
-    if (isPath(src)) list = JAL[src].flatMap((lv) => lv.ids).filter((id) => inType(C.LEMMAS[id]));
+    if (g) { const free = freeIds(); list = src === "freq" ? JAL.freq.flatMap((lv) => lv.ids).filter((id) => free.has(id) && inType(C.LEMMAS[id])) : []; }
+    else if (isPath(src)) list = JAL[src].flatMap((lv) => lv.ids).filter((id) => inType(C.LEMMAS[id]));
     else {
       const first = [];
       IDX.occ.forEach((os, id) => {
@@ -215,6 +224,7 @@ export async function pageStudy() {
       <section class="mcard done" id="done" hidden>
         <div class="done-ic">🌿</div><h2 id="doneH">Selesai untuk sekarang</h2><p id="doneTxt" class="muted"></p>
         <div class="row" style="justify-content:center">
+          <button class="btn primary" id="loginGo" type="button" hidden>Masuk untuk lanjut ke Level 3</button>
           <button class="btn primary" id="moreNew" type="button">Pelajari 10 kata baru lagi</button>
           <button class="btn" id="drillWeak" type="button"></button>
           <button class="btn" id="drillQuick" type="button">Kuis cepat · 10 soal</button>
@@ -225,6 +235,7 @@ export async function pageStudy() {
       <h3>Jalur belajar</h3>
       <div class="seg" id="srcMode"><button data-m="freq" title="Mulai dari modul 70% Plus">Paling sering</button><button data-m="seq" title="Mulai dari Juz 1, urut kemunculan pertama">Urut mushaf</button></div>
       <p class="small muted" id="srcNote"></p>
+      <div class="lock-note" id="lockNote" hidden><b>🔒 Perlu masuk</b><span id="lockTxt"></span><button class="btn sm primary" type="button" id="lockIn">Masuk / daftar gratis</button></div>
       <div class="lvls" id="lvls"></div>
       <details class="how" id="custom"><summary>Atau pilih juz/halaman tertentu</summary>
         <div class="row" style="margin-top:8px">
@@ -267,9 +278,10 @@ export async function pageStudy() {
         ? "Mulai dari modul 70% Plus, lalu naik level ke 80%+, 90%+, dan 95%+."
         : "Mulai dari Juz 1. Kata baru diambil sesuai urutan kemunculan pertamanya, tiap kata hanya sekali. Satu level = satu juz.";
       $("lvls").hidden = false;
+      const g = guest();
       $("lvls").innerHTML = P.map((L, i) => {
-        const f = levelInfo(L), done = f.all > 0 && f.pass === f.all, p = f.all ? f.pass / f.all : 1;
-        return `<div class="lv${i === ci ? " on" : ""}${done ? " ok" : ""}"><div class="lv-h"><b>Level ${i + 1}</b> <span>${C.esc(L.nama)}</span>${L.gelar ? ` <span class="lv-g">${C.esc(L.gelar)}</span>` : ""}${done ? ' <span class="lv-ok">✓</span>' : ""}</div>
+        const f = levelInfo(L), done = f.all > 0 && f.pass === f.all, p = f.all ? f.pass / f.all : 1, lock = g && (src !== "freq" || i >= FREE_LEVELS);
+        return `<div class="lv${i === ci && !lock ? " on" : ""}${done ? " ok" : ""}${lock ? " lock" : ""}"><div class="lv-h"><b>Level ${i + 1}</b> <span>${C.esc(L.nama)}</span>${L.gelar ? ` <span class="lv-g">${C.esc(L.gelar)}</span>` : ""}${done ? ' <span class="lv-ok">✓</span>' : ""}${lock ? ' <span class="lv-lock" title="Masuk untuk membuka">🔒</span>' : ""}</div>
           <div class="small muted">${C.esc(L.ket)}</div>
           <div class="small lv-tot">Total ${C.fmt(L.tot)} kata</div>
           <div class="progress"><div style="width:${p * 100}%"></div></div>
@@ -281,7 +293,19 @@ export async function pageStudy() {
       $("srcLab").textContent = `Kata baru: ${src[0] === "j" ? "juz " + src.slice(1) : "hal. " + src.slice(1)}`;
       $("srcNote").textContent = left ? `${C.fmt(left)} kata baru tersisa di sumber ini.` : "Semua kata di sumber ini sudah mulai dipelajari.";
     }
+    syncLock();
   }
+  function syncLock() {
+    const g = guest(), src = S.st.src;
+    const lockedSrc = g && src !== "freq", freeDone = g && src === "freq" && !newPool().length;
+    $("lockNote").hidden = !(lockedSrc || g);
+    $("lockTxt").textContent = lockedSrc
+      ? "Jalur urut mushaf dan pilihan juz/halaman bisa dipakai setelah masuk. Tanpa masuk, latihan tersedia untuk Level 1–2 (70% Plus)."
+      : freeDone ? "Level 1–2 sudah kamu mulai semua. Masuk untuk lanjut ke Level 3 (80%+) dan seterusnya."
+      : "Tanpa masuk, latihan tersedia untuk Level 1–2 (70% Plus). Masuk untuk membuka Level 3–5 dan menyimpan progresmu.";
+  }
+  $("lockIn").onclick = () => openLogin();
+  $("loginGo").onclick = () => openLogin();
   const setSrc = (src) => { S.st.src = src; S.save(); syncSide(); if (!answered && !drill) next(); };
   $("srcMode").onclick = (e) => { const m = e.target.closest("button")?.dataset.m; if (!m) return; $("custom").open = false; setSrc(m); };
   $("juz").onchange = (e) => setSrc("j" + e.target.value);
@@ -393,6 +417,10 @@ export async function pageStudy() {
     $("drillWeak").textContent = `Latih kata yang sering lupa (${weak.length})`; $("drillWeak").disabled = !weak.length;
     $("drillQuick").disabled = Object.keys(S.st.cards).length < 4;
     $("moreNew").disabled = !newPool().length;
+    const gl = guest() && !newPool().length;
+    $("loginGo").hidden = !gl; $("moreNew").hidden = gl;
+    $("loginGo").textContent = S.st.src === "freq" ? "Masuk untuk lanjut ke Level 3" : "Masuk untuk memakai jalur ini";
+    if (gl) $("doneTxt").innerHTML += ` <br><b>${S.st.src === "freq" ? "Level 1–2 (70% Plus) sudah kamu mulai semua." : "Jalur ini perlu masuk."}</b> Masuk gratis dengan email dan PIN untuk lanjut ke level berikutnya dan menyimpan progresmu.`;
     if (p?.wait) timer = setTimeout(next, Math.min(p.wait + 500, 2147e6));
   }
   const weakPool = () => Object.keys(S.st.cards).map(Number).filter((id) => (S.st.w[id] || 0) + (S.card(id).l || 0) > 0)

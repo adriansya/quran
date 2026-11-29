@@ -654,3 +654,9 @@ h1 { font-size: 32px; }
 .login-new { display: grid; gap: 8px; padding: 4px 0; } .login-new p { margin: 0; }
 dialog.login { border-radius: 22px; border-color: color-mix(in srgb, var(--gold) 28%, var(--line)); }
 dialog.login h2 { font-family: var(--serif); font-weight: 600; }
+/* latihan: batas tanpa masuk */
+.lock-note { display: grid; gap: 6px; padding: 12px 14px; border-radius: 14px; background: color-mix(in srgb, var(--gold) 9%, var(--surface)); border: 1px solid color-mix(in srgb, var(--gold) 30%, var(--line)); font-size: 13.5px; }
+.lock-note b { color: var(--gold); }
+.lock-note .btn { justify-self: start; }
+.lv.lock { opacity: .62; }
+.lv-lock { float: right; font-size: 13px; }

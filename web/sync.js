@@ -19,6 +19,7 @@ let user = null, status = "idle", timer = null, busy = null, opts = {};
 export const AUTH_HASH = /^#(access_token|error)=|[#&](access_token|error_description)=/;
 export const enabled = () => !!(SUPABASE_URL && SUPABASE_ANON_KEY);
 export const currentUser = () => user;
+export const openLogin = () => { if (enabled()) openDialog(); };
 
 // ---------- server ----------
 async function rpc(fn, args) {
