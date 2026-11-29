@@ -1127,3 +1127,6 @@ add(
         "{zodajara": ["diusir (dibentak)"], "{zodaraY": ["memandang hina"], "|laY": ["bersumpah (ila': tidak menggauli istri)"],
     },
 )
+
+# ---------- cek menyeluruh: kelas/jenis yang janggal ----------
+add(ar={">aqonaY`": "أَقْنَى"}, mudhari={">aqonaY`": "يُقْنِي"}, mean={">aqonaY`": ["memberi kecukupan (kekayaan)"]})

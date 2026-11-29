@@ -51,21 +51,43 @@ function sharafRows(L) {
   if (L.dibentuk) r.push(["Catatan", `<span class="small muted">Bentuk madhi ini tidak tertulis di Al-Qur'an; disusun dari akar dan wazannya.</span>`]);
   return r.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join("");
 }
-// Pilihan filter jenis kata: kelas utama (isim/fi'il/harf) lalu jenis rinci yang ada di data.
-const KELAS_AR = { i: ["Isim", "اسْمٌ", "kata benda"], f: ["Fi'il", "فِعْلٌ", "kata kerja"], h: ["Harf", "حَرْفٌ", "partikel"] };
+// Pilihan filter jenis kata: kelas utama (isim/fi'il/harf), lalu kelompok jenis kata dalam bahasa Indonesia
+// (sama dengan pengelompokan di materi 70% Plus), supaya pilihannya tidak terlalu banyak.
+const KELAS_AR = { i: ["Isim", "اسْمٌ", "kata benda"], f: ["Fi'il", "فِعْلٌ", "kata kerja"], h: ["Harf", "حَرْفٌ", "kata tugas"] };
+const JENIS_GROUP = {
+  i: [["benda", "Kata benda", "isim, masdar, tempat, alat", ["isim", "masdar", "masdar_mimi", "makan", "zaman", "alat", "nisbah", "tasghir"]],
+      ["sifat", "Kata sifat & pelaku", "isim fa'il/maf'ul, sifat, tafdhil", ["fail", "maful", "musyabbahah", "tafdhil"]],
+      ["allah", "Sifat \"Maha\" & \"sangat\"", "Asmaul Husna, shighah mubalaghah", ["mubalaghah"]],
+      ["nama", "Nama", "isim 'alam", ["alam"]],
+      ["ganti", "Kata ganti, tunjuk & penghubung", "dhamir, isyarah, maushul", ["dhamir", "isyarah", "maushul"]],
+      ["ket", "Keterangan waktu & tempat", "zharaf", ["zharaf_zaman", "zharaf_makan"]],
+      ["bilangan", "Kata bilangan", "isim 'adad", ["adad"]],
+      ["tanya", "Kata tanya & seru", "isim istifham, isim fi'l", ["istifham_isim", "fil_isim"]]],
+  f: [["mujarrad", "Kata kerja asli (3 huruf)", "tsulatsi mujarrad", ["f_mujarrad"]],
+      ["mazid", "Kata kerja berimbuhan", "tsulatsi mazid", ["f_mazid"]],
+      ["lain", "Kata kerja 4 huruf, bantu & khusus", "ruba'i, naqish, jamid", ["f_rubai", "f_naqish", "f_jamid"]]],
+  h: [["sambung", "Kata sambung", "'athf, nashb, mashdari, istitsna', …", ["athf", "nashb", "mashdari", "istitsna", "idhrab", "istidrak", "tafshil"]],
+      ["depan", "Kata depan", "harf jar", ["jar"]],
+      ["ket", "Kata keterangan", "penegas, ingkar, akan", ["taukid", "tahqiq", "nafy", "jazm", "istiqbal"]],
+      ["tanya", "Kata tanya, syarat, seru & jawab", "istifham, syarth, nida', …", ["istifham", "syarth", "nida", "jawab", "tanbih", "istiftah", "rad", "fujaah", "tahdhidh"]],
+      ["muqathaah", "Huruf muqaththa'ah", "الٓمٓ، حمٓ، …", ["muqathaah"]]],
+};
+const JENIS_OF = {}; // "k:jk" -> kunci kelompok
+for (const k in JENIS_GROUP) for (const [g, , , jks] of JENIS_GROUP[k]) for (const jk of jks) JENIS_OF[k + ":" + jk] = g;
+const groupOf = (L) => (L.bw === "<in~" ? "ket" : null) || JENIS_OF[L.k + ":" + L.jk] || (L.k === "i" ? "benda" : L.k === "f" ? "mazid" : "sambung");
 function jenisOptions() {
-  const by = {};
-  for (const L of LEMMAS) (by[L.k] ||= new Map()).set(L.jk, [L.jenis, ((by[L.k].get(L.jk) || [])[1] || 0) + 1]);
+  const n = {};
+  for (const L of LEMMAS) { const key = L.k + ":" + groupOf(L); n[key] = (n[key] || 0) + 1; n[L.k] = (n[L.k] || 0) + 1; }
   let h = `<option value="">Semua jenis kata</option>`;
   for (const k of ["i", "f", "h"]) {
-    const [lat, , id] = KELAS_AR[k];
-    h += `<option value="k:${k}">${lat} — semua (${id})</option><optgroup label="${lat}">`;
-    for (const [jk, [j, n]] of [...(by[k] || new Map())].sort((a, b) => b[1][1] - a[1][1]))
-      h += `<option value="${jk}">${esc(j[0])} · ${esc(j[2])} (${n})</option>`;
+    const [lat, ar, id] = KELAS_AR[k];
+    h += `<optgroup label="${lat} · ${id}"><option value="k:${k}">Semua ${lat.toLowerCase()} (${fmt(n[k] || 0)})</option>`;
+    for (const [g, nama] of JENIS_GROUP[k]) if (n[k + ":" + g]) h += `<option value="g:${k}:${g}">${esc(nama)} (${fmt(n[k + ":" + g])})</option>`;
     h += `</optgroup>`;
   }
   return h;
 }
+const matchJenis = (L, pos) => !pos || (pos.startsWith("k:") ? L.k === pos.slice(2) : pos.startsWith("g:") ? pos === `g:${L.k}:${groupOf(L)}` : L.jk === pos);
 const chapterName = (n) => CHAPTERS[n - 1]?.name ?? n;
 
 function lemmaRow(L) {
@@ -92,7 +114,7 @@ async function pageHome() {
       <a class="btn" href="#/kosakata">Jelajahi kosakata</a></div>
     </div>
     <aside class="me">
-      <div class="me-h"><span>Progres kamu</span>${sk ? `<span class="pill">🔥 ${sk} hari</span>` : ""}</div>
+      <div class="me-h"><span>Capaian kamu</span>${sk ? `<span class="pill">🔥 ${sk} hari</span>` : ""}</div>
       <div class="me-v">${pct(lp)}</div>
       <div class="me-k">kata Al-Qur'an yang sudah kamu pahami</div>
       <div class="meter" role="img" aria-label="Progres ${pct(lp)}"><div style="width:${Math.min(100, lp * 100)}%"></div></div>
@@ -146,7 +168,7 @@ function pageVocab(q) {
     const qs = state.q.trim().toLowerCase(), qa = stripAr(qs);
     const isAr = /[؀-ۿ]/.test(qs);
     return LEMMAS.filter((L) => {
-      if (state.pos && (state.pos.startsWith("k:") ? L.k !== state.pos.slice(2) : L.jk !== state.pos)) return false;
+      if (!matchJenis(L, state.pos)) return false;
       if (state.st !== "") { const lv = level(L.id); if (state.st === "2" ? lv < 2 : String(Math.min(lv, 2)) !== state.st) return false; }
       if (!qs) return true;
       if (isAr) return stripAr(L.ar).includes(qa) || stripAr(L.form).includes(qa) || (L.rasm && stripAr(L.rasm).includes(qa)) || (L.root && L.root.includes(qa.replace(/\s/g, "")));

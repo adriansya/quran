@@ -8,7 +8,7 @@ let C, tipEl;
 const KELAS = [
   { k: "i", lat: "Isim", ar: "اسْمٌ", id: "kata benda", s: "s1" },
   { k: "f", lat: "Fi'il", ar: "فِعْلٌ", id: "kata kerja", s: "s2" },
-  { k: "h", lat: "Harf", ar: "حَرْفٌ", id: "partikel", s: "s3" },
+  { k: "h", lat: "Harf", ar: "حَرْفٌ", id: "kata tugas", s: "s3" },
 ];
 
 // ---------- util ----------

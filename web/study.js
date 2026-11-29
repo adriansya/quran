@@ -252,7 +252,7 @@ export async function pageStudy() {
       <h3>Kata baru per hari</h3>
       <div class="seg" id="npd">${[5, 10, 20, 30].map((n) => `<button data-v="${n}">${n}</button>`).join("")}</div>
       <h3>Jenis kata</h3>
-      <div class="seg" id="scope"><button data-v="all">Semua</button><button data-v="i" title="kata benda">Isim <span class="ar">اسْمٌ</span></button><button data-v="f" title="kata kerja">Fi'il <span class="ar">فِعْلٌ</span></button><button data-v="h" title="partikel">Harf <span class="ar">حَرْفٌ</span></button></div>
+      <div class="seg" id="scope"><button data-v="all">Semua</button><button data-v="i" title="kata benda">Isim <span class="ar">اسْمٌ</span></button><button data-v="f" title="kata kerja">Fi'il <span class="ar">فِعْلٌ</span></button><button data-v="h" title="kata tugas">Harf <span class="ar">حَرْفٌ</span></button></div>
       <details class="how"><summary>Cara kerja hafalannya</summary><ul class="small">
         <li>Pilih arti yang benar (A–D). Salah atau “Saya belum tahu” → kartu dinilai <b>Lagi</b> dan muncul lagi 1 menit kemudian.</li>
         <li>Kalau benar, nilai sendiri: <b>Sulit</b>, <b>Baik</b>, atau <b>Mudah</b>. Jarak ulangan berikutnya tertulis di tiap tombol.</li>

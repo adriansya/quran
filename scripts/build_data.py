@@ -659,7 +659,8 @@ def main():
             "jk": jk,
             **({"mamnu": True} if mamnu else {}),
             "vform": L["vform"].most_common(1)[0][0] if L["vform"] else None,
-            "k": "i" if jk in ("istifham_isim", "fil_isim") else KELAS(pos),
+            # kelas mengikuti jenis bila jenisnya dikoreksi manual (أَقْنَى = fi'il, رُبَّ = harf jar)
+            "k": "i" if jk in ("istifham_isim", "fil_isim") else "f" if jk.startswith("f_") else "h" if pos in ("N", "ADJ") and jk in NAW.HARF_JK else KELAS(pos),
             "n": len(occ[k]),
             "mean": means,
             "form": top_form,

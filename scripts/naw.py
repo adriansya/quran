@@ -63,9 +63,11 @@ TERMS = {
     "tanbih": ("Harf tanbih", "حَرْفُ تَنْبِيهٍ", "penarik perhatian"),
     "jazm": ("Harf jazm", "حَرْفُ جَزْمٍ", "lam amr: hendaklah"),
     "muqathaah": ("Huruf muqaththa'ah", "الْحُرُوفُ الْمُقَطَّعَةُ", "huruf pembuka surah"),
-    "harf": ("Harf", "حَرْفٌ", "partikel"),
+    "harf": ("Harf", "حَرْفٌ", "kata tugas"),
 }
-KELAS = {"i": ("Isim", "اسْمٌ", "kata benda"), "f": ("Fi'il", "فِعْلٌ", "kata kerja"), "h": ("Harf", "حَرْفٌ", "partikel")}
+HARF_JK = {"jar", "athf", "nashb", "nafy", "jazm", "taukid", "tahqiq", "istiqbal", "syarth", "jawab", "istifham", "istitsna",
+           "mashdari", "tafshil", "nida", "idhrab", "tahdhidh", "istidrak", "istiftah", "rad", "fujaah", "tanbih"}
+KELAS = {"i": ("Isim", "اسْمٌ", "kata benda"), "f": ("Fi'il", "فِعْلٌ", "kata kerja"), "h": ("Harf", "حَرْفٌ", "kata tugas")}
 
 POS_HARF = {
     "P": "jar", "CONJ": "athf", "SUB": "mashdari", "ACC": "nashb", "NEG": "nafy", "PRO": "nahy",
