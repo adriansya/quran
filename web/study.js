@@ -1,5 +1,6 @@
 // Halaman Latihan (SRS + pilihan ganda) dan Statistik.
 import * as S from "./srs.js";
+import { freqLevels } from "./levels.js";
 
 let C; // konteks dari app.js: data & util bersama
 export const initStudy = (ctx) => { C = ctx; };
@@ -37,36 +38,13 @@ let JAL = null;
 export async function jalur() {
   if (JAL) return JAL;
   await index();
-  const MD = await C.modul();
-  const byBw = new Map(C.LEMMAS.map((L) => [L.bw, L.id])), grp = {}, used = new Set();
-  const T = C.TOTAL_WORDS, nOf = (id) => C.LEMMAS[id].n;
-  let cum = 0;
-  const freq = MD.level.map((lv) => {
-    const ids = [];
-    for (const [bw, g] of lv.kata) {
-      const id = byBw.get(bw);
-      if (id == null || used.has(id)) continue;
-      used.add(id); ids.push(id); grp[id] = g; cum += nOf(id);
-    }
-    return { nama: lv.nama, ket: lv.ket, ids, cum: cum / T };
-  });
-  const rest = C.LEMMAS.filter((L) => !used.has(L.id)).map((L) => L.id);
-  let i = 0;
-  // level berikutnya: tambah kata paling sering sampai target tercapai, jumlahnya dibulatkan ke atas
-  // (kelipatan 50; di atas 500 kata kelipatan 100). Jalur berhenti di 95+.
-  for (const t of [80, 90, 95]) {
-    const ids = [], take = (id) => { ids.push(id); cum += nOf(id); i++; };
-    while (i < rest.length && (cum / T) * 100 < t) take(rest[i]);
-    const step = ids.length > 500 ? 100 : 50;
-    while (i < rest.length && ids.length % step) take(rest[i]);
-    if (ids.length) freq.push({ nama: `${t}+`, ket: `${ids.length} kata paling sering berikutnya`, ids, cum: cum / T });
-  }
+  const { levels: freq, grp } = freqLevels(C.LEMMAS, C.TOTAL_WORDS, await C.modul());
   const first = [];
   IDX.occ.forEach((os, id) => { if (!os.length) return; let b = os[0]; for (const o of os) if (o.key < b.key) b = o; first.push([b.key, id, b.j]); });
   first.sort((a, b) => a[0] - b[0]);
   const seq = Array.from({ length: 30 }, (_, k) => ({ nama: `Juz ${k + 1}`, ket: `mulai ${C.pageLabel(IDX.juzPages[k + 1][0])}`, ids: [] }));
   for (const [, id, j] of first) seq[j - 1].ids.push(id);
-  for (const P of [freq, seq]) { let tot = 0; for (const lv of P) lv.tot = tot += lv.ids.length; } // total kata kumulatif
+  { let tot = 0; for (const lv of seq) lv.tot = tot += lv.ids.length; } // total kata kumulatif
   JAL = { freq, seq, grp };
   return JAL;
 }
@@ -169,7 +147,7 @@ function badgeDefs() {
   const cv = coverage(), sk = S.streak(), js = juzStats();
   const d = [];
   for (const n of [10, 25, 50, 100, 250, 500, 1000, 2000]) d.push({ id: "n" + n, t: `${C.fmt(n)} kata`, s: `Lulus ${n} kata`, ok: cv.nl >= n });
-  for (const p of [25, 50, 60, 70, 80, 90]) d.push({ id: "c" + p, t: `Paham ${p}%`, s: `${p}% kata Al-Qur'an`, ok: cv.learned / C.TOTAL_WORDS * 100 >= p });
+  for (const p of [50, 70, 80, 90, 95]) d.push({ id: "c" + p, t: `Paham ${p}%`, s: `${p}% kata Al-Qur'an`, ok: cv.learned / C.TOTAL_WORDS * 100 >= p });
   for (const n of [3, 7, 30, 100]) d.push({ id: "s" + n, t: `${n} hari beruntun`, s: "Streak latihan", ok: sk >= n });
   const fat = C.surahLemmas?.[1];
   d.push({ id: "fatihah", t: "Al-Fātiḥah", s: "Semua kata Al-Fātiḥah", ok: !!fat && fat.every((id) => S.level(id) >= 2) });
@@ -291,7 +269,7 @@ export async function pageStudy() {
       $("lvls").hidden = false;
       $("lvls").innerHTML = P.map((L, i) => {
         const f = levelInfo(L), done = f.all > 0 && f.pass === f.all, p = f.all ? f.pass / f.all : 1;
-        return `<div class="lv${i === ci ? " on" : ""}${done ? " ok" : ""}"><div class="lv-h"><b>Level ${i + 1}</b> <span>${C.esc(L.nama)}</span>${done ? ' <span class="lv-ok">✓</span>' : ""}</div>
+        return `<div class="lv${i === ci ? " on" : ""}${done ? " ok" : ""}"><div class="lv-h"><b>Level ${i + 1}</b> <span>${C.esc(L.nama)}</span>${L.gelar ? ` <span class="lv-g">${C.esc(L.gelar.lat)} <span class="ar">${L.gelar.ar}</span></span>` : ""}${done ? ' <span class="lv-ok">✓</span>' : ""}</div>
           <div class="small muted">${C.esc(L.ket)}</div>
           <div class="small lv-tot">Total ${C.fmt(L.tot)} kata${L.cum ? ` · ${C.pct(L.cum)} kata Al-Qur'an` : ""}</div>
           <div class="progress"><div style="width:${p * 100}%"></div></div>
@@ -483,7 +461,7 @@ export async function pageStats() {
     <div class="small muted">Jadwal ulangan 7 hari ke depan: ${forecast.map((n, i) => `${i === 0 ? "hari ini" : "+" + i}: <b>${n}</b>`).join(" · ")}</div></div>
   <h2>Level jalur paling sering</h2>
   <p class="muted small">Level 1–2 = modul 70% Plus. Level berikutnya menambah kata yang paling sering muncul sampai 80+, 90+, dan 95+. Total dihitung kumulatif dari Level 1.</p>
-  <div class="lvtab">${JAL.freq.map((L, i) => { const f = levelInfo(L), p = f.all ? f.pass / f.all : 0; return `<div class="lv${f.all && f.pass === f.all ? " ok" : ""}"><div class="lv-h"><b>Level ${i + 1}</b> <span>${C.esc(L.nama)}</span></div>
+  <div class="lvtab">${JAL.freq.map((L, i) => { const f = levelInfo(L), p = f.all ? f.pass / f.all : 0; return `<div class="lv${f.all && f.pass === f.all ? " ok" : ""}"><div class="lv-h"><b>Level ${i + 1}</b> <span>${C.esc(L.nama)}</span> <span class="lv-g">${C.esc(L.gelar.lat)} <span class="ar">${L.gelar.ar}</span></span></div>
     <div class="small muted">+${C.fmt(f.all)} kata · total ${C.fmt(L.tot)} kata = ${C.pct(L.cum)}</div><div class="progress"><div style="width:${p * 100}%"></div></div><div class="small">${C.fmt(f.pass)}/${C.fmt(f.all)} lulus</div></div>`; }).join("")}</div>
   <h2>Pemahaman per juz</h2>
   <p class="muted small">Persentase kata di juz itu (dihitung semua kemunculan) yang kata dasarnya sudah kamu lulus. Klik untuk belajar urut mushaf dari juz tersebut.</p>

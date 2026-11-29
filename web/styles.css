@@ -495,3 +495,5 @@ dialog.login > p { margin: 0 0 14px; font-size: 14px; line-height: 1.55; }
 .lv.on { border-color: var(--accent); background: var(--accent-soft); }
 .lv.ok .lv-h b, .lv-ok { color: var(--ok); }
 .lv-tot { font-weight: 600; }
+.tgel { font-size: 13px; color: var(--rubric); font-weight: 600; } .tgel .ar { font-size: 16px; font-weight: 400; margin-left: 2px; }
+.lv-g { font-size: 12px; color: var(--rubric); font-weight: 600; } .lv-g .ar { font-size: 14px; font-weight: 400; }
