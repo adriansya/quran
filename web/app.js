@@ -1,4 +1,4 @@
-// Kosakata Al-Qur'an — single-page app statis (tanpa build step).
+// Maknaku (pahami makna Al-Qur'an kata demi kata) — single-page app statis (tanpa build step).
 const $app = document.getElementById("app");
 // Penyebut persentase cakupan: kata + huruf yang menempel (وَ، فَ، بِ، لِ …), karena keduanya jadi kartu.
 // Dihitung dari data saat dimuat (77.429 kata + 20.293 huruf menempel = 97.722).
@@ -85,7 +85,7 @@ async function pageHome() {
   $app.innerHTML = `
   <section class="intro">
     <div class="intro-txt">
-      <p class="eyebrow">Kosakata Al-Qur'an · <span class="ar">كَلِمَاتُ الْقُرْآنِ</span></p>
+      <p class="eyebrow">Maknaku · Pahami makna Al-Qur'an, kata demi kata</p>
       <h1>Pahami Al-Qur'an, satu kata setiap hari.</h1>
       <p class="lead">Belajar dari kata yang paling sering muncul, lengkap dengan akar kata, sharaf, dan contoh ayat beserta terjemah Kemenag.</p>
       <div class="row"><a class="btn primary" href="#/latihan">Mulai latihan${due ? ` · ${due} perlu diulang` : ""}</a>

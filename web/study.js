@@ -478,7 +478,7 @@ export async function pageStats() {
   const msg = (t) => (document.getElementById("msg").textContent = t);
   document.getElementById("exp").onclick = () => {
     const blob = new Blob([JSON.stringify({ app: "kosakata-quran", v: 2, state: S.st })], { type: "application/json" });
-    const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(blob), download: `kosakata-quran-${new Date().toISOString().slice(0, 10)}.json` });
+    const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(blob), download: `maknaku-${new Date().toISOString().slice(0, 10)}.json` });
     document.body.appendChild(a); a.click(); a.remove(); msg("Cadangan diunduh.");
   };
   document.getElementById("imp").onchange = async (e) => {
