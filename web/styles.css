@@ -505,25 +505,27 @@ dialog.login > p { margin: 0 0 14px; font-size: 14px; line-height: 1.55; }
 .tmo-q .ar { font-size: 22px; color: var(--text); line-height: 1.8; }
 @media (max-width: 560px) { .target-moti { padding: 14px; gap: 10px; } .tmo-ic { font-size: 22px; } }
 
-/* Mushaf: latihan mandiri, baris sesuai Mushaf Madinah */
+/* Mushaf: latihan mandiri per ayat */
 .mk-new { color: var(--danger); font-weight: 700; }
 .mnav { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 8px 0 16px; }
-.mpage { background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); padding: 14px 18px 12px; margin: 0 auto 18px; max-width: 760px; scroll-margin-top: 80px; }
-.mpage-h { display: flex; flex-wrap: wrap; gap: 8px; align-items: baseline; padding-bottom: 8px; border-bottom: 1px solid var(--line); margin-bottom: 8px; }
+.mpage { background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); padding: 14px 18px 12px; margin: 0 auto 18px; max-width: 860px; scroll-margin-top: 80px; }
+.mpage-h { display: flex; flex-wrap: wrap; gap: 8px; align-items: baseline; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
 .pill.mnew { background: var(--nobg); color: var(--danger); }
-.msheet { font-size: 30px; padding: 4px 2px; }
-.ml { display: flex; direction: rtl; justify-content: space-between; align-items: baseline; white-space: nowrap; min-height: 2.2em; line-height: 2.2; font-family: "Amiri Quran", "Scheherazade New", serif; }
-.mcenter .ml { justify-content: center; gap: .35em; }
-.mhead { justify-content: center !important; border: 1px solid color-mix(in srgb, var(--gold) 45%, var(--line)); border-radius: 10px; background: color-mix(in srgb, var(--gold) 8%, var(--surface)); margin: .1em 0; }
-.mhead .ar { font-size: .85em; color: var(--gold); }
-.mbas { justify-content: center !important; }
+.msurah { display: grid; justify-items: center; gap: 2px; margin: 14px 0 4px; padding: 8px; border: 1px solid color-mix(in srgb, var(--gold) 40%, var(--line)); border-radius: 12px; background: color-mix(in srgb, var(--gold) 7%, var(--surface)); }
+.msurah .ar { font-size: 26px; color: var(--gold); line-height: 1.6; }
+.mbas { text-align: center; font-size: 28px; line-height: 2; margin: 4px 0 0; }
+.mayah { padding: 10px 0 8px; border-bottom: 1px solid var(--line); }
+.mtext { display: flex; flex-wrap: wrap; direction: rtl; align-items: baseline; gap: 0 .3em; font-size: clamp(24px, 6.2vw, 31px); line-height: 2.1; }
 .mw { cursor: pointer; color: var(--text); border-radius: 6px; padding: 0 .06em; outline: none; }
 .mw:hover, .mw:focus-visible { background: var(--surface-2); }
 .mw.new { color: var(--danger); }
-.mnum { color: var(--gold); font-size: .8em; padding: 0 .05em; }
-.mlist { margin-top: 8px; } .mlist summary { cursor: pointer; font-size: 14px; color: var(--muted); }
+.mnum { color: var(--gold); font-size: .8em; }
+.mtr summary { cursor: pointer; font-size: 13px; color: var(--accent); width: fit-content; }
+.mtr p { margin: 6px 0 2px; font-size: 15px; }
+.mlist { margin-top: 10px; } .mlist summary { cursor: pointer; font-size: 14px; color: var(--muted); }
 .mlist .chips { margin-top: 8px; }
 .mpop { position: fixed; z-index: 60; display: none; max-width: 280px; background: var(--surface); color: var(--text); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 12px 30px -10px rgb(0 0 0 / .35); padding: 10px 12px; font-size: 14px; }
 .mpop .mp-ar { font-size: 26px; line-height: 1.6; text-align: right; }
 .mpop .mp-m { font-weight: 600; margin-bottom: 4px; }
 .mpop .mp-l { margin-top: 2px; } .mpop .mp-l .ar { font-size: 18px; margin-right: 4px; }
+.mpop .mp-go { margin-top: 8px; width: 100%; justify-content: center; }

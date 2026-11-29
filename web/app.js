@@ -290,78 +290,65 @@ async function pageSurah(n, q) {
   const a = q.get("a"); if (a) document.getElementById("a" + a)?.scrollIntoView({ block: "center" });
 }
 
-// ---------- Mushaf (latihan mandiri): baris sesuai Mushaf Madinah ----------
+// ---------- Mushaf (latihan mandiri), per ayat ----------
 // Kata yang pertama kali muncul (dihitung dari halaman 1) berwarna merah; kata yang sudah pernah muncul hitam.
-// Arti semua kata muncul sebagai popup saat disentuh/diklik (atau kursor diarahkan).
+// Arti kata muncul sebagai popup saat diketuk/diklik; terjemah ayat tersembunyi dan bisa dibuka.
 const MUSHAF_MAX_PAGE = 5; // uji coba: Juz 1, 5 halaman pertama
 const arNum = (n) => String(n).replace(/\d/g, (d) => "٠١٢٣٤٥٦٧٨٩"[d]);
 const BASMALAH = "بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيمِ";
 async function pageMushaf(q) {
   $app.innerHTML = `<p class="muted">Memuat mushaf…</p>`;
-  const nums = Array.from({ length: MUSHAF_MAX_PAGE }, (_, i) => i + 1);
-  const [O, ...P] = await Promise.all([occ(), ...nums.map((p) => getJSON(`data/halaman/${String(p).padStart(3, "0")}.json`))]);
-  const sNeed = [...new Set(P.flatMap((pg) => pg.l.flat().map((t) => t[0])))];
-  const SV = Object.fromEntries(await Promise.all(sNeed.map(async (sn) => [sn, await surah(sn)])));
+  const [M, O] = await Promise.all([mushaf(), occ()]);
   // huruf yang menempel (وَ، فَ، بِ، لِ …) per lokasi kata, karena juga dihitung sebagai kata tersendiri
   const pfx = new Map();
   for (const L of LEMMAS) if (L.menempel) for (const loc of O[L.id]) { if (!pfx.has(loc)) pfx.set(loc, []); pfx.get(loc).push(L.id); }
-  const seen = new Set(), W = [];
-  let prevTrail = false; // halaman sebelumnya berakhir dengan judul surah (basmalah di awal halaman ini)
-  const pageHTML = (pg) => {
-    const L = pg.l, newIds = new Set(); let nTok = 0;
-    const lastS = (() => { for (let i = L.length - 1; i >= 0; i--) if (L[i].length) return L[i][L[i].length - 1][0]; return 1; })();
-    const filled = L.map((x) => x.length > 0);
-    const lines = L.map((toks, i) => {
-      if (!toks.length) {
-        // baris kosong: judul surah / basmalah untuk surah yang dimulai sesudahnya
-        let j = i; while (j < L.length && !L[j].length) j++;
-        let k = i; while (k > 0 && !L[k - 1].length) k--;
-        const run = j - k, pos = i - k;
-        if (j >= L.length) { const sn = lastS + 1; return pos === 0 ? headHTML(sn) : sn !== 9 ? `<div class="ml mbas ar">${BASMALAH}</div>` : ""; }
-        const sn = L[j][0][0];
-        if (run >= 2) return pos === 0 ? headHTML(sn) : pos === 1 && sn !== 1 && sn !== 9 ? `<div class="ml mbas ar">${BASMALAH}</div>` : `<div class="ml"></div>`;
-        if (sn === 1 || sn === 9) return headHTML(sn);
-        return k === 0 && prevTrail ? `<div class="ml mbas ar">${BASMALAH}</div>` : headHTML(sn);
-      }
-      return `<div class="ml">${toks.map(([sn, a, w]) => {
-        if (!w) return `<span class="mnum ar" title="QS ${esc(CHAPTERS[sn - 1].name)} ${sn}:${a}">﴿${arNum(a)}﴾</span>`;
-        const word = SV[sn][a - 1].w[w - 1], ids = [...(pfx.get(`${sn}:${a}:${w}`) || []), word[3]], nu = ids.filter((id) => !seen.has(id));
-        ids.forEach((id) => seen.add(id)); nu.forEach((id) => newIds.add(id)); nTok++;
-        const i2 = W.push({ w: word, ids }) - 1;
-        return `<span class="mw${nu.length ? " new" : ""}" data-i="${i2}" tabindex="0">${word[0]}</span>`;
-      }).join("")}</div>`;
+  const pages = new Map(), seen = new Set(), W = [];
+  for (let sn = 1; sn <= 114 && M[sn].p[0] <= MUSHAF_MAX_PAGE; sn++) {
+    const V = await surah(sn);
+    V.forEach((v, i) => {
+      const p = M[sn].p[i];
+      if (p > MUSHAF_MAX_PAGE) return;
+      const words = v.w.map((w, k) => {
+        const ids = [...(pfx.get(`${sn}:${v.n}:${k + 1}`) || []), w[3]], nu = ids.filter((id) => !seen.has(id));
+        ids.forEach((id) => seen.add(id));
+        return { w, ids, nu };
+      });
+      if (!pages.has(p)) pages.set(p, []);
+      pages.get(p).push({ s: sn, v, words });
     });
-    prevTrail = !filled[filled.length - 1];
-    const uniq = [...newIds].map((id) => LEMMAS[id]).filter(Boolean);
-    return `<section class="mpage${pg.p <= 2 ? " mcenter" : ""}" id="hal-${pg.p}">
-      <div class="mpage-h"><b>Halaman ${pg.p}</b><span class="muted small">Juz 1</span><span class="pill mnew">${fmt(uniq.length)} kata baru</span><span class="muted small">${fmt(nTok)} kata</span></div>
-      <div class="msheet">${lines.join("")}</div>
+  }
+  const pageHTML = (p, ayat) => {
+    const uniq = [...new Set(ayat.flatMap((x) => x.words.flatMap((y) => y.nu)))].map((id) => LEMMAS[id]).filter(Boolean);
+    const nTok = ayat.reduce((t, x) => t + x.words.length, 0);
+    const body = ayat.map(({ s: sn, v, words }) => {
+      const c = CHAPTERS[sn - 1];
+      const head = v.n === 1 ? `<div class="msurah"><span class="ar">سُورَةُ ${c.ar}</span><span class="small muted">${esc(c.name)} · ${c.ayat} ayat</span></div>${sn !== 1 && sn !== 9 ? `<div class="mbas ar">${BASMALAH}</div>` : ""}` : "";
+      const ws = words.map(({ w, ids, nu }) => `<span class="mw${nu.length ? " new" : ""}" data-i="${W.push({ w, ids }) - 1}" tabindex="0">${w[0]}</span>`).join("");
+      return `${head}<div class="mayah" id="a-${sn}-${v.n}"><div class="mtext ar">${ws}<span class="mnum" title="QS ${esc(c.name)} ${sn}:${v.n}">﴿${arNum(v.n)}﴾</span></div>
+        <details class="mtr"><summary>Terjemah <span class="muted">· QS ${esc(c.name)} ${sn}:${v.n}</span></summary><p>${esc(v.t)}</p></details></div>`;
+    }).join("");
+    return `<section class="mpage" id="hal-${p}">
+      <div class="mpage-h"><b>Halaman ${p}</b><span class="muted small">Juz 1</span><span class="pill mnew">${fmt(uniq.length)} kata baru</span><span class="muted small">${fmt(nTok)} kata</span></div>
+      ${body}
       <details class="mlist"><summary>Kunci: daftar kata baru di halaman ini (${uniq.length})</summary>
         <div class="chips">${uniq.map((x) => `<a class="chip" href="#/kata/${x.id}"><span class="ar">${x.ar}</span><span class="small">${esc(x.mean[0] || "")}</span></a>`).join("")}</div></details>
     </section>`;
   };
-  const headHTML = (sn) => { const c = CHAPTERS[sn - 1]; return c ? `<div class="ml mhead"><span class="ar">سُورَةُ ${c.ar}</span></div>` : `<div class="ml"></div>`; };
+  const nums = [...pages.keys()];
   $app.innerHTML = `<h1>Mushaf</h1>
-  <p class="muted">Latihan mandiri dengan susunan baris Mushaf Madinah. <span class="mk-new">Kata merah</span> adalah kata yang <b>pertama kali muncul</b>: coba tebak artinya, lalu ketuk atau arahkan kursor untuk mengecek. Kata <b>hitam</b> sudah pernah muncul sebelumnya, artinya juga bisa dilihat dengan cara yang sama.</p>
+  <p class="muted">Latihan mandiri, ayat demi ayat. <span class="mk-new">Kata merah</span> adalah kata yang <b>pertama kali muncul</b>: coba tebak artinya, lalu ketuk kata itu untuk mengecek. Kata <b>hitam</b> sudah pernah muncul sebelumnya. Terjemah ayat bisa dibuka di bawah setiap ayat.</p>
   <div class="mnav">${nums.map((p) => `<a class="btn sm" href="#/mushaf?hal=${p}">Hal. ${p}</a>`).join("")}<span class="small muted">Uji coba: ${MUSHAF_MAX_PAGE} halaman pertama Juz 1</span></div>
-  ${P.map(pageHTML).join("")}`;
-  // sesuaikan ukuran huruf agar satu baris mushaf muat selebar halaman
-  const fit = () => $app.querySelectorAll(".msheet").forEach((sh) => {
-    sh.style.fontSize = "30px";
-    let r = 1;
-    sh.querySelectorAll(".ml").forEach((l) => { if (l.clientWidth) r = Math.max(r, l.scrollWidth / l.clientWidth); });
-    sh.style.fontSize = Math.max(12, Math.floor(30 / r) - 0.5) + "px";
-  });
-  fit(); document.fonts?.ready.then(fit);
-  if (!window.__mfit) { window.__mfit = true; addEventListener("resize", () => { if (location.hash.startsWith("#/mushaf")) fit(); }); }
+  ${nums.map((p) => pageHTML(p, pages.get(p))).join("")}`;
   // popup arti
   let pop = document.getElementById("mpop");
   if (!pop) { pop = document.createElement("div"); pop.id = "mpop"; pop.className = "mpop"; pop.setAttribute("role", "tooltip"); document.body.append(pop); }
   let pinned = null;
   const show = (el) => {
     const { w, ids } = W[+el.dataset.i];
-    pop.innerHTML = `<div class="ar mp-ar">${w[0]}</div><div class="mp-m">${esc(w[1])}</div>` + ids.map((id) => LEMMAS[id]).filter(Boolean).map((L) =>
-      `<div class="small mp-l"><a href="#/kata/${L.id}" class="ar">${L.ar}</a> ${esc(L.mean.slice(0, 2).join("; "))} <span class="muted">· ${fmt(L.n)}×</span></div>`).join("");
+    const Ls = ids.map((id) => LEMMAS[id]).filter(Boolean), main = Ls[Ls.length - 1];
+    pop.innerHTML = `<div class="ar mp-ar">${w[0]}</div><div class="mp-m">${esc(w[1])}</div>` + Ls.map((L) =>
+      `<div class="small mp-l"><a href="#/kata/${L.id}" class="ar">${L.ar}</a> ${esc(L.mean.slice(0, 2).join("; "))} <span class="muted">· ${fmt(L.n)}×</span></div>`).join("") +
+      (main ? `<a class="btn sm primary mp-go" href="#/kata/${main.id}">Detail kosakata →</a>` : "");
     pop.style.display = "block";
     const r = el.getBoundingClientRect(), pw = pop.offsetWidth, ph = pop.offsetHeight;
     pop.style.left = Math.min(Math.max(8, r.left + r.width / 2 - pw / 2), innerWidth - pw - 8) + "px";
