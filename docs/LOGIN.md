@@ -28,7 +28,7 @@ Aplikasi tetap bisa dipakai tanpa masuk (progres hanya di browser). Dengan masuk
 
 ```sql
 -- lupa PIN: setel PIN sementara (mis. 1234), beri tahu pengguna, lalu minta dia menggantinya lewat menu Ganti PIN
-update public.akun set pin_hash = extensions.crypt('1234', gen_salt('bf')), gagal = 0, kunci_sampai = null
+update public.akun set pin_hash = extensions.crypt('1234', extensions.gen_salt('bf')), gagal = 0, kunci_sampai = null
   where email = 'nama@email.com';
 -- buka kunci
 update public.akun set gagal = 0, kunci_sampai = null where email = 'nama@email.com';
