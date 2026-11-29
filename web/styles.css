@@ -643,3 +643,6 @@ h1 { font-size: 32px; }
 
 /* kaki */
 .footer { border-top: 1px solid color-mix(in srgb, var(--gold) 20%, var(--line)); margin-top: 28px; }
+/* logo: tulisan Arab bergaya kufi */
+.brand-ar { font-family: "Reem Kufi", "Amiri Quran", serif; font-weight: 600; font-size: 19px; line-height: 1; letter-spacing: 0; color: var(--gold); direction: rtl; padding-top: 2px; }
+@media (max-width: 400px) { .brand-ar { font-size: 16px; } }
