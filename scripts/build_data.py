@@ -623,11 +623,13 @@ def main():
                 munsarif = not (F["gf"] or pat or (rule and F["al"] == 0))
             else:
                 munsarif = not rule
-            mamnu = not munsarif
+            # kata yang memang selalu ber-al (اللّٰهُ، اللّٰهُمَّ، اللَّاتُ، الْعُزَّى) tidak disebut ghairu munsharif
+            mamnu = not munsarif and not ar.startswith("ال")
             ar_plain = ar
             ar = NAW.marfu_ar(ar, munsarif)
         if not zh and not (pos in ("N", "ADJ", "PN") and not kind):
             ar_plain = ar
+        mamnu = (mamnu or k in NAW.MAMNU_BW) and k not in NAW.MUNSARIF_BW
         # bentuk kanonik ini memang tertulis di Al-Qur'an? (kalau dibentuk dari kaidah, tak ada tulisan mushafnya)
         attested = k in L["orig"] or any(cnotes.get(o) == "madhi di Al-Qur'an" for o in L["orig"])
         sharaf = sharaf_info(k, L, pos, ar_plain, {o: cnotes.get(o) for o in L["orig"]})

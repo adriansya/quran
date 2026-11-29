@@ -198,7 +198,7 @@ function targetSection(LV) {
       el("div", { class: "tbody" }, [
         el("div", { class: "tname", text: `Level ${i + 1}${/Inti|Bonus/.test(lv.nama) ? " · " + lv.nama.split(" ").pop() : ""}${i === 0 ? " ★" : ""}` }),
         el("div", { class: "tp", text: lv.label }),
-        el("div", { class: "tgel", text: `Gelar: ${lv.gelar}` }),
+        el("div", { class: "tgel", text: lv.gelar }),
         el("div", { class: "tn", html: `total <b>${C.fmt(lv.tot)}</b> kata${i ? ` <span class="muted">(+${C.fmt(lv.ids.length)})</span>` : ""}` }),
         el("div", { class: "tt", text: `⏱ ${lama(Math.ceil(lv.tot / npd))}` }),
         el("div", { class: "tm", role: "img", "aria-label": `Progres ${got} dari ${lv.tot}` }, el("div", { style: `width:${Math.min(100, f * 100)}%` })),

@@ -269,6 +269,9 @@ def mamnu_by_rule(ar, bw, root, kind, pos, pattern_only=False):
 
 
 MAMNU_EXTRA = {"أَشْيَاء", "أَتْقَى"}
+# Koreksi status ghairu munsharif per kata (kunci Buckwalter), setelah dicek manual.
+MAMNU_BW = {"miSor", "laZaY`"}  # مِصْرُ ('alam muannats), لَظَى ('alam muannats, alif maqshurah)
+MUNSARIF_BW = {"r~aHoma`n", "vama`niY"}  # الرَّحْمٰنُ (selalu ber-al, status diperselisihkan), ثَمَانٍ (manqush, munsarif)
 MUNSARIF_EXTRA = {"أَرْبَع", "مَالِك"}  # أَرْبَعٌ: wazan أَفْعَل tapi isim (bilangan), munsarif
 FALAN = {"كَسْلَان", "رَحْمٰن", "سَكْرَان", "غَضْبَان", "حَيْرَان"}
 # Tulisan baku harf & isim mabni dengan harakat bina'-nya (Corpus tidak menulis harakat akhir).
