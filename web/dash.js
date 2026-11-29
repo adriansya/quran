@@ -211,12 +211,20 @@ function targetSection(LV) {
       el("div", {}, [
         el("p", { class: "eyebrow", text: "Target hafalan · 70% Plus" }),
         el("h3", { html: `Hafal <b>${C.fmt(first.tot)} kata kunci</b>, pahami <b>70%+</b> kata Al-Qur'an` }),
-        el("p", { class: "target-sub", html: `Dari <b>${C.fmt(L.length)}</b> kata dasar, ada yang muncul ribuan kali (<span class="ar" dir="rtl">وَ، مِنْ، اللّٰهُ</span>) dan ada <b>${C.fmt(L.filter((x) => x.n === 1).length)}</b> yang hanya muncul sekali. Karena itu belajar dimulai dari modul <b>70% Plus</b>: ${C.fmt(first.tot)} kata kunci yang paling sering muncul. Setelah itu naik level ke <b>80%+</b>, <b>90%+</b>, <b>95%+</b>, dan <b>99%+</b>. Dengan <b>${npd} kata baru per hari</b>, level pertama selesai dalam <b>${lama(Math.ceil(first.tot / npd))}</b>.` }),
+        el("p", { class: "target-sub", html: `Dari <b>${C.fmt(L.length)}</b> kata dasar, ada yang muncul ribuan kali (<span class="ar" dir="rtl">وَ، مِنْ، اللّٰهُ</span>) dan ada <b>${C.fmt(L.filter((x) => x.n === 1).length)}</b> yang hanya muncul sekali. Karena itu belajar dimulai dari modul <b>70% Plus</b>: ${C.fmt(first.tot)} kata kunci yang paling sering muncul. Setelah itu naik level ke <b>80%+</b>, <b>90%+</b>, dan <b>95%+</b>. Dengan <b>${npd} kata baru per hari</b>, level pertama selesai dalam <b>${lama(Math.ceil(first.tot / npd))}</b>.` }),
       ]),
       el("a", { class: "btn primary", href: "#/latihan", text: "Mulai latihan →" }),
     ]),
     el("ol", { class: "tsteps" }, tiles),
-    el("p", { class: "target-note small muted", html: `Level sama dengan jalur "paling sering" di halaman Latihan; total kata dihitung kumulatif dari Level 1. Lama waktu dihitung dari ${npd} kata baru per hari (bisa diubah di halaman Latihan). Huruf yang menempel (<span class="ar">وَ، فَ، بِ، لِ</span> …) dihitung sebagai kata tersendiri.` }),
+    el("div", { class: "target-moti" }, [
+      el("div", { class: "tmo-ic", "aria-hidden": "true", text: "🌱" }),
+      el("div", { class: "tmo-b" }, [
+        el("p", { class: "tmo-h", text: "Sedikit, tapi setiap hari." }),
+        el("p", { html: `Kata yang kamu hafal hari ini akan kamu jumpai lagi berulang kali setiap membuka mushaf. Cukup <b>${npd} kata sehari</b>: dalam <b>${lama(Math.ceil(first.tot / npd))}</b> kamu sudah mengenali <b>70%+</b> kata yang kamu baca. Setiap level berikutnya membuat ayat-ayat terasa makin dekat dan makin bermakna.` }),
+        el("p", { class: "tmo-q", html: `<span class="ar">أَحَبُّ الْأَعْمَالِ إِلَى اللّٰهِ أَدْوَمُهَا وَإِنْ قَلَّ</span><span>"Amalan yang paling dicintai Allah adalah yang paling rutin, walaupun sedikit." (HR. Bukhari dan Muslim)</span>` }),
+      ]),
+    ]),
+    el("p", { class: "target-note small muted", text: `Total kata dihitung kumulatif dari Level 1. Lama waktu dihitung dari ${npd} kata baru per hari (bisa diubah di halaman Latihan).` }),
   ]);
 }
 
@@ -234,7 +242,7 @@ export async function renderDashboard(root, ctx) {
   const head = el("div", { class: "dhead" }, [
     el("div", { class: "dhero" }, [
       el("div", { class: "dhero-fig", text: "70%+" }),
-      el("div", { class: "dhero-txt", html: `kata dalam Al-Qur'an sudah tercakup oleh <b>${C.fmt(LV[0].tot)} kata kunci</b> modul 70% Plus (dari ${C.fmt(L.length)} kata dasar). Untuk <b>80%+</b> cukup <b>${C.fmt(lvOf("80%+").tot)}</b> kata, <b>90%+</b> ${C.fmt(lvOf("90%+").tot)}, <b>95%+</b> ${C.fmt(lvOf("95%+").tot)}, dan <b>99%+</b> ${C.fmt(lvOf("99%+").tot)} kata.` }),
+      el("div", { class: "dhero-txt", html: `kata dalam Al-Qur'an sudah tercakup oleh <b>${C.fmt(LV[0].tot)} kata kunci</b> modul 70% Plus (dari ${C.fmt(L.length)} kata dasar). Untuk <b>80%+</b> cukup <b>${C.fmt(lvOf("80%+").tot)}</b> kata, <b>90%+</b> ${C.fmt(lvOf("90%+").tot)}, dan <b>95%+</b> ${C.fmt(lvOf("95%+").tot)} kata.` }),
     ]),
     el("div", { class: "kpis" }, [
       ["Kata (kemunculan)", C.fmt(C.WORDS), `+ ${C.fmt(T - C.WORDS)} huruf menempel · ${C.fmt(ST.verses)} ayat`],
@@ -247,7 +255,7 @@ export async function renderDashboard(root, ctx) {
   // 1. Kurva cakupan
   const covRows = LV.map((l, i) => [`Level ${i + 1} · ${l.nama}`, C.fmt(l.tot), l.label]);
   const c1 = card("Berapa kata yang perlu dihafal?",
-    `Persentase kata Al-Qur'an yang tercakup oleh N kata dasar teratas, dengan titik level 70%+, 80%+, 90%+, 95%+, dan 99%+. Sumbu mendatar logaritmik: kurvanya menanjak tajam di awal, lalu melandai. <b>Setiap kata tambahan memberi manfaat yang makin kecil.</b>`,
+    `Persentase kata Al-Qur'an yang tercakup oleh N kata dasar teratas, dengan titik level 70%+, 80%+, 90%+, dan 95%+. Sumbu mendatar logaritmik: kurvanya menanjak tajam di awal, lalu melandai. <b>Setiap kata tambahan memberi manfaat yang makin kecil.</b>`,
     coverageChart(cum, LV), { head: ["Level", "Total kata", "Kata Al-Qur'an tercakup"], rows: covRows }, true);
 
   // 2. Kelompok frekuensi (ordinal): banyaknya kata dasar vs porsi kemunculan
