@@ -515,8 +515,8 @@ dialog.login > p { margin: 0 0 14px; font-size: 14px; line-height: 1.55; }
 .msurah .ar { font-size: 26px; color: var(--gold); line-height: 1.6; }
 .mbas { text-align: center; font-size: 28px; line-height: 2; margin: 4px 0 0; }
 .mayah { padding: 10px 0 8px; border-bottom: 1px solid var(--line); }
-.mtext { display: flex; flex-wrap: wrap; direction: rtl; align-items: baseline; gap: 0 .3em; font-size: clamp(24px, 6.2vw, 31px); line-height: 2.1; }
-.mw { cursor: pointer; color: var(--text); border-radius: 6px; padding: 0 .06em; outline: none; }
+.mtext { display: flex; flex-wrap: wrap; direction: rtl; align-items: baseline; gap: 0 .16em; font-size: clamp(24px, 6.2vw, 31px); line-height: 2.1; }
+.mw { cursor: pointer; color: var(--text); border-radius: 6px; padding: 0 .02em; outline: none; }
 .mw:hover, .mw:focus-visible { background: var(--surface-2); }
 .mw.new { color: var(--danger); }
 .mnum { color: var(--gold); font-size: .8em; }
