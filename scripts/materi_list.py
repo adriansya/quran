@@ -9,17 +9,23 @@ import collections, json, os, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 L = json.load(open(os.path.join(ROOT, "web", "data", "lemmas.json")))
 TOTAL = 97722  # semua kata + huruf menempel (tanpa ال)
-ni, nf, nh = (int(a) for a in sys.argv[1:4])
-judul = sys.argv[4] if len(sys.argv) > 4 else f"{ni} isim · {nf} fi'il · {nh} harf"
-plus = [b.lstrip("+") for b in sys.argv[5].split(",")] if len(sys.argv) > 5 else []
-
-by = {k: [x for x in L if x["k"] == k] for k in "ihf"}
-pick = {"h": by["h"][:nh], "i": by["i"][:ni], "f": by["f"][:nf]}
 BW = {x["bw"]: x for x in L}
-for b in plus:
-    x = BW[b]
-    if x not in pick[x["k"]]:
-        pick[x["k"]] = sorted(pick[x["k"]] + [x], key=lambda y: y["id"])
+if sys.argv[1] == "--bw":  # daftar kata dari file JSON (kunci Buckwalter): --bw FILE JUDUL NAMA_FILE
+    xs = sorted((BW[b] for b in json.load(open(sys.argv[2]))), key=lambda y: y["id"])
+    pick = {k: [x for x in xs if x["k"] == k] for k in "hif"}
+    judul, fname = sys.argv[3], sys.argv[4]
+    sub = sys.argv[5] if len(sys.argv) > 5 else ""  # kalimat tambahan di bawah judul
+else:
+    ni, nf, nh = (int(a) for a in sys.argv[1:4])
+    judul = sys.argv[4] if len(sys.argv) > 4 else f"{ni} isim · {nf} fi'il · {nh} harf"
+    plus = [b.lstrip("+") for b in sys.argv[5].split(",")] if len(sys.argv) > 5 else []
+    by = {k: [x for x in L if x["k"] == k] for k in "ihf"}
+    pick = {"h": by["h"][:nh], "i": by["i"][:ni], "f": by["f"][:nf]}
+    for b in plus:
+        x = BW[b]
+        if x not in pick[x["k"]]:
+            pick[x["k"]] = sorted(pick[x["k"]] + [x], key=lambda y: y["id"])
+    fname = f"kata-{ni}-{nf}-{nh}.md"
 ALL = pick["h"] + pick["i"] + pick["f"]
 
 
@@ -34,7 +40,7 @@ GROUPS = {
           ("Kata keterangan", "sungguh, telah, tidak, belum, akan"),
           ("Kata tanya, syarat & seru", "apakah, bagaimana, jika, seandainya, wahai")],
     "i": [("Kata ganti orang", "dia, kamu, kami, mereka"), ("Kata tunjuk", "ini, itu"),
-          ("Kata penghubung", "yang, siapa, apa"), ("Nama", "Allah, nama nabi, dll."),
+          ("Kata penghubung", "yang, siapa, apa"), ("Kata tanya", "mana, yang mana"), ("Nama", "Allah, nama nabi, dll."),
           ("Sifat-sifat Allah", "Maha …"), ("Keterangan waktu", "ketika, sebelum, sesudah"),
           ("Keterangan tempat", "antara, di sisi, bersama"), ("Kata sifat", "baik, besar, pertama, lebih …"),
           ("Kata jumlah", "setiap, sebagian, selain"), ("Kata seru", "wahai"),
@@ -48,7 +54,8 @@ BY_JENIS = {
     "Harf jar": "Kata depan", "Harf taukid": "Kata keterangan", "Harf tahqiq": "Kata keterangan",
     "Harf nafy": "Kata keterangan", "Harf jazm": "Kata keterangan", "Harf istifham": "Kata tanya, syarat & seru",
     "Adat syarth": "Kata tanya, syarat & seru",
-    "Harf nida'": "Kata tanya, syarat & seru", "Harf istiqbal": "Kata keterangan",
+    "Harf nida'": "Kata tanya, syarat & seru", "Harf tahdhidh": "Kata tanya, syarat & seru",
+    "Harf istiftah": "Kata tanya, syarat & seru", "Harf nashb": "Kata sambung", "Harf istiqbal": "Kata keterangan",
     "Isim dhamir": "Kata ganti orang", "Isim isyarah": "Kata tunjuk", "Isim maushul": "Kata penghubung",
     "Isim istifham": "Kata tanya, syarat & seru", "Isim 'alam": "Nama", "Shighah mubalaghah": "Sifat-sifat Allah",
     "Zharaf zaman": "Keterangan waktu", "Zharaf makan": "Keterangan tempat",
@@ -63,7 +70,36 @@ BY_BW = {  # pengecualian per kata
     "ZaAlim": "Kata benda: orang & makhluk", "<ila`h": "Kata benda: orang & makhluk", "{bon": "Kata benda: orang & makhluk",
     "Eabod": "Kata benda: orang & makhluk", ">ahol": "Kata benda: orang & makhluk", ">abN": "Kata benda: orang & makhluk",
     "SaY`Hib": "Kata benda: orang & makhluk", "malak": "Kata benda: orang & makhluk", "waliY~": "Kata benda: orang & makhluk",
-    ">ax": "Kata benda: orang & makhluk", "*uw": "Kata benda: orang & makhluk", "nafos": "Kata benda: orang & makhluk",
+    ">ax": "Kata benda: orang & makhluk",
+    # tambahan jenjang 80%
+    "zawoj": "Kata benda: orang & makhluk",
+    "n~abiY~": "Kata benda: orang & makhluk",
+    "<insa`n": "Kata benda: orang & makhluk",
+    ">um~ap": "Kata benda: orang & makhluk",
+    "SaAdiq": "Kata benda: orang & makhluk",
+    "nisaA^'": "Kata benda: orang & makhluk",
+    "na*iyr": "Kata benda: orang & makhluk",
+    "rajul": "Kata benda: orang & makhluk",
+    "walad": "Kata benda: orang & makhluk",
+    "Eaduw~": "Kata benda: orang & makhluk",
+    "mujorim": "Kata benda: orang & makhluk",
+    "mu$orik": "Kata benda: orang & makhluk",
+    "mut~aqK": "Kata benda: orang & makhluk",
+    "musolim": "Kata benda: orang & makhluk",
+    "muHosin": "Kata benda: orang & makhluk",
+    "$ariyk": "Kata benda: orang & makhluk",
+    ">uwliY": "Kata benda: orang & makhluk",
+    "kaviyr": "Kata sifat",
+    "xa`lid": "Kata sifat",
+    ">aliym": "Kata sifat",
+    "qaliyl": "Kata sifat",
+    "$adiyd": "Kata sifat",
+    "kabiyr": "Kata sifat",
+    "Tay~ib": "Kata sifat",
+    "mivol": "Kata sifat",
+    "jamiyE": "Kata jumlah",
+    ">aHad": "Kata jumlah",
+    ">aY~": "Kata tanya", "*uw": "Kata benda: orang & makhluk", "nafos": "Kata benda: orang & makhluk",
 }
 
 
@@ -114,6 +150,8 @@ DESC = {
     "Kata sifat": "Kata yang menerangkan keadaan: \"baik\", \"saleh\", \"jelas\", \"agung\", \"pertama\", "
                   "\"lebih banyak\". Termasuk **isim tafdhil** (اسْمُ تَفْضِيلٍ), yaitu bentuk \"lebih …\" atau "
                   "\"paling …\" seperti أَكْثَرُ.",
+    "Kata tanya": "Isim untuk bertanya: \"mana\", \"siapa\", \"yang mana\". Dalam nahwu disebut **isim istifham** "
+                  "(اسْمُ اسْتِفْهَامٍ).",
     "Kata jumlah": "Kata yang menunjukkan jumlah atau batasan: \"setiap/semua\", \"sebagian\", \"selain\".",
     "Kata seru": "Kata panggilan \"wahai\" yang selalu diikuti kata benda ber-al, seperti يَا أَيُّهَا النَّاسُ "
                  "(wahai manusia).",
@@ -183,6 +221,7 @@ CLASS = [("h", "Harf", "حَرْفٌ"), ("i", "Isim", "اسْمٌ"), ("f", "Fi'i
 
 out = [f"# Materi {judul}", "",
        f"**{len(ALL)} kata dasar = {pct(ALL)}% dari seluruh kata dalam Al-Qur'an**", "",
+       *([globals().get("sub")] if globals().get("sub") else []), *([""] if globals().get("sub") else []),
        "| Kelas | Jumlah kata | Cakupan |", "|---|---|---|"]
 for k, name, ar in CLASS:
     out.append(f"| {name} {ar} | {len(pick[k])} | {pct(pick[k])}% |")
@@ -216,6 +255,6 @@ for k, name, ar in CLASS:
     assert not g, f"kelompok tak terdaftar: {list(g)}"
 
 os.makedirs(os.path.join(ROOT, "materi"), exist_ok=True)
-path = os.path.join(ROOT, "materi", f"kata-{ni}-{nf}-{nh}.md")
+path = os.path.join(ROOT, "materi", fname)
 open(path, "w").write("\n".join(out))
 print(path, pct(ALL))
