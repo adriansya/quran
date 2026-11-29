@@ -104,7 +104,7 @@ async function pageHome() {
     <a class="path card" href="#/latihan" data-src="freq">
       <span class="path-k">Jalur 1 · Paling sering muncul</span>
       <b>Mulai dari 70% Plus</b>
-      <span class="small muted">Level 1: <b id="p70">160 kata kunci</b> dari modul 70% Plus. Level 2: bonus sifat-sifat Allah, 25 nabi, nama, dan alam. Setelah itu naik level ke 80+, 90+, dan 95+.</span>
+      <span class="small muted">Level 1: <b id="p70">160 kata kunci</b> dari modul 70% Plus. Level 2: bonus sifat-sifat Allah, 25 nabi, nama, dan alam. Setelah itu naik level ke 80%+, 90%+, 95%+, dan 99%+.</span>
       <span class="path-on">Jalur aktif</span>
     </a>
     <a class="path card" href="#/latihan" data-src="seq">
@@ -123,7 +123,7 @@ async function pageHome() {
   getJSON("data/modul.json").then((M) => {
     const byBw = new Map(LEMMAS.map((L) => [L.bw, L])), ids = M.level[0].kata.map(([b]) => byBw.get(b)).filter(Boolean);
     const el = document.getElementById("p70");
-    if (el) el.textContent = `${fmt(ids.length)} kata kunci = ${pct(ids.reduce((a, L) => a + L.n, 0) / TOTAL_WORDS)} kata Al-Qur'an`;
+    if (el) el.textContent = `${fmt(ids.length)} kata kunci (70%+)`;
   }).catch(() => {});
   await renderDashboard(document.getElementById("dash"), { LEMMAS, TOTAL_WORDS, WORDS, fmt, getJSON, roots, npd: S.st.npd, level: S.level });
 }

@@ -61,8 +61,8 @@ assert len(bonus) == 100, len(bonus)
 out = {
     "nama": "70% Plus",
     "level": [
-        {"nama": "70+ Inti", "ket": "160 kata kunci: harf, isim, dan fi'il yang paling sering muncul", "kata": inti},
-        {"nama": "70+ Bonus", "ket": "sifat-sifat Allah, 25 nabi, nama kitab/tokoh/tempat, alam, dan kata benda", "kata": bonus},
+        {"nama": "70%+ Inti", "ket": "160 kata kunci: harf, isim, dan fi'il yang paling sering muncul", "kata": inti},
+        {"nama": "70%+ Bonus", "ket": "sifat-sifat Allah, 25 nabi, nama kitab/tokoh/tempat, alam, dan kata benda", "kata": bonus},
     ],
 }
 path = os.path.join(ROOT, "web", "data", "modul.json")

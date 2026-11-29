@@ -157,7 +157,7 @@ function coverageChart(cum, LV) {
     const cx = lx(lv.tot), cy = y(lv.cum), last = lv === LV[LV.length - 1];
     s.append(svg("circle", { class: "dot s1", cx, cy, r: 4.5 }));
     const t = svg("text", { class: "val", x: cx + (last ? -8 : -6), y: cy - 10, "text-anchor": "end" });
-    t.textContent = `${lv.nama.split(" ")[0]} · ${C.fmt(lv.tot)}`; s.append(t);
+    t.textContent = `${lv.label} · ${C.fmt(lv.tot)}`; s.append(t);
   }
   const xh = svg("line", { class: "xhair", y1: PT, y2: y(0), x1: 0, x2: 0, visibility: "hidden" }), hd = svg("circle", { class: "dot s1", r: 5, visibility: "hidden" });
   const hit = svg("rect", { class: "hit", x: PL, y: PT, width: W - PL - PR, height: H - PT - PB, tabindex: "0" });
@@ -196,10 +196,9 @@ function targetSection(LV) {
     return el("li", { class: "tstep" + (i === 0 ? " main" : "") + (done ? " tok" : "") }, [
       el("div", { class: "tdot", "aria-hidden": "true", text: done ? "✓" : String(i + 1) }),
       el("div", { class: "tbody" }, [
-        el("div", { class: "tname", text: i === 0 ? `${lv.nama} ★` : lv.nama }),
-        el("div", { class: "tgel", html: `${lv.gelar.lat} <span class="ar">${lv.gelar.ar}</span>` }),
-        el("div", { class: "tp", text: pct1(lv.cum) }),
-        el("div", { class: "tc", text: "dari seluruh kata dalam Al-Qur'an" }),
+        el("div", { class: "tname", text: `Level ${i + 1}${/Inti|Bonus/.test(lv.nama) ? " · " + lv.nama.split(" ").pop() : ""}${i === 0 ? " ★" : ""}` }),
+        el("div", { class: "tp", text: lv.label }),
+        el("div", { class: "tgel", text: `Gelar: ${lv.gelar}` }),
         el("div", { class: "tn", html: `total <b>${C.fmt(lv.tot)}</b> kata${i ? ` <span class="muted">(+${C.fmt(lv.ids.length)})</span>` : ""}` }),
         el("div", { class: "tt", text: `⏱ ${lama(Math.ceil(lv.tot / npd))}` }),
         el("div", { class: "tm", role: "img", "aria-label": `Progres ${got} dari ${lv.tot}` }, el("div", { style: `width:${Math.min(100, f * 100)}%` })),
@@ -211,8 +210,8 @@ function targetSection(LV) {
     el("div", { class: "target-h" }, [
       el("div", {}, [
         el("p", { class: "eyebrow", text: "Target hafalan · 70% Plus" }),
-        el("h3", { html: `Hafal <b>${C.fmt(first.tot)} kata kunci</b>, kenali <b>${pct1(first.cum)}</b> dari seluruh kata dalam Al-Qur'an` }),
-        el("p", { class: "target-sub", html: `Dari <b>${C.fmt(L.length)}</b> kata dasar, ada yang muncul ribuan kali (<span class="ar" dir="rtl">وَ، مِنْ، اللّٰهُ</span>) dan ada <b>${C.fmt(L.filter((x) => x.n === 1).length)}</b> yang hanya muncul sekali. Karena itu belajar dimulai dari modul <b>70% Plus</b>: ${C.fmt(first.tot)} kata kunci yang sudah mencakup <b>${pct1(first.cum)}</b> dari seluruh kata dalam Al-Qur'an. Setelah itu naik level ke <b>80+</b>, <b>90+</b>, dan <b>95+</b>. Dengan <b>${npd} kata baru per hari</b>, level pertama selesai dalam <b>${lama(Math.ceil(first.tot / npd))}</b>.` }),
+        el("h3", { html: `Hafal <b>${C.fmt(first.tot)} kata kunci</b>, pahami <b>70%+</b> kata Al-Qur'an` }),
+        el("p", { class: "target-sub", html: `Dari <b>${C.fmt(L.length)}</b> kata dasar, ada yang muncul ribuan kali (<span class="ar" dir="rtl">وَ، مِنْ، اللّٰهُ</span>) dan ada <b>${C.fmt(L.filter((x) => x.n === 1).length)}</b> yang hanya muncul sekali. Karena itu belajar dimulai dari modul <b>70% Plus</b>: ${C.fmt(first.tot)} kata kunci yang paling sering muncul. Setelah itu naik level ke <b>80%+</b>, <b>90%+</b>, <b>95%+</b>, dan <b>99%+</b>. Dengan <b>${npd} kata baru per hari</b>, level pertama selesai dalam <b>${lama(Math.ceil(first.tot / npd))}</b>.` }),
       ]),
       el("a", { class: "btn primary", href: "#/latihan", text: "Mulai latihan →" }),
     ]),
@@ -234,8 +233,8 @@ export async function renderDashboard(root, ctx) {
   // Ringkasan + angka utama
   const head = el("div", { class: "dhead" }, [
     el("div", { class: "dhero" }, [
-      el("div", { class: "dhero-fig", text: pct1(LV[0].cum) }),
-      el("div", { class: "dhero-txt", html: `kata dalam Al-Qur'an sudah tercakup oleh <b>${C.fmt(LV[0].tot)} kata kunci</b> modul 70% Plus (dari ${C.fmt(L.length)} kata dasar). Untuk <b>80+</b> cukup <b>${C.fmt(lvOf("80+").tot)}</b> kata, <b>90+</b> ${C.fmt(lvOf("90+").tot)} kata, dan <b>95+</b> ${C.fmt(lvOf("95+").tot)} kata.` }),
+      el("div", { class: "dhero-fig", text: "70%+" }),
+      el("div", { class: "dhero-txt", html: `kata dalam Al-Qur'an sudah tercakup oleh <b>${C.fmt(LV[0].tot)} kata kunci</b> modul 70% Plus (dari ${C.fmt(L.length)} kata dasar). Untuk <b>80%+</b> cukup <b>${C.fmt(lvOf("80%+").tot)}</b> kata, <b>90%+</b> ${C.fmt(lvOf("90%+").tot)}, <b>95%+</b> ${C.fmt(lvOf("95%+").tot)}, dan <b>99%+</b> ${C.fmt(lvOf("99%+").tot)} kata.` }),
     ]),
     el("div", { class: "kpis" }, [
       ["Kata (kemunculan)", C.fmt(C.WORDS), `+ ${C.fmt(T - C.WORDS)} huruf menempel · ${C.fmt(ST.verses)} ayat`],
@@ -246,9 +245,9 @@ export async function renderDashboard(root, ctx) {
   ]);
 
   // 1. Kurva cakupan
-  const covRows = LV.map((l, i) => [`Level ${i + 1} · ${l.nama}`, C.fmt(l.tot), pct1(l.cum)]);
+  const covRows = LV.map((l, i) => [`Level ${i + 1} · ${l.nama}`, C.fmt(l.tot), l.label]);
   const c1 = card("Berapa kata yang perlu dihafal?",
-    `Persentase kata Al-Qur'an yang tercakup oleh N kata dasar teratas, dengan titik level 70+, 80+, 90+, dan 95+. Sumbu mendatar logaritmik: kurvanya menanjak tajam di awal, lalu melandai. <b>Setiap kata tambahan memberi manfaat yang makin kecil.</b>`,
+    `Persentase kata Al-Qur'an yang tercakup oleh N kata dasar teratas, dengan titik level 70%+, 80%+, 90%+, 95%+, dan 99%+. Sumbu mendatar logaritmik: kurvanya menanjak tajam di awal, lalu melandai. <b>Setiap kata tambahan memberi manfaat yang makin kecil.</b>`,
     coverageChart(cum, LV), { head: ["Level", "Total kata", "Kata Al-Qur'an tercakup"], rows: covRows }, true);
 
   // 2. Kelompok frekuensi (ordinal): banyaknya kata dasar vs porsi kemunculan

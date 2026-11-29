@@ -147,7 +147,7 @@ function badgeDefs() {
   const cv = coverage(), sk = S.streak(), js = juzStats();
   const d = [];
   for (const n of [10, 25, 50, 100, 250, 500, 1000, 2000]) d.push({ id: "n" + n, t: `${C.fmt(n)} kata`, s: `Lulus ${n} kata`, ok: cv.nl >= n });
-  for (const p of [50, 70, 80, 90, 95]) d.push({ id: "c" + p, t: `Paham ${p}%`, s: `${p}% kata Al-Qur'an`, ok: cv.learned / C.TOTAL_WORDS * 100 >= p });
+  for (const p of [50, 70, 80, 90, 95, 99]) d.push({ id: "c" + p, t: `Paham ${p}%+`, s: `${p}%+ kata Al-Qur'an`, ok: cv.learned / C.TOTAL_WORDS * 100 >= p });
   for (const n of [3, 7, 30, 100]) d.push({ id: "s" + n, t: `${n} hari beruntun`, s: "Streak latihan", ok: sk >= n });
   const fat = C.surahLemmas?.[1];
   d.push({ id: "fatihah", t: "Al-Fātiḥah", s: "Semua kata Al-Fātiḥah", ok: !!fat && fat.every((id) => S.level(id) >= 2) });
@@ -264,14 +264,14 @@ export async function pageStudy() {
       const P = JAL[src], ci = curLevel(P), lv = P[ci];
       $("srcLab").textContent = `Jalur ${pathName(src).toLowerCase()} · Level ${ci + 1}: ${lv.nama}`;
       $("srcNote").textContent = src === "freq"
-        ? "Mulai dari modul 70% Plus, lalu naik level ke 80+, 90+, dan 95+."
+        ? "Mulai dari modul 70% Plus, lalu naik level ke 80%+, 90%+, 95%+, dan 99%+."
         : "Mulai dari Juz 1. Kata baru diambil sesuai urutan kemunculan pertamanya, tiap kata hanya sekali. Satu level = satu juz.";
       $("lvls").hidden = false;
       $("lvls").innerHTML = P.map((L, i) => {
         const f = levelInfo(L), done = f.all > 0 && f.pass === f.all, p = f.all ? f.pass / f.all : 1;
-        return `<div class="lv${i === ci ? " on" : ""}${done ? " ok" : ""}"><div class="lv-h"><b>Level ${i + 1}</b> <span>${C.esc(L.nama)}</span>${L.gelar ? ` <span class="lv-g">${C.esc(L.gelar.lat)} <span class="ar">${L.gelar.ar}</span></span>` : ""}${done ? ' <span class="lv-ok">✓</span>' : ""}</div>
+        return `<div class="lv${i === ci ? " on" : ""}${done ? " ok" : ""}"><div class="lv-h"><b>Level ${i + 1}</b> <span>${C.esc(L.nama)}</span>${L.gelar ? ` <span class="lv-g">${C.esc(L.gelar)}</span>` : ""}${done ? ' <span class="lv-ok">✓</span>' : ""}</div>
           <div class="small muted">${C.esc(L.ket)}</div>
-          <div class="small lv-tot">Total ${C.fmt(L.tot)} kata${L.cum ? ` · ${C.pct(L.cum)} kata Al-Qur'an` : ""}</div>
+          <div class="small lv-tot">Total ${C.fmt(L.tot)} kata</div>
           <div class="progress"><div style="width:${p * 100}%"></div></div>
           <div class="small muted">${C.fmt(f.pass)}/${C.fmt(f.all)} lulus${f.start > f.pass ? ` · ${C.fmt(f.start - f.pass)} sedang dipelajari` : ""}</div></div>`;
       }).join("");
@@ -460,9 +460,9 @@ export async function pageStats() {
   <div class="card"><div class="leg small"><span><i class="sw rev"></i>Ulasan</span><span><i class="sw new"></i>Kata baru</span></div>${chart}
     <div class="small muted">Jadwal ulangan 7 hari ke depan: ${forecast.map((n, i) => `${i === 0 ? "hari ini" : "+" + i}: <b>${n}</b>`).join(" · ")}</div></div>
   <h2>Level jalur paling sering</h2>
-  <p class="muted small">Level 1–2 = modul 70% Plus. Level berikutnya menambah kata yang paling sering muncul sampai 80+, 90+, dan 95+. Total dihitung kumulatif dari Level 1.</p>
-  <div class="lvtab">${JAL.freq.map((L, i) => { const f = levelInfo(L), p = f.all ? f.pass / f.all : 0; return `<div class="lv${f.all && f.pass === f.all ? " ok" : ""}"><div class="lv-h"><b>Level ${i + 1}</b> <span>${C.esc(L.nama)}</span> <span class="lv-g">${C.esc(L.gelar.lat)} <span class="ar">${L.gelar.ar}</span></span></div>
-    <div class="small muted">+${C.fmt(f.all)} kata · total ${C.fmt(L.tot)} kata = ${C.pct(L.cum)}</div><div class="progress"><div style="width:${p * 100}%"></div></div><div class="small">${C.fmt(f.pass)}/${C.fmt(f.all)} lulus</div></div>`; }).join("")}</div>
+  <p class="muted small">Level 1–2 = modul 70% Plus. Level berikutnya menambah kata yang paling sering muncul sampai 80%+, 90%+, 95%+, dan 99%+. Total dihitung kumulatif dari Level 1.</p>
+  <div class="lvtab">${JAL.freq.map((L, i) => { const f = levelInfo(L), p = f.all ? f.pass / f.all : 0; return `<div class="lv${f.all && f.pass === f.all ? " ok" : ""}"><div class="lv-h"><b>Level ${i + 1}</b> <span>${C.esc(L.nama)}</span> <span class="lv-g">${C.esc(L.gelar)}</span></div>
+    <div class="small muted">+${C.fmt(f.all)} kata · total ${C.fmt(L.tot)} kata</div><div class="progress"><div style="width:${p * 100}%"></div></div><div class="small">${C.fmt(f.pass)}/${C.fmt(f.all)} lulus</div></div>`; }).join("")}</div>
   <h2>Pemahaman per juz</h2>
   <p class="muted small">Persentase kata di juz itu (dihitung semua kemunculan) yang kata dasarnya sudah kamu lulus. Klik untuk belajar urut mushaf dari juz tersebut.</p>
   <div class="juzgrid">${js.map((x) => { const p = x.tok / x.total; return `<a class="jz" href="#/latihan" data-j="${x.j}" style="--p:${p}">
