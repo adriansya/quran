@@ -104,7 +104,7 @@ async function pageHome() {
     <a class="path card" href="#/latihan" data-src="freq">
       <span class="path-k">Jalur 1 · Paling sering muncul</span>
       <b>Mulai dari 70% Plus</b>
-      <span class="small muted">Level 1: <b id="p70">160 kata kunci</b> dari modul 70% Plus. Level 2: bonus sifat-sifat Allah, 25 nabi, nama, dan alam. Setelah itu naik level menuju 75%, 80%, 85%, dan seterusnya.</span>
+      <span class="small muted">Level 1: <b id="p70">160 kata kunci</b> dari modul 70% Plus. Level 2: bonus sifat-sifat Allah, 25 nabi, nama, dan alam. Setelah itu naik level ke 80+, 90+, dan 95+.</span>
       <span class="path-on">Jalur aktif</span>
     </a>
     <a class="path card" href="#/latihan" data-src="seq">

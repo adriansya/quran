@@ -494,3 +494,4 @@ dialog.login > p { margin: 0 0 14px; font-size: 14px; line-height: 1.55; }
 .lv .progress { height: 6px; background: var(--surface-2); }
 .lv.on { border-color: var(--accent); background: var(--accent-soft); }
 .lv.ok .lv-h b, .lv-ok { color: var(--ok); }
+.lv-tot { font-weight: 600; }
