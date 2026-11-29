@@ -18,38 +18,38 @@ Keterangan kolom:
 
 **Harf** (حَرْفٌ) adalah kata tugas: kata yang tidak punya arti lengkap kalau berdiri sendiri, tetapi menghubungkan dan memberi makna pada kata lain, seperti "dan", "dari", "tidak". Jumlahnya sedikit, tetapi paling sering muncul, sehingga paling cepat menaikkan pemahaman.
 
-### Kata sambung (10 kata · 15,6%)
-
-Kata yang menghubungkan kata atau kalimat: "dan", "lalu", "kemudian", "atau", "bahkan", "bahwa", "kecuali", "agar". Dalam nahwu sebagian besar disebut **harf 'athf** (حَرْفُ عَطْفٍ, huruf penghubung). وَ dan فَ ditulis menempel pada kata sesudahnya.
-
-| No. | Kata | Arti | × |
-|---|---|---|---|
-| 1 | وَـ | dan; demi (sumpah) | 9.594 |
-| 2 | فَـ | maka; lalu; karena itu | 3.001 |
-| 3 | إِلَّا | kecuali; melainkan | 663 |
-| 4 | أَنْ | untuk; agar; bahwa | 625 |
-| 5 | أَنَّ | bahwa; bahwasanya | 362 |
-| 6 | ثُمَّ | kemudian | 338 |
-| 7 | أَوْ | atau | 280 |
-| 8 | أَمْ | ataukah; atau; apakah | 137 |
-| 9 | لَعَلَّ | agar; semoga; barangkali | 129 |
-| 10 | بَلْ | bahkan; tetapi; sebenarnya | 127 |
-
 ### Kata depan (9 kata · 13,6%)
 
 Kata yang diletakkan di depan kata benda untuk menunjukkan tempat, arah, asal, atau tujuan: "dari", "di", "ke", "atas", "untuk", "dengan". Dalam nahwu disebut **harf jar** (حَرْفُ جَرٍّ), karena kata benda sesudahnya dibaca kasrah (majrur). لِ، بِ، كَ ditulis menempel.
 
 | No. | Kata | Arti | × |
 |---|---|---|---|
-| 11 | مِنْ | dari; sebagian dari; termasuk | 3.226 |
-| 12 | لِـ | bagi, untuk; milik; agar | 2.768 |
-| 13 | بِـ | dengan; karena; pada/di | 2.544 |
-| 14 | فِي | di; dalam; pada | 1.701 |
-| 15 | عَلَى | atas; terhadap; kepada | 1.445 |
-| 16 | إِلَى | ke; kepada; sampai | 742 |
-| 17 | عَنْ | dari, tentang | 465 |
-| 18 | كَـ | seperti; bagaikan | 295 |
-| 19 | حَتَّى | sampai; hingga; sehingga | 142 |
+| 1 | مِنْ | dari; sebagian dari; termasuk | 3.226 |
+| 2 | لِـ | bagi, untuk; milik; agar | 2.768 |
+| 3 | بِـ | dengan; karena; pada/di | 2.544 |
+| 4 | فِي | di; dalam; pada | 1.701 |
+| 5 | عَلَى | atas; terhadap; kepada | 1.445 |
+| 6 | إِلَى | ke; kepada; sampai | 742 |
+| 7 | عَنْ | dari, tentang | 465 |
+| 8 | كَـ | seperti; bagaikan | 295 |
+| 9 | حَتَّى | sampai; hingga; sehingga | 142 |
+
+### Kata sambung (10 kata · 15,6%)
+
+Kata yang menghubungkan kata atau kalimat: "dan", "lalu", "kemudian", "atau", "bahkan", "bahwa", "kecuali", "agar". Dalam nahwu sebagian besar disebut **harf 'athf** (حَرْفُ عَطْفٍ, huruf penghubung). وَ dan فَ ditulis menempel pada kata sesudahnya.
+
+| No. | Kata | Arti | × |
+|---|---|---|---|
+| 10 | وَـ | dan; demi (sumpah) | 9.594 |
+| 11 | فَـ | maka; lalu; karena itu | 3.001 |
+| 12 | إِلَّا | kecuali; melainkan | 663 |
+| 13 | أَنْ | untuk; agar; bahwa | 625 |
+| 14 | أَنَّ | bahwa; bahwasanya | 362 |
+| 15 | ثُمَّ | kemudian | 338 |
+| 16 | أَوْ | atau | 280 |
+| 17 | أَمْ | ataukah; atau; apakah | 137 |
+| 18 | لَعَلَّ | agar; semoga; barangkali | 129 |
+| 19 | بَلْ | bahkan; tetapi; sebenarnya | 127 |
 
 ### Kata keterangan (7 kata · 5,5%)
 

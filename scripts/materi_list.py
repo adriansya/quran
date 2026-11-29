@@ -30,7 +30,7 @@ def pct(xs):
 # Kelompok berdasarkan jenis kata dalam bahasa Indonesia (bukan istilah nahwu).
 # Urutan di sini = urutan tampil. Nilai: (nama kelompok, contoh arti).
 GROUPS = {
-    "h": [("Kata sambung", "dan, lalu, atau, bahkan, bahwa, kecuali, agar"), ("Kata depan", "dari, di, ke, untuk, dengan"),
+    "h": [("Kata depan", "dari, di, ke, untuk, dengan"), ("Kata sambung", "dan, lalu, atau, bahkan, bahwa, kecuali, agar"),
           ("Kata keterangan", "sungguh, telah, tidak, belum, akan"),
           ("Kata tanya, syarat & seru", "apakah, bagaimana, jika, seandainya, wahai")],
     "i": [("Kata ganti orang", "dia, kamu, kami, mereka"), ("Kata tunjuk", "ini, itu"),
