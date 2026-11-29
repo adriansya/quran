@@ -529,3 +529,9 @@ dialog.login > p { margin: 0 0 14px; font-size: 14px; line-height: 1.55; }
 .mpop .mp-m { font-weight: 600; margin-bottom: 4px; }
 .mpop .mp-l { margin-top: 2px; } .mpop .mp-l .ar { font-size: 18px; margin-right: 4px; }
 .mpop .mp-go { margin-top: 8px; width: 100%; justify-content: center; }
+.mpick { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 8px 0 4px; }
+.mpick select, .mpick input { font: inherit; padding: 6px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--text); }
+.mpick input { width: 76px; margin-left: 4px; }
+.mnav { justify-content: space-between; max-width: 860px; margin: 10px auto; }
+.mnav-mid { font-size: 14px; color: var(--muted); }
+.mnav [aria-disabled="true"] { opacity: .4; pointer-events: none; }

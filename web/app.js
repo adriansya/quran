@@ -290,55 +290,73 @@ async function pageSurah(n, q) {
   const a = q.get("a"); if (a) document.getElementById("a" + a)?.scrollIntoView({ block: "center" });
 }
 
-// ---------- Mushaf (latihan mandiri), per ayat ----------
-// Kata yang pertama kali muncul (dihitung dari halaman 1) berwarna merah; kata yang sudah pernah muncul hitam.
+// ---------- Mushaf (latihan mandiri), per ayat, satu halaman per tampilan ----------
+// Kata yang pertama kali muncul di seluruh Al-Qur'an (urut mushaf) berwarna merah; kata yang sudah pernah muncul hitam.
 // Arti kata muncul sebagai popup saat diketuk/diklik; terjemah ayat tersembunyi dan bisa dibuka.
-const MUSHAF_MAX_PAGE = 5; // uji coba: Juz 1, 5 halaman pertama
+const MUSHAF_PAGES = 604;
 const arNum = (n) => String(n).replace(/\d/g, (d) => "٠١٢٣٤٥٦٧٨٩"[d]);
 const BASMALAH = "بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيمِ";
+let MIDX = null; // indeks halaman: halaman -> [[surah, ayat]], halaman pertama tiap juz, lokasi pertama tiap kata
+async function mushafIndex() {
+  if (MIDX) return MIDX;
+  const [M, O] = await Promise.all([mushaf(), occ()]);
+  const byPage = Array.from({ length: MUSHAF_PAGES + 1 }, () => []), pageJuz = [], juzFirst = [];
+  for (let sn = 1; sn <= 114; sn++) M[sn].p.forEach((p, i) => {
+    byPage[p].push([sn, i + 1]);
+    const j = M[sn].j[i];
+    pageJuz[p] ||= j;
+    if (!juzFirst[j] || p < juzFirst[j]) juzFirst[j] = p;
+  });
+  const pfx = new Map(); // huruf menempel (وَ، فَ، بِ، لِ …) per lokasi kata
+  for (const L of LEMMAS) if (L.menempel) for (const loc of O[L.id]) { if (!pfx.has(loc)) pfx.set(loc, []); pfx.get(loc).push(L.id); }
+  MIDX = { byPage, pageJuz, juzFirst, pfx, first: O.map((o) => o[0]) };
+  return MIDX;
+}
 async function pageMushaf(q) {
   $app.innerHTML = `<p class="muted">Memuat mushaf…</p>`;
-  const [M, O] = await Promise.all([mushaf(), occ()]);
-  // huruf yang menempel (وَ، فَ، بِ، لِ …) per lokasi kata, karena juga dihitung sebagai kata tersendiri
-  const pfx = new Map();
-  for (const L of LEMMAS) if (L.menempel) for (const loc of O[L.id]) { if (!pfx.has(loc)) pfx.set(loc, []); pfx.get(loc).push(L.id); }
-  const pages = new Map(), seen = new Set(), W = [];
-  for (let sn = 1; sn <= 114 && M[sn].p[0] <= MUSHAF_MAX_PAGE; sn++) {
-    const V = await surah(sn);
-    V.forEach((v, i) => {
-      const p = M[sn].p[i];
-      if (p > MUSHAF_MAX_PAGE) return;
-      const words = v.w.map((w, k) => {
-        const ids = [...(pfx.get(`${sn}:${v.n}:${k + 1}`) || []), w[3]], nu = ids.filter((id) => !seen.has(id));
-        ids.forEach((id) => seen.add(id));
-        return { w, ids, nu };
-      });
-      if (!pages.has(p)) pages.set(p, []);
-      pages.get(p).push({ s: sn, v, words });
-    });
-  }
-  const pageHTML = (p, ayat) => {
-    const uniq = [...new Set(ayat.flatMap((x) => x.words.flatMap((y) => y.nu)))].map((id) => LEMMAS[id]).filter(Boolean);
-    const nTok = ayat.reduce((t, x) => t + x.words.length, 0);
-    const body = ayat.map(({ s: sn, v, words }) => {
-      const c = CHAPTERS[sn - 1];
-      const head = v.n === 1 ? `<div class="msurah"><span class="ar">سُورَةُ ${c.ar}</span><span class="small muted">${esc(c.name)} · ${c.ayat} ayat</span></div>${sn !== 1 && sn !== 9 ? `<div class="mbas ar">${BASMALAH}</div>` : ""}` : "";
-      const ws = words.map(({ w, ids, nu }) => `<span class="mw${nu.length ? " new" : ""}" data-i="${W.push({ w, ids }) - 1}" tabindex="0">${w[0]}</span>`).join("");
-      return `${head}<div class="mayah" id="a-${sn}-${v.n}"><div class="mtext ar">${ws}<span class="mnum" title="QS ${esc(c.name)} ${sn}:${v.n}">﴿${arNum(v.n)}﴾</span></div>
-        <details class="mtr"><summary>Terjemah <span class="muted">· QS ${esc(c.name)} ${sn}:${v.n}</span></summary><p>${esc(v.t)}</p></details></div>`;
+  const X = await mushafIndex();
+  let p = Math.min(MUSHAF_PAGES, Math.max(1, +q.get("hal") || store.get("mushafHal", 1)));
+  store.set("mushafHal", p);
+  const ayat = X.byPage[p];
+  const SV = Object.fromEntries(await Promise.all([...new Set(ayat.map((x) => x[0]))].map(async (sn) => [sn, await surah(sn)])));
+  const W = [], newIds = new Set();
+  let nTok = 0;
+  const body = ayat.map(([sn, a]) => {
+    const c = CHAPTERS[sn - 1], v = SV[sn][a - 1];
+    const head = a === 1 ? `<div class="msurah"><span class="ar">سُورَةُ ${c.ar}</span><span class="small muted">${esc(c.name)} · ${c.ayat} ayat</span></div>${sn !== 1 && sn !== 9 ? `<div class="mbas ar">${BASMALAH}</div>` : ""}` : "";
+    const ws = v.w.map((w, k) => {
+      const loc = `${sn}:${a}:${k + 1}`, ids = [...(X.pfx.get(loc) || []), w[3]], nu = ids.filter((id) => X.first[id] === loc);
+      nu.forEach((id) => newIds.add(id)); nTok++;
+      return `<span class="mw${nu.length ? " new" : ""}" data-i="${W.push({ w, ids }) - 1}" tabindex="0">${w[0]}</span>`;
     }).join("");
-    return `<section class="mpage" id="hal-${p}">
-      <div class="mpage-h"><b>Halaman ${p}</b><span class="muted small">Juz 1</span><span class="pill mnew">${fmt(uniq.length)} kata baru</span><span class="muted small">${fmt(nTok)} kata</span></div>
-      ${body}
-      <details class="mlist"><summary>Kunci: daftar kata baru di halaman ini (${uniq.length})</summary>
-        <div class="chips">${uniq.map((x) => `<a class="chip" href="#/kata/${x.id}"><span class="ar">${x.ar}</span><span class="small">${esc(x.mean[0] || "")}</span></a>`).join("")}</div></details>
-    </section>`;
-  };
-  const nums = [...pages.keys()];
+    return `${head}<div class="mayah" id="a-${sn}-${a}"><div class="mtext ar">${ws}<span class="mnum" title="QS ${esc(c.name)} ${sn}:${a}">﴿${arNum(a)}﴾</span></div>
+      <details class="mtr"><summary>Terjemah <span class="muted">· QS ${esc(c.name)} ${sn}:${a}</span></summary><p>${esc(v.t)}</p></details></div>`;
+  }).join("");
+  const uniq = [...newIds].map((id) => LEMMAS[id]).filter(Boolean);
+  const j = X.pageJuz[p], names = [...new Set(ayat.map((x) => CHAPTERS[x[0] - 1].name))].join(", ");
+  const nav = (cls) => `<div class="mnav ${cls}">
+      <a class="btn sm" href="#/mushaf?hal=${p - 1}" ${p <= 1 ? 'aria-disabled="true" tabindex="-1"' : ""}>‹ Hal. ${p - 1 || "–"}</a>
+      <span class="mnav-mid">Halaman <b>${p}</b> / ${MUSHAF_PAGES}</span>
+      <a class="btn sm" href="#/mushaf?hal=${p + 1}" ${p >= MUSHAF_PAGES ? 'aria-disabled="true" tabindex="-1"' : ""}>Hal. ${p < MUSHAF_PAGES ? p + 1 : "–"} ›</a></div>`;
   $app.innerHTML = `<h1>Mushaf</h1>
-  <p class="muted">Latihan mandiri, ayat demi ayat. <span class="mk-new">Kata merah</span> adalah kata yang <b>pertama kali muncul</b>: coba tebak artinya, lalu ketuk kata itu untuk mengecek. Kata <b>hitam</b> sudah pernah muncul sebelumnya. Terjemah ayat bisa dibuka di bawah setiap ayat.</p>
-  <div class="mnav">${nums.map((p) => `<a class="btn sm" href="#/mushaf?hal=${p}">Hal. ${p}</a>`).join("")}<span class="small muted">Uji coba: ${MUSHAF_MAX_PAGE} halaman pertama Juz 1</span></div>
-  ${nums.map((p) => pageHTML(p, pages.get(p))).join("")}`;
+  <p class="muted">Latihan mandiri, ayat demi ayat. <span class="mk-new">Kata merah</span> adalah kata yang <b>pertama kali muncul</b> di Al-Qur'an: coba tebak artinya, lalu ketuk kata itu untuk mengecek. Kata <b>hitam</b> sudah pernah muncul sebelumnya. Terjemah ayat bisa dibuka di bawah setiap ayat.</p>
+  <div class="mpick">
+    <select id="mJuz" aria-label="Juz">${Array.from({ length: 30 }, (_, i) => `<option value="${X.juzFirst[i + 1]}" ${j === i + 1 ? "selected" : ""}>Juz ${i + 1}</option>`).join("")}</select>
+    <select id="mSurah" aria-label="Surah"><option value="">Surah…</option>${CHAPTERS.map((c) => `<option value="${c.n}">${c.n}. ${esc(c.name)}</option>`).join("")}</select>
+    <label class="small muted">Hal. <input id="mHal" type="number" min="1" max="${MUSHAF_PAGES}" value="${p}" inputmode="numeric"></label>
+  </div>
+  ${nav("top")}
+  <section class="mpage" id="hal-${p}">
+    <div class="mpage-h"><b>Halaman ${p}</b><span class="muted small">Juz ${j} · ${esc(names)}</span><span class="pill mnew">${fmt(uniq.length)} kata baru</span><span class="muted small">${fmt(nTok)} kata</span></div>
+    ${body}
+    <details class="mlist"><summary>Kunci: daftar kata baru di halaman ini (${uniq.length})</summary>
+      <div class="chips">${uniq.map((x) => `<a class="chip" href="#/kata/${x.id}"><span class="ar">${x.ar}</span><span class="small">${esc(x.mean[0] || "")}</span></a>`).join("") || `<span class="muted small">Tidak ada kata baru di halaman ini.</span>`}</div></details>
+  </section>
+  ${nav("bottom")}`;
+  const go = (n) => { if (n >= 1 && n <= MUSHAF_PAGES) location.hash = `#/mushaf?hal=${n}`; };
+  document.getElementById("mJuz").onchange = (e) => go(+e.target.value);
+  document.getElementById("mSurah").onchange = async (e) => { const sn = +e.target.value; if (sn) go((await mushaf())[sn].p[0]); };
+  document.getElementById("mHal").onchange = (e) => go(Math.round(+e.target.value));
   // popup arti
   let pop = document.getElementById("mpop");
   if (!pop) { pop = document.createElement("div"); pop.id = "mpop"; pop.className = "mpop"; pop.setAttribute("role", "tooltip"); document.body.append(pop); }
@@ -367,7 +385,6 @@ async function pageMushaf(q) {
     addEventListener("hashchange", () => { pop.style.display = "none"; });
   }
   document.addEventListener("click", () => { pinned = null; });
-  const h = q.get("hal"); if (h) document.getElementById("hal-" + h)?.scrollIntoView();
 }
 
 function notFound() { $app.innerHTML = `<div class="empty"><h1>Halaman tidak ditemukan</h1><a href="#/">Kembali ke beranda</a></div>`; }
@@ -391,7 +408,7 @@ async function route() {
       default: notFound();
     }
   } catch (e) { console.error(e); $app.innerHTML = `<div class="empty"><h1>Gagal memuat</h1><p class="muted">${esc(e.message)}</p></div>`; }
-  if (!q.get("a") && !q.get("hal")) window.scrollTo(0, 0);
+  if (!q.get("a")) window.scrollTo(0, 0);
 }
 
 (async () => {
