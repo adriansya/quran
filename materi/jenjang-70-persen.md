@@ -42,7 +42,7 @@ Kata yang diletakkan di depan kata benda untuk menunjukkan tempat, arah, asal, a
 | No. | Kata | Arti | × |
 |---|---|---|---|
 | 11 | مِنْ | dari; sebagian dari; termasuk | 3.226 |
-| 12 | لِـ | untuk; milik/bagi; agar | 2.768 |
+| 12 | لِـ | bagi, untuk; milik; agar | 2.768 |
 | 13 | بِـ | dengan; karena; pada/di | 2.544 |
 | 14 | فِي | di; dalam; pada | 1.701 |
 | 15 | عَلَى | atas; terhadap; kepada | 1.445 |
@@ -57,10 +57,10 @@ Kata yang memberi warna pada kalimat: **penegas** ("sesungguhnya", "sungguh", "t
 
 | No. | Kata | Arti | × |
 |---|---|---|---|
-| 20 | لَا | tidak; jangan; tidak ada | 1.691 |
+| 20 | لَا | tidak, jangan; tidak ada | 1.691 |
 | 21 | إِنَّ | sesungguhnya | 1.682 |
 | 22 | لَـ | sungguh; benar-benar | 1.001 |
-| 23 | قَدْ | sungguh; telah; kadang-kadang | 406 |
+| 23 | قَدْ | sungguh telah; kadang-kadang | 406 |
 | 24 | لَمْ | tidak; belum | 353 |
 | 25 | سَـ | akan | 119 |
 | 26 | لَنْ | tidak akan | 104 |
