@@ -646,3 +646,11 @@ h1 { font-size: 32px; }
 /* logo: tulisan Arab bergaya kufi */
 .brand-ar { font-family: "Reem Kufi", "Amiri Quran", serif; font-weight: 600; font-size: 19px; line-height: 1; letter-spacing: 0; color: var(--gold); direction: rtl; padding-top: 2px; }
 @media (max-width: 400px) { .brand-ar { font-size: 16px; } }
+/* masuk: email + PIN */
+.login-ar { font-family: "Reem Kufi", "Amiri Quran", serif; font-weight: 600; font-size: 26px; direction: rtl; }
+.login-l { font-size: 13px; font-weight: 600; color: var(--muted); margin-top: 4px; }
+.login-pin { letter-spacing: .5em; font-size: 20px !important; text-align: center; }
+.login-f .btn.primary { margin-top: 6px; justify-content: center; }
+.login-new { display: grid; gap: 8px; padding: 4px 0; } .login-new p { margin: 0; }
+dialog.login { border-radius: 22px; border-color: color-mix(in srgb, var(--gold) 28%, var(--line)); }
+dialog.login h2 { font-family: var(--serif); font-weight: 600; }

@@ -1,52 +1,72 @@
-// Login (Google / email) dan sinkron progres latihan ke akun lewat Supabase.
-// Tanpa login aplikasi tetap jalan seperti biasa: progres hanya tersimpan di browser.
-// Setelah login, progres disimpan ke tabel `progress` (satu baris per pengguna, kolom `state` JSON)
-// dan digabung dengan progres di perangkat lain, jadi tidak ada ulasan yang hilang.
+// Masuk dengan email + PIN 4 angka, lalu sinkron progres latihan lewat Supabase (fungsi RPC di docs/login-pin.sql).
+// Tanpa masuk aplikasi tetap jalan seperti biasa: progres hanya tersimpan di browser.
+// Setelah masuk, progres disimpan ke server (satu baris per email) dan digabung dengan progres di perangkat lain,
+// jadi tidak ada ulasan yang hilang.
 import { SUPABASE_URL, SUPABASE_ANON_KEY } from "./config.js";
 import * as S from "./srs.js";
 
-const CDN = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/+esm";
-const OWNER = "kq.owner"; // id akun pemilik progres yang tersimpan di browser ini
+const OWNER = "kq.owner"; // email pemilik progres yang tersimpan di browser ini
 const DIRTY = "kq.dirty"; // ada perubahan yang belum terkirim
 const SYNCT = "kq.syncT"; // cap waktu progres akun saat terakhir sinkron
+const SESI = "kq.sesi";   // {token, email}
 const ls = {
   get: (k) => { try { return localStorage.getItem(k); } catch { return null; } },
   set: (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch { /* mode privat */ } },
 };
 
-let sb = null, user = null, status = "idle", timer = null, busy = null, opts = {};
+let user = null, status = "idle", timer = null, busy = null, opts = {};
+// sisa alamat dari login lama (tautan email/Google); dibersihkan saat dimuat
 export const AUTH_HASH = /^#(access_token|error)=|[#&](access_token|error_description)=/;
 export const enabled = () => !!(SUPABASE_URL && SUPABASE_ANON_KEY);
 export const currentUser = () => user;
 
+// ---------- server ----------
+async function rpc(fn, args) {
+  const r = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${fn}`, {
+    method: "POST",
+    headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}`, "Content-Type": "application/json" },
+    body: JSON.stringify(args),
+  });
+  if (r.status === 404) throw new Error("Fitur masuk belum aktif di server.");
+  if (!r.ok) throw new Error(`Server menolak permintaan (${r.status}).`);
+  return r.json();
+}
+
 // ---------- sinkron ----------
+function sessionLost() {
+  // token tidak berlaku lagi (mis. PIN diganti di perangkat lain): keluar di browser ini, progres tetap ada
+  ls.set(SESI, null); user = null; setStatus("idle"); render();
+  alert("Sesi masukmu sudah berakhir. Silakan masuk lagi dengan email dan PIN.");
+}
 async function fetchRemote() {
-  const { data, error } = await sb.from("progress").select("state").eq("user_id", user.id).maybeSingle();
-  if (error) throw error;
-  return data?.state ? opts.migrate(data.state) : null;
+  const j = await rpc("ambil_progres", { p_token: user.token });
+  if (!j.ok) { if (j.err === "sesi") { sessionLost(); return undefined; } throw new Error(j.err); }
+  return j.state ? opts.migrate(j.state) : null;
 }
 // Ambil progres akun, gabung dengan progres di browser, simpan ke keduanya.
 async function syncNow({ first = false } = {}) {
-  if (!sb || !user) return;
+  if (!user) return;
   while (busy) await busy;
   busy = (async () => {
     setStatus("saving");
     try {
       const remote = await fetchRemote();
-      const owner = ls.get(OWNER);
+      if (remote === undefined) return;
+      let owner = ls.get(OWNER);
+      if (owner && !owner.includes("@")) owner = null; // pemilik dari login lama (bukan email): anggap belum terhubung
       let local = S.st;
       // Akun tidak diubah perangkat lain sejak sinkron terakhir: progres di browser ini yang berlaku
       // (supaya "reset" atau hapus kartu tidak kembali lagi karena digabung).
-      const fresh = owner === user.id && remote && (remote.t || 0) <= +(ls.get(SYNCT) || 0);
-      if (owner && owner !== user.id) local = null; // progres milik akun lain: jangan dicampur
+      const fresh = owner === user.email && remote && (remote.t || 0) <= +(ls.get(SYNCT) || 0);
+      if (owner && owner !== user.email) local = null; // progres milik akun lain: jangan dicampur
       else if (first && !owner && !S.isEmpty(local) && remote && !S.isEmpty(remote)) {
         const n = Object.keys(local.cards).length;
         if (!confirm(`Di browser ini ada progres ${n} kata yang belum terhubung ke akun.\nGabungkan ke akunmu?\n\nOK = gabungkan · Batal = pakai progres akun saja`)) local = null;
       }
       const merged = fresh ? local : !remote ? (local || S.blankState()) : local && !S.isEmpty(local) ? S.mergeStates(remote, local) : remote;
-      S.setLocal(merged); ls.set(OWNER, user.id);
-      const { error } = await sb.from("progress").upsert({ user_id: user.id, state: S.st, updated_at: new Date().toISOString() });
-      if (error) throw error;
+      S.setLocal(merged); ls.set(OWNER, user.email);
+      const j = await rpc("simpan_progres", { p_token: user.token, p_state: S.st });
+      if (!j.ok) { if (j.err === "sesi") return sessionLost(); throw new Error(j.err); }
       ls.set(DIRTY, null); ls.set(SYNCT, String(S.st.t || 0)); setStatus("ok");
     } catch (e) {
       console.warn("sinkron gagal", e); ls.set(DIRTY, "1"); setStatus("err");
@@ -62,31 +82,22 @@ function queue() {
 }
 const flush = () => { if (user && ls.get(DIRTY)) { clearTimeout(timer); syncNow(); } };
 
-// ---------- login / keluar ----------
-let pvCache = null;
-const providers = () => pvCache || (pvCache = fetch(SUPABASE_URL + "/auth/v1/settings", { headers: { apikey: SUPABASE_ANON_KEY } })
-  .then((r) => r.json()).then((j) => j.external || {}).catch(() => ({ google: true, email: true })));
-const redirectTo = () => location.origin + location.pathname;
-async function loginGoogle() {
-  const { error } = await sb.auth.signInWithOAuth({ provider: "google", options: { redirectTo: redirectTo() } });
-  if (error) throw error;
-}
-async function sendEmail(email) {
-  const { error } = await sb.auth.signInWithOtp({ email, options: { emailRedirectTo: redirectTo() } });
-  if (error) throw error;
+// ---------- masuk / keluar ----------
+async function login(email, pin, daftar) {
+  const j = await rpc("masuk", { p_email: email, p_pin: pin, p_daftar: !!daftar });
+  if (!j.ok) return j;
+  user = { email: j.email, token: j.token };
+  ls.set(SESI, JSON.stringify(user));
+  closeDialog(); render();
+  await syncNow({ first: true }); opts.onChange?.();
+  return j;
 }
 async function logout() {
   if (ls.get(DIRTY)) await syncNow();
   if (ls.get(DIRTY) && !confirm("Ada progres yang belum tersimpan ke akun (sedang offline?). Tetap keluar? Progres itu akan hilang dari browser ini.")) return;
-  await sb.auth.signOut();
-  user = null; S.setLocal(S.blankState()); ls.set(OWNER, null); ls.set(DIRTY, null); ls.set(SYNCT, null);
+  try { await rpc("keluar", { p_token: user.token }); } catch { /* tetap keluar di browser ini */ }
+  user = null; S.setLocal(S.blankState()); ls.set(SESI, null); ls.set(OWNER, null); ls.set(DIRTY, null); ls.set(SYNCT, null);
   setStatus("idle"); render(); opts.onChange?.();
-}
-async function onUser(u) {
-  if ((u?.id || null) === (user?.id || null)) return; // token diperbarui, akun sama
-  user = u;
-  render();
-  if (u) { closeDialog(); await syncNow({ first: true }); opts.onChange?.(); }
 }
 
 // ---------- tampilan ----------
@@ -99,86 +110,122 @@ function setStatus(s) { status = s; const el = document.querySelector(".acct-st"
 function render() {
   const slot = document.getElementById("acct");
   if (!slot) return;
-  if (!sb) { slot.innerHTML = ""; return; }
+  if (!enabled()) { slot.innerHTML = ""; return; }
   if (!user) {
     slot.innerHTML = `<button class="btn sm primary" type="button" id="acctIn">Masuk</button>`;
-    slot.querySelector("#acctIn").onclick = openDialog;
+    slot.querySelector("#acctIn").onclick = () => openDialog();
     return;
   }
-  const m = user.user_metadata || {}, name = m.full_name || m.name || user.email, pic = m.avatar_url || m.picture;
   slot.innerHTML = `
     <details class="acct-menu">
-      <summary class="acct-btn" aria-label="Akun">${pic ? `<img src="${esc(pic)}" alt="" referrerpolicy="no-referrer">` : `<span>${esc((name || "?")[0].toUpperCase())}</span>`}<i class="acct-dot ${STATUS[status][0]}"></i></summary>
+      <summary class="acct-btn" aria-label="Akun"><span>${esc(user.email[0].toUpperCase())}</span><i class="acct-dot ${STATUS[status][0]}"></i></summary>
       <div class="acct-pop">
-        <div class="acct-name">${esc(name)}</div>
-        ${name !== user.email ? `<div class="acct-mail">${esc(user.email)}</div>` : ""}
+        <div class="acct-name">${esc(user.email)}</div>
         <div class="acct-st ${STATUS[status][0]}">${STATUS[status][1]}</div>
         <button class="btn sm" type="button" id="acctSync">Sinkron sekarang</button>
+        <button class="btn sm" type="button" id="acctPin">Ganti PIN</button>
         <button class="btn sm" type="button" id="acctOut">Keluar</button>
       </div>
     </details>`;
   slot.querySelector("#acctSync").onclick = () => syncNow();
+  slot.querySelector("#acctPin").onclick = () => openPinDialog();
   slot.querySelector("#acctOut").onclick = () => logout();
 }
 document.addEventListener("click", (e) => { const d = document.querySelector(".acct-menu[open]"); if (d && !d.contains(e.target)) d.open = false; });
 
 let dlg = null;
 function closeDialog() { if (dlg?.open) dlg.close(); }
+function dialog() {
+  if (!dlg) { dlg = document.createElement("dialog"); dlg.className = "login"; document.body.append(dlg); }
+  return dlg;
+}
+const pinField = (id, label) => `<label class="login-l" for="${id}">${label}</label>
+  <input type="password" id="${id}" required inputmode="numeric" pattern="[0-9]{4}" maxlength="4" minlength="4" autocomplete="current-password" placeholder="••••" class="login-pin">`;
+const jam = (iso) => new Date(iso).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
 function openDialog() {
-  if (!dlg) {
-    dlg = document.createElement("dialog");
-    dlg.className = "login";
-    document.body.append(dlg);
-  }
-  dlg.innerHTML = `
+  const d = dialog();
+  d.innerHTML = `
     <form method="dialog" class="login-x"><button class="btn sm" aria-label="Tutup">✕</button></form>
-    <div class="login-ar ar">كَلِمَة</div>
-    <h2>Masuk ke akunmu</h2>
-    <p class="muted">Progres latihan tersimpan di akun, jadi bisa dilanjutkan di HP maupun laptop dan tidak hilang saat riwayat browser dihapus.</p>
-    <button class="btn login-g" type="button" id="lgG"><svg viewBox="0 0 48 48" width="18" height="18" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg> Masuk dengan Google</button>
-    <div class="login-or"><span>atau dengan email</span></div>
-    <form id="lgMail" class="login-f">
+    <div class="login-ar" lang="ar">معاني القرآن</div>
+    <h2>Masuk ke Maknaku</h2>
+    <p class="muted">Simpan progres latihanmu, lalu lanjutkan dari HP maupun laptop. Cukup email dan PIN 4 angka.</p>
+    <form id="lgForm" class="login-f">
+      <label class="login-l" for="lgEmail">Email</label>
       <input type="email" id="lgEmail" required placeholder="nama@email.com" autocomplete="email">
-      <button class="btn primary" type="submit">Kirim tautan masuk</button>
+      ${pinField("lgPin", "PIN 4 angka")}
+      <button class="btn primary" type="submit">Masuk</button>
     </form>
-    <div id="lgSent" class="login-sent" hidden>
-      <div class="login-sent-ic" aria-hidden="true">✉️</div>
-      <p>Tautan masuk sudah dikirim ke <b id="lgTo"></b>.</p>
-      <p class="small muted">Buka email itu (cek juga folder Spam/Promosi) lalu klik <b>Log In</b>. Boleh dibuka di HP atau browser lain; di sanalah kamu akan masuk.</p>
-      <button class="btn sm" type="button" id="lgBack">Ganti email</button>
+    <div id="lgNew" class="login-new" hidden>
+      <p>Email <b id="lgNewMail"></b> belum terdaftar.</p>
+      <p class="small muted">Buat akun baru dengan PIN yang tadi kamu ketik? <b>Ingat PIN-nya</b>, karena dipakai setiap kali masuk.</p>
+      <div class="row" style="justify-content:center">
+        <button class="btn primary" type="button" id="lgYes">Ya, buat akun</button>
+        <button class="btn" type="button" id="lgNo">Ganti email</button>
+      </div>
     </div>
     <p class="login-msg small" id="lgMsg" role="status"></p>
-    <p class="small muted">Tanpa masuk pun aplikasi tetap bisa dipakai; progres hanya tersimpan di browser ini.</p>`;
-  const $ = (id) => dlg.querySelector("#" + id), msg = (t, err) => { $("lgMsg").textContent = t; $("lgMsg").classList.toggle("err", !!err); };
-  const busyBtn = async (btn, fn) => { btn.disabled = true; try { await fn(); } catch (e) { msg(e.message || String(e), true); } finally { btn.disabled = false; } };
-  $("lgG").onclick = (e) => busyBtn(e.currentTarget, loginGoogle);
-  // Sembunyikan tombol Google bila penyedia Google belum diaktifkan di Supabase.
-  providers().then((pv) => { if (!pv.google) { $("lgG").hidden = true; dlg.querySelector(".login-or span").textContent = "masuk dengan email"; } });
-  $("lgMail").onsubmit = (e) => {
-    e.preventDefault();
-    const email = $("lgEmail").value.trim();
-    busyBtn(e.submitter, async () => { msg(""); await sendEmail(email); $("lgTo").textContent = email; $("lgMail").hidden = true; $("lgSent").hidden = false; });
+    <p class="small muted">Belum punya akun? Isi email dan PIN baru, akun langsung dibuat. Tanpa masuk pun aplikasi tetap bisa dipakai; progres hanya tersimpan di browser ini.</p>`;
+  const $ = (id) => d.querySelector("#" + id), msg = (t, err) => { $("lgMsg").textContent = t; $("lgMsg").classList.toggle("err", !!err); };
+  const ERR = {
+    email: "Format email belum benar.", pin: "PIN harus 4 angka.",
+    salah: (j) => `PIN salah.${j.sisa ? ` Sisa ${j.sisa} percobaan sebelum dikunci 15 menit.` : " Akun dikunci 15 menit."}`,
+    kunci: (j) => `Terlalu banyak percobaan. Coba lagi pukul ${jam(j.sampai)}.`,
   };
-  $("lgBack").onclick = () => { $("lgMail").hidden = false; $("lgSent").hidden = true; msg(""); };
-  dlg.showModal();
+  const go = async (btn, daftar) => {
+    const email = $("lgEmail").value.trim(), pin = $("lgPin").value.trim();
+    if (!/^\d{4}$/.test(pin)) return msg(ERR.pin, true);
+    btn.disabled = true; msg("");
+    try {
+      const j = await login(email, pin, daftar);
+      if (j.ok) return;
+      if (j.err === "baru") { $("lgNewMail").textContent = email.toLowerCase(); $("lgForm").hidden = true; $("lgNew").hidden = false; return; }
+      const m = ERR[j.err]; msg(typeof m === "function" ? m(j) : m || "Gagal masuk.", true);
+    } catch (e) { msg(e.message || "Tidak bisa terhubung. Periksa internet lalu coba lagi.", true); } finally { btn.disabled = false; }
+  };
+  $("lgForm").onsubmit = (e) => { e.preventDefault(); go(e.submitter || $("lgForm").querySelector("button"), false); };
+  $("lgYes").onclick = (e) => go(e.currentTarget, true);
+  $("lgNo").onclick = () => { $("lgForm").hidden = false; $("lgNew").hidden = true; msg(""); $("lgEmail").focus(); };
+  d.showModal();
+}
+function openPinDialog() {
+  const d = dialog();
+  d.innerHTML = `
+    <form method="dialog" class="login-x"><button class="btn sm" aria-label="Tutup">✕</button></form>
+    <h2>Ganti PIN</h2>
+    <p class="muted">${esc(user.email)}</p>
+    <form id="pnForm" class="login-f">
+      ${pinField("pnOld", "PIN lama")}
+      ${pinField("pnNew", "PIN baru (4 angka)")}
+      <button class="btn primary" type="submit">Simpan PIN baru</button>
+    </form>
+    <p class="login-msg small" id="pnMsg" role="status"></p>`;
+  const $ = (id) => d.querySelector("#" + id), msg = (t, err) => { $("pnMsg").textContent = t; $("pnMsg").classList.toggle("err", !!err); };
+  $("pnForm").onsubmit = async (e) => {
+    e.preventDefault();
+    const btn = e.submitter, lama = $("pnOld").value.trim(), baru = $("pnNew").value.trim();
+    if (!/^\d{4}$/.test(baru)) return msg("PIN baru harus 4 angka.", true);
+    btn.disabled = true;
+    try {
+      const j = await rpc("ganti_pin", { p_token: user.token, p_lama: lama, p_baru: baru });
+      if (j.ok) { msg("PIN berhasil diganti. Perangkat lain perlu masuk lagi dengan PIN baru."); $("pnForm").hidden = true; setTimeout(closeDialog, 2500); }
+      else msg(j.err === "salah" ? "PIN lama salah." : j.err === "sesi" ? "Sesi berakhir, silakan masuk lagi." : "Gagal mengganti PIN.", true);
+    } catch (er) { msg(er.message, true); } finally { btn.disabled = false; }
+  };
+  d.showModal();
 }
 
 // ---------- mulai ----------
 // opts.migrate(state) -> state versi data terbaru; opts.onChange() dipanggil setelah progres berganti.
 export async function initSync(o) {
   opts = o;
+  if (AUTH_HASH.test(location.hash)) history.replaceState(null, "", location.pathname + "#/");
   if (!enabled()) return;
-  try {
-    const { createClient } = await import(CDN);
-    sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth: { flowType: "implicit", persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
-  } catch (e) { console.warn("Supabase tidak termuat", e); return; }
+  // sesi login lama (Supabase Auth) tidak dipakai lagi
+  try { for (const k of Object.keys(localStorage)) if (/^sb-.*-auth-token$/.test(k)) localStorage.removeItem(k); } catch { /* abaikan */ }
   S.onSave(queue);
   window.addEventListener("online", flush);
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") flush(); else if (user) syncNow(); });
+  try { const s = JSON.parse(ls.get(SESI) || "null"); if (s?.token && s?.email) user = s; } catch { /* abaikan */ }
   render();
-  const { data } = await sb.auth.getSession();
-  // bersihkan #access_token=… sisa login Google/tautan email dari alamat
-  if (AUTH_HASH.test(location.hash)) history.replaceState(null, "", location.pathname + "#/");
-  sb.auth.onAuthStateChange((_ev, session) => { setTimeout(() => onUser(session?.user || null), 0); });
-  await onUser(data.session?.user || null);
+  if (user) { await syncNow(); opts.onChange?.(); }
 }
