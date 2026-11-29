@@ -1,4 +1,4 @@
--- Maknaku: login email + PIN 4 angka (jalankan sekali di Supabase → SQL Editor → New query → Run).
+-- Makna Qur'an: login email + PIN 4 angka (jalankan sekali di Supabase → SQL Editor → New query → Run).
 -- Aman dijalankan ulang. Tabel hanya bisa diakses lewat fungsi di bawah (tidak langsung dari web).
 
 create extension if not exists pgcrypto with schema extensions;

@@ -1,6 +1,6 @@
-# Maknaku
+# Makna Qur'an
 
-Pahami makna Al-Qur'an, kata demi kata. (Sebelumnya: Kosakata Al-Qur'an.)
+Pahami Al-Qur'an, kata demi kata. (Sebelumnya: Kosakata Al-Qur'an, Maknaku.)
 
 Web app untuk belajar kosakata Al-Qur'an dari kata yang paling sering muncul.
 **300 kata dasar teratas mencakup ±79% Al-Qur'an**, dan 1.000 kata dasar ±92%. Hitungannya memakai 97.722 satuan: 77.429 kata ditambah 20.293 huruf yang menempel (وَ، فَ، بِ، لِ، لَ، كَ، سَ، أَ، يَا …), karena huruf-huruf itu juga dijadikan kartu. اَلْ (penanda ma'rifat) tidak dihitung.

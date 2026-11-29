@@ -148,7 +148,7 @@ function openDialog() {
   d.innerHTML = `
     <form method="dialog" class="login-x"><button class="btn sm" aria-label="Tutup">✕</button></form>
     <div class="login-ar" lang="ar">معاني القرآن</div>
-    <h2>Masuk ke Maknaku</h2>
+    <h2>Masuk ke Makna Qur'an</h2>
     <p class="muted">Simpan progres latihanmu, lalu lanjutkan dari HP maupun laptop. Cukup email dan PIN 4 angka.</p>
     <form id="lgForm" class="login-f">
       <label class="login-l" for="lgEmail">Email</label>
