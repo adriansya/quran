@@ -535,3 +535,111 @@ dialog.login > p { margin: 0 0 14px; font-size: 14px; line-height: 1.55; }
 .mnav { justify-content: space-between; max-width: 860px; margin: 10px auto; }
 .mnav-mid { font-size: 14px; color: var(--muted); }
 .mnav [aria-disabled="true"] { opacity: .4; pointer-events: none; }
+
+/* =========================================================================
+   Penyegaran desain: hangat & elegan (krem gading, biru tua, emas),
+   judul serif, ornamen geometris tipis. Hanya mengganti token & tampilan.
+   ========================================================================= */
+:root {
+  --bg: #f6f2ea; --surface: #fffdf9; --surface-2: #f1ebdf; --text: #1b2030; --muted: #666b78;
+  --line: #e6dfd1; --accent: #1f3d7a; --accent-soft: #e9eef8; --gold: #a47a2c; --paper: #fffdf8;
+  --rubric: #8f2f45; --okbg: #e6f2ea; --nobg: #f9e7e2;
+  --shadow: 0 1px 2px rgb(60 45 20 / .05), 0 14px 32px -18px rgb(60 45 20 / .22);
+  --radius: 20px;
+  --on-accent: #fff;
+  --serif: "Fraunces", Georgia, "Times New Roman", serif;
+  --orn: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'%3E%3Cg fill='none' stroke='%23a47a2c' stroke-width='.8'%3E%3Cpath d='M28 6l6.4 15.6L50 28l-15.6 6.4L28 50l-6.4-15.6L6 28l15.6-6.4z'/%3E%3Crect x='17' y='17' width='22' height='22' transform='rotate(45 28 28)'/%3E%3Crect x='17' y='17' width='22' height='22'/%3E%3C/g%3E%3C/svg%3E");
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0d111b; --surface: #151b29; --surface-2: #1c2435; --text: #ebe7df; --muted: #a2a8b6;
+    --line: #283147; --accent: #9fb5f3; --accent-soft: #1d2a4c; --gold: #d9b46c; --paper: #151b29; --on-accent: #0d111b;
+    --shadow: 0 1px 2px rgb(0 0 0 / .35), 0 16px 34px -18px rgb(0 0 0 / .7);
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0d111b; --surface: #151b29; --surface-2: #1c2435; --text: #ebe7df; --muted: #a2a8b6;
+  --line: #283147; --accent: #9fb5f3; --accent-soft: #1d2a4c; --gold: #d9b46c; --paper: #151b29; --on-accent: #0d111b;
+  --shadow: 0 1px 2px rgb(0 0 0 / .35), 0 16px 34px -18px rgb(0 0 0 / .7);
+}
+body { background: var(--bg); }
+h1, .sect-h h2, .target-h h3, .dcard h3, .intro h1 { font-family: var(--serif); font-weight: 600; letter-spacing: -0.015em; }
+h1 { font-size: 32px; }
+.dhero-fig, .me-v, .kpi-v, .tp, .stat .v, .cnt b { font-family: var(--serif); font-weight: 600; letter-spacing: -0.02em; }
+
+/* bilah atas */
+.topbar { background: color-mix(in srgb, var(--surface) 78%, transparent); -webkit-backdrop-filter: saturate(1.4) blur(14px); backdrop-filter: saturate(1.4) blur(14px); border-bottom: 1px solid color-mix(in srgb, var(--gold) 22%, var(--line)); }
+.brand { font-family: var(--serif); font-weight: 600; font-size: 17px; letter-spacing: -0.01em; }
+.brand-ar { font-size: 25px; }
+.nav a { font-weight: 500; transition: background .15s, color .15s; }
+.nav a.active { background: var(--accent); color: var(--on-accent); }
+/* di HP menu ada di bawah layar: blur pada bilah atas akan menjadikannya acuan posisi menu, jadi dimatikan */
+@media (max-width: 720px) {
+  .topbar { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--surface); }
+  .nav { background: var(--surface); box-shadow: 0 -8px 24px -16px rgb(0 0 0 / .25); border-top: 1px solid color-mix(in srgb, var(--gold) 22%, var(--line)); }
+}
+
+/* tombol */
+.btn { border-radius: 999px; padding: 9px 18px; font-weight: 600; transition: transform .15s, box-shadow .15s, background .15s; }
+.btn.sm { padding: 6px 13px; }
+.btn.primary { background: linear-gradient(160deg, color-mix(in srgb, var(--accent) 88%, #fff) 0%, var(--accent) 55%, color-mix(in srgb, var(--accent) 80%, #000) 100%); border-color: transparent; box-shadow: 0 6px 16px -8px color-mix(in srgb, var(--accent) 70%, transparent); color: var(--on-accent); }
+.btn.primary:hover { transform: translateY(-1px); filter: none; box-shadow: 0 10px 22px -10px color-mix(in srgb, var(--accent) 80%, transparent); }
+.seg button { transition: background .15s, border-color .15s; }
+
+/* kartu umum */
+.card, .dcard, .kpi, .me, .target, .lv, .path, .mpage, .jz, .vitem, .rcard, .scard { border-radius: var(--radius); border-color: var(--line); }
+.dcard { box-shadow: var(--shadow); padding: 20px 20px 14px; }
+.dcard h3 { font-size: 19px; }
+.sect-h h2 { font-size: 26px; display: flex; align-items: center; gap: 10px; }
+.sect-h h2::before { content: ""; width: 18px; height: 18px; flex: none; background: var(--orn) center / 30px no-repeat; opacity: .9; }
+
+/* pembuka beranda: panel dengan ornamen */
+.intro { position: relative; padding: 30px 30px 26px; border-radius: 28px; overflow: hidden; border: 1px solid color-mix(in srgb, var(--gold) 28%, var(--line));
+  background: radial-gradient(120% 140% at 0% 0%, color-mix(in srgb, var(--gold) 10%, var(--surface)) 0%, var(--surface) 55%); box-shadow: var(--shadow); }
+.intro::after { content: ""; position: absolute; inset: 0; background: var(--orn) 0 0 / 56px 56px repeat; opacity: .07; pointer-events: none;
+  -webkit-mask-image: linear-gradient(110deg, transparent 35%, #000 100%); mask-image: linear-gradient(110deg, transparent 35%, #000 100%); }
+.intro > * { position: relative; z-index: 1; }
+.intro h1 { font-size: clamp(32px, 5vw, 48px); line-height: 1.08; }
+.intro .lead { font-size: 16px; color: var(--muted); max-width: 34em; }
+.me { background: color-mix(in srgb, var(--surface) 92%, transparent); }
+.me-v { font-size: 46px; color: var(--accent); }
+.meter { background: var(--surface-2); } .meter > div { background: linear-gradient(90deg, var(--gold), color-mix(in srgb, var(--gold) 60%, var(--accent))); }
+@media (max-width: 720px) { .intro { padding: 22px 18px; border-radius: 22px; } }
+
+/* jalur belajar */
+.path { padding: 20px; background: var(--surface); }
+.path > b { font-family: var(--serif); font-weight: 600; font-size: 22px; }
+.path.on { border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold), var(--shadow); }
+.path-on { background: color-mix(in srgb, var(--gold) 14%, var(--surface)); color: var(--gold); }
+
+/* target hafalan */
+.target { border-radius: 26px; border-color: color-mix(in srgb, var(--gold) 26%, var(--line)); }
+.target::after { content: ""; position: absolute; right: -40px; top: -40px; width: 260px; height: 260px; background: var(--orn) center / 56px repeat; opacity: .06; border-radius: 50%; pointer-events: none; }
+.target-h h3 { font-size: clamp(24px, 3.2vw, 31px); }
+.tstep .tbody { border-radius: 18px; }
+.tp { font-size: 30px; }
+.target-moti { border-radius: 18px; }
+.tmo-h { font-family: var(--serif); font-size: 21px; }
+.dhero { border-radius: 24px; position: relative; overflow: hidden; background: linear-gradient(150deg, #24468a 0%, #1f3d7a 45%, #142a57 100%); }
+.dhero::after { content: ""; position: absolute; inset: 0; background: var(--orn) 0 0 / 56px repeat; opacity: .12; filter: brightness(2.2); pointer-events: none; }
+.dhero > * { position: relative; }
+.dhero-fig { font-size: 72px; color: #f3d9a0; }
+.kpi { box-shadow: var(--shadow); }
+
+/* latihan: kartu kata berbingkai */
+.mcard { border-radius: 22px; padding: 26px 24px 20px; border: 1px solid color-mix(in srgb, var(--gold) 30%, var(--line)); background: var(--paper); box-shadow: var(--shadow); }
+.mcard::before { inset: 8px; border-radius: 16px; border: 1px solid color-mix(in srgb, var(--gold) 26%, transparent); }
+.mcard .word { color: var(--text); }
+.opt { border-radius: 16px; min-height: 56px; transition: border-color .15s, transform .15s, box-shadow .15s; }
+.opt:hover:not([disabled]) { transform: translateY(-1px); box-shadow: var(--shadow); }
+.opt .k { background: var(--accent-soft); color: var(--accent); }
+.side { border-radius: var(--radius); }
+.lv.on { border-color: var(--gold); background: color-mix(in srgb, var(--gold) 8%, var(--surface)); }
+.progress > div { background: linear-gradient(90deg, var(--accent), color-mix(in srgb, var(--accent) 60%, var(--gold))); }
+
+/* mushaf */
+.mpage { background: var(--paper); border-color: color-mix(in srgb, var(--gold) 26%, var(--line)); }
+.msurah { border-radius: 16px; background: color-mix(in srgb, var(--gold) 8%, var(--surface)), var(--orn); }
+
+/* kaki */
+.footer { border-top: 1px solid color-mix(in srgb, var(--gold) 20%, var(--line)); margin-top: 28px; }
