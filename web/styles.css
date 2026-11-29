@@ -660,3 +660,5 @@ dialog.login h2 { font-family: var(--serif); font-weight: 600; }
 .lock-note .btn { justify-self: start; }
 .lv.lock { opacity: .62; }
 .lv-lock { float: right; font-size: 13px; }
+.gate { max-width: 520px; margin: 40px auto; text-align: center; display: grid; gap: 10px; justify-items: center; }
+.gate-ic { font-size: 40px; } .gate h1 { margin: 0; }
