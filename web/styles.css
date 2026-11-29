@@ -662,3 +662,10 @@ dialog.login h2 { font-family: var(--serif); font-weight: 600; }
 .lv-lock { float: right; font-size: 13px; }
 .gate { max-width: 520px; margin: 40px auto; text-align: center; display: grid; gap: 10px; justify-items: center; }
 .gate-ic { font-size: 40px; } .gate h1 { margin: 0; }
+/* kaki halaman */
+.footer { display: grid; gap: 8px; font-size: 12.5px; }
+.ft-top { display: flex; flex-wrap: wrap; gap: 6px 16px; justify-content: space-between; align-items: center; }
+.ft-brand { font-family: var(--serif); font-weight: 600; font-size: 15px; color: var(--text); display: inline-flex; gap: 8px; align-items: center; }
+.ft-brand .ar { font-family: "Reem Kufi", "Amiri Quran", serif; color: var(--gold); font-size: 15px; line-height: 1; }
+.ft-use { margin: 0; color: var(--text); } .ft-use b { color: var(--gold); }
+.ft-data { margin: 0; }
