@@ -169,7 +169,7 @@ function coverageChart(cum, LV) {
     return n;
   };
   let kn = 160;
-  const show = (e, n) => tip(e, `${C.fmt(n)} kata dasar teratas`, [[pct1(cum[n - 1]), "kata Al-Qur'an tercakup"], [C.fmt(C.LEMMAS[n - 1].n) + "×", `kata ke-${C.fmt(n)} (${C.LEMMAS[n - 1].ar}) muncul`]]);
+  const show = (e, n) => tip(e, `Hafal ${C.fmt(n)} kata`, [[pct0(cum[n - 1]), "kata Al-Qur'an dikenali"], [C.fmt(C.LEMMAS[n - 1].n) + "×", `kata ke-${C.fmt(n)} (${C.LEMMAS[n - 1].ar}) muncul`]]);
   hit.addEventListener("pointermove", (e) => {
     const r = s.getBoundingClientRect(), px = ((e.clientX - r.left) / r.width) * W;
     kn = at(10 ** (((px - PL) / (W - PL - PR)) * Math.log10(N))); show(e, kn);
@@ -255,8 +255,8 @@ export async function renderDashboard(root, ctx) {
   // 1. Kurva cakupan
   const covRows = LV.map((l, i) => [`Level ${i + 1} · ${l.nama}`, C.fmt(l.tot), l.label]);
   const c1 = card("Berapa kata yang perlu dihafal?",
-    `Persentase kata Al-Qur'an yang tercakup oleh N kata dasar teratas, dengan titik level 70%+, 80%+, 90%+, dan 95%+. Sumbu mendatar logaritmik: kurvanya menanjak tajam di awal, lalu melandai. <b>Setiap kata tambahan memberi manfaat yang makin kecil.</b>`,
-    coverageChart(cum, LV), { head: ["Level", "Total kata", "Kata Al-Qur'an tercakup"], rows: covRows }, true);
+    `Kabar baiknya: <b>tidak perlu menghafal semua kata</b>. Ada kata-kata yang muncul berulang-ulang di hampir setiap halaman, jadi hafalan di awal langsung terasa manfaatnya. Cukup <b>${C.fmt(LV[0].tot)} kata</b>, kamu sudah mengenali <b>70%+</b> kata Al-Qur'an. Setelah itu tinggal menambah sedikit demi sedikit sampai 95%+. Garis di bawah menunjukkan perjalanannya: naik cepat di awal, lalu makin landai. <b>Langkah pertama adalah yang paling berharga, ayo mulai!</b>`,
+    coverageChart(cum, LV), { head: ["Level", "Total kata", "Kata Al-Qur'an dikenali"], rows: covRows }, true);
 
   // 2. Kelompok frekuensi (ordinal): banyaknya kata dasar vs porsi kemunculan
   const bands = [[1, 1, "1×"], [2, 4, "2–4"], [5, 9, "5–9"], [10, 49, "10–49"], [50, 99, "50–99"], [100, 1e9, "≥100"]];

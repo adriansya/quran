@@ -290,6 +290,87 @@ async function pageSurah(n, q) {
   const a = q.get("a"); if (a) document.getElementById("a" + a)?.scrollIntoView({ block: "center" });
 }
 
+// ---------- Mushaf: kata baru (pertama kali muncul) vs kata yang sudah pernah muncul ----------
+const MUSHAF_MAX_PAGE = 5; // uji coba: Juz 1, 5 halaman pertama
+const arNum = (n) => String(n).replace(/\d/g, (d) => "٠١٢٣٤٥٦٧٨٩"[d]);
+async function pageMushaf(q) {
+  const [M, O] = await Promise.all([mushaf(), occ()]);
+  // huruf yang menempel (وَ، فَ، بِ، لِ …) per lokasi kata, karena juga dihitung sebagai kata tersendiri
+  const pfx = new Map();
+  for (const L of LEMMAS) if (L.menempel) for (const loc of O[L.id]) { if (!pfx.has(loc)) pfx.set(loc, []); pfx.get(loc).push(L.id); }
+  const pages = new Map(), seen = new Set();
+  for (let sn = 1; sn <= 114 && M[sn].p[0] <= MUSHAF_MAX_PAGE; sn++) {
+    const V = await surah(sn);
+    V.forEach((v, i) => {
+      const p = M[sn].p[i];
+      if (p > MUSHAF_MAX_PAGE) return;
+      const words = v.w.map((w, k) => {
+        const ids = [...(pfx.get(`${sn}:${v.n}:${k + 1}`) || []), w[3]], nu = ids.filter((id) => !seen.has(id));
+        ids.forEach((id) => seen.add(id));
+        return { w, ids, nu, isNew: nu.length > 0 };
+      });
+      if (!pages.has(p)) pages.set(p, []);
+      pages.get(p).push({ s: sn, a: v.n, words });
+    });
+  }
+  const W = []; // indeks kata untuk popup
+  const wordHTML = ({ w, ids, isNew }) => {
+    const i = W.push({ w, ids }) - 1;
+    return isNew
+      ? `<span class="mw new" data-i="${i}" tabindex="0"><span class="ar">${w[0]}</span><span class="mm">${esc(w[1])}</span></span>`
+      : `<span class="mw" data-i="${i}" tabindex="0"><span class="ar">${w[0]}</span></span>`;
+  };
+  const pageHTML = (p, ayat) => {
+    const all = ayat.flatMap((x) => x.words), nw = all.filter((x) => x.isNew);
+    const uniq = [...new Set(nw.flatMap((x) => x.nu))].map((id) => LEMMAS[id]).filter(Boolean);
+    const body = ayat.map((x) => {
+      const c = CHAPTERS[x.s - 1];
+      const head = x.a === 1 ? `<div class="msurah"><span class="ar">سُورَةُ ${c.ar}</span><span class="small muted">${esc(c.name)} · ${c.ayat} ayat</span></div>${x.s !== 1 && x.s !== 9 ? `<div class="mbasmalah ar">بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيمِ</div>` : ""}` : "";
+      return `${head ? `</div>${head}<div class="mflow">` : ""}${x.words.map(wordHTML).join("")}<span class="mnum ar" title="QS ${esc(c.name)} ${x.s}:${x.a}">﴿${arNum(x.a)}﴾</span>`;
+    }).join("");
+    return `<section class="mpage" id="hal-${p}">
+      <div class="mpage-h"><b>Halaman ${p}</b><span class="muted small">Juz 1</span><span class="pill accent">${fmt(uniq.length)} kata baru</span><span class="muted small">${fmt(all.length)} kata di halaman ini</span></div>
+      <div class="mflow">${body}</div>
+      <details class="mlist"><summary>Daftar kata baru di halaman ini (${uniq.length})</summary>
+        <div class="chips">${uniq.map((L) => `<a class="chip" href="#/kata/${L.id}"><span class="ar">${L.ar}</span><span class="small">${esc(L.mean[0] || "")}</span></a>`).join("")}</div></details>
+    </section>`;
+  };
+  const nums = [...pages.keys()];
+  $app.innerHTML = `<h1>Mushaf</h1>
+  <p class="muted">Baca Al-Qur'an urut dari Juz 1. <span class="mk-new">Kata berwarna</span> adalah kata yang <b>pertama kali muncul</b>, lengkap dengan artinya di bawahnya. Kata <b>hitam</b> sudah pernah muncul sebelumnya: arahkan kursor atau ketuk kata itu untuk melihat artinya.</p>
+  <div class="mnav">${nums.map((p) => `<a class="btn sm" href="#/mushaf?hal=${p}">Hal. ${p}</a>`).join("")}<span class="small muted">Uji coba: ${MUSHAF_MAX_PAGE} halaman pertama Juz 1</span></div>
+  ${nums.map((p) => pageHTML(p, pages.get(p))).join("")}`;
+  $app.querySelectorAll(".mflow").forEach((f) => { if (!f.children.length) f.remove(); });
+  // popup arti
+  let pop = document.getElementById("mpop");
+  if (!pop) { pop = document.createElement("div"); pop.id = "mpop"; pop.className = "mpop"; pop.setAttribute("role", "tooltip"); document.body.append(pop); }
+  let pinned = null;
+  const show = (el) => {
+    const { w, ids } = W[+el.dataset.i];
+    pop.innerHTML = `<div class="ar mp-ar">${w[0]}</div><div class="mp-m">${esc(w[1])}</div>` + ids.map((id) => LEMMAS[id]).filter(Boolean).map((L) =>
+      `<div class="small mp-l"><a href="#/kata/${L.id}" class="ar">${L.ar}</a> ${esc(L.mean.slice(0, 2).join("; "))} <span class="muted">· ${fmt(L.n)}×</span></div>`).join("");
+    pop.style.display = "block";
+    const r = el.getBoundingClientRect(), pw = pop.offsetWidth, ph = pop.offsetHeight;
+    pop.style.left = Math.min(Math.max(8, r.left + r.width / 2 - pw / 2), innerWidth - pw - 8) + "px";
+    pop.style.top = (r.top - ph - 8 > 8 ? r.top - ph - 8 : r.bottom + 8) + "px";
+  };
+  const hide = () => { pop.style.display = "none"; pinned = null; };
+  document.addEventListener("click", () => { pinned = null; });
+  $app.querySelectorAll(".mw").forEach((el) => {
+    el.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse" && !pinned) show(el); });
+    el.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse" && !pinned) pop.style.display = "none"; });
+    el.addEventListener("focus", () => show(el));
+    el.addEventListener("click", (e) => { e.stopPropagation(); if (pinned === el) return hide(); pinned = el; show(el); });
+  });
+  if (!pop.dataset.bound) {
+    pop.dataset.bound = "1";
+    document.addEventListener("click", (e) => { if (!pop.contains(e.target)) pop.style.display = "none"; });
+    addEventListener("scroll", () => { pop.style.display = "none"; }, { passive: true });
+    addEventListener("hashchange", () => { pop.style.display = "none"; });
+  }
+  const h = q.get("hal"); if (h) document.getElementById("hal-" + h)?.scrollIntoView();
+}
+
 function notFound() { $app.innerHTML = `<div class="empty"><h1>Halaman tidak ditemukan</h1><a href="#/">Kembali ke beranda</a></div>`; }
 
 // ---------- router ----------
@@ -305,12 +386,13 @@ async function route() {
       case "kata": await pageLemma(+parts[1]); break;
       case "akar": parts[1] ? await pageRoot(decodeURIComponent(parts[1])) : await pageRoots(q); break;
       case "surah": parts[1] ? await pageSurah(+parts[1], q) : pageSurahList(); break;
+      case "mushaf": await pageMushaf(q); break;
       case "latihan": await pageStudy(); break;
       case "statistik": await pageStats(); break;
       default: notFound();
     }
   } catch (e) { console.error(e); $app.innerHTML = `<div class="empty"><h1>Gagal memuat</h1><p class="muted">${esc(e.message)}</p></div>`; }
-  if (!q.get("a")) window.scrollTo(0, 0);
+  if (!q.get("a") && !q.get("hal")) window.scrollTo(0, 0);
 }
 
 (async () => {
