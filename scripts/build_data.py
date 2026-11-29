@@ -22,6 +22,7 @@ from arabic_std import PRONOUNS, consonant_key, std  # noqa: E402
 import canon as CANON  # noqa: E402
 import naw as NAW  # noqa: E402
 import review_fix as REVIEW  # noqa: E402
+import modul_mean as MODUL  # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 RAW = ROOT / "data" / "raw"
@@ -565,7 +566,7 @@ def main():
             ar, jk, means, tr, note, _ = PREFIX[k]
             lemma_list.append({
                 "id": lid[k], "ar": ar, "bw": k, "root": None, "pos": "P", "posId": NAW.TERMS[jk][0],
-                "jenis": list(NAW.TERMS[jk]), "jk": jk, "vform": None, "k": "h", "n": len(occ[k]), "mean": means,
+                "jenis": list(NAW.TERMS[jk]), "jk": jk, "vform": None, "k": "h", "n": len(occ[k]), "mean": MODUL.MEAN.get(k, means),
                 "form": PFX_FORMS[k].most_common(1)[0][0], "tr": tr, "catatan": note, "menempel": True,
             })
             continue
@@ -592,7 +593,7 @@ def main():
             if m and m.lower() not in seen_l:
                 means.append(m)
                 seen_l.add(m.lower())
-        means = REVIEW.MEAN.get(k) or MEAN_FIX.get(k) or means[:4]
+        means = MODUL.MEAN.get(k) or REVIEW.MEAN.get(k) or MEAN_FIX.get(k) or means[:4]
         kind, _, key = k.partition(":") if ":" in k and k.split(":")[0] in POS_ID or k.startswith("INL:") else ("", "", k)
         if kind == "PRON" and key in PRONOUNS:
             ar, means = PRONOUNS[key][0], PRONOUNS[key][1]

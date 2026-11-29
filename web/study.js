@@ -52,10 +52,14 @@ export async function jalur() {
   });
   const rest = C.LEMMAS.filter((L) => !used.has(L.id)).map((L) => L.id);
   let i = 0;
+  // level berikutnya: tambah kata paling sering sampai target tercapai, jumlahnya dibulatkan ke atas
+  // (kelipatan 50; di atas 500 kata kelipatan 100). Level terakhir = sisa semua kata.
   for (const t of [75, 80, 85, 90, 95, 100]) {
-    const ids = [];
-    while (i < rest.length && (t === 100 || (cum / T) * 100 < t)) { ids.push(rest[i]); cum += nOf(rest[i]); i++; }
-    if (ids.length) freq.push({ nama: t === 100 ? "Semua kata" : `Menuju ${t}%`, ket: t === 100 ? "sisa kata yang jarang muncul" : `kata paling sering berikutnya sampai ${t}% kata Al-Qur'an`, ids, cum: cum / T });
+    const ids = [], take = (id) => { ids.push(id); cum += nOf(id); i++; };
+    while (i < rest.length && (t === 100 || (cum / T) * 100 < t)) take(rest[i]);
+    const step = ids.length > 500 ? 100 : 50;
+    if (t < 100) while (i < rest.length && ids.length % step) take(rest[i]);
+    if (ids.length) freq.push({ nama: t === 100 ? "Semua kata" : `${t}% Plus`, ket: t === 100 ? "sisa kata yang jarang muncul" : `${ids.length} kata paling sering berikutnya`, ids, cum: cum / T });
   }
   const first = [];
   IDX.occ.forEach((os, id) => { if (!os.length) return; let b = os[0]; for (const o of os) if (o.key < b.key) b = o; first.push([b.key, id, b.j]); });

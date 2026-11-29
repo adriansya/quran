@@ -46,6 +46,8 @@ BONUS = [
               "HijaArap", "*ahab", "waAd", "Hadiyd", "fiD~ap", "$ajarap", "naxol", "vamarap", "fa`kihap", "Einab",
               "zaroE", "nabaAt", "Hab~", "z~ayotuwn", "n~aEam", "Tayor", "daA^b~ap", "naAqap", "baqarap", "kalob",
               "xayol"]),
+    # pengganti Dzulkifli supaya level 2 genap 100 kata: isim paling sering berikutnya di luar modul
+    ("Kata benda", ["Hayaw`p"]),
 ]
 L = json.load(open(os.path.join(ROOT, "web", "data", "lemmas.json")))
 bws = {x["bw"] for x in L}
@@ -54,12 +56,13 @@ missing = [b for b, _ in inti + bonus if b not in bws]
 assert not missing, missing
 dup = {b for b, _ in bonus} & {b for b, _ in inti}
 assert not dup, dup
+assert len(bonus) == 100, len(bonus)
 
 out = {
     "nama": "70% Plus",
     "level": [
         {"nama": "70% Plus · Inti", "ket": "160 kata kunci: harf, isim, dan fi'il yang paling sering muncul", "kata": inti},
-        {"nama": "70% Plus · Bonus", "ket": "sifat-sifat Allah, 25 nabi, nama kitab/tokoh/tempat, dan alam", "kata": bonus},
+        {"nama": "70% Plus · Bonus", "ket": "sifat-sifat Allah, 25 nabi, nama kitab/tokoh/tempat, alam, dan kata benda", "kata": bonus},
     ],
 }
 path = os.path.join(ROOT, "web", "data", "modul.json")
