@@ -4,7 +4,7 @@
 // Jumlah kata tambahan dibulatkan ke atas (kelipatan 50; di atas 500 kata kelipatan 100).
 
 // Gelar saat level selesai, dari yang pertama sampai tuntas.
-export const GELAR = ["Pemula", "Pelajar", "Menengah", "Mahir", "Tuntas"];
+export const GELAR = ["Pemula", "Pelajar", "Menengah", "Lanjutan", "Mahir"];
 
 export function freqLevels(LEMMAS, TOTAL, MD) {
   const byBw = new Map(LEMMAS.map((L) => [L.bw, L.id])), grp = {}, used = new Set(), nOf = (id) => LEMMAS[id].n;
