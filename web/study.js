@@ -484,7 +484,7 @@ export async function pageStats() {
     <text x="${P + 2}" y="${H - 6}">30 hari lalu</text><text x="${W - 2}" y="${H - 6}" text-anchor="end">hari ini</text>
   </svg>`;
   const got = badges.filter((b) => b.ok);
-  C.app.innerHTML = `<h1>Progres</h1>
+  C.app.innerHTML = `<h1>Capaian</h1>
   <div class="grid stats">
     <div class="card stat"><div class="v">${C.pct(cv.learned / C.TOTAL_WORDS)}</div><div class="k">kata Al-Qur'an yang kamu pahami</div></div>
     <div class="card stat"><div class="v">${C.fmt(cv.nl)}</div><div class="k">kata dasar lulus · ${C.fmt(cv.nm)} dikuasai</div></div>

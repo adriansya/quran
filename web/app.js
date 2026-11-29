@@ -96,7 +96,7 @@ async function pageHome() {
       <div class="me-v">${pct(lp)}</div>
       <div class="me-k">kata Al-Qur'an yang sudah kamu pahami</div>
       <div class="meter" role="img" aria-label="Progres ${pct(lp)}"><div style="width:${Math.min(100, lp * 100)}%"></div></div>
-      <div class="me-s">${fmt(c.nl)} kata dasar lulus · ${fmt(c.lrn)} sedang dipelajari · ${fmt(c.nm)} dikuasai ${!loginOn() || currentUser() ? ` · <a href="#/progres">lihat progres</a>` : ""}</div>
+      <div class="me-s">${fmt(c.nl)} kata dasar lulus · ${fmt(c.lrn)} sedang dipelajari · ${fmt(c.nm)} dikuasai ${!loginOn() || currentUser() ? ` · <a href="#/capaian">lihat capaian</a>` : ""}</div>
     </aside>
   </section>
   <div class="sect-h"><h2>Pilih jalur belajar</h2><p class="muted">Dua cara mengambil kata baru. Bisa diganti kapan saja di halaman Latihan; progres hafalan tetap sama.</p></div>
@@ -387,11 +387,11 @@ async function pageMushaf(q) {
   document.addEventListener("click", () => { pinned = null; });
 }
 
-// Progres pribadi (statistik latihan, level, lencana): hanya untuk yang sudah masuk.
+// Capaian pribadi (statistik latihan, level, lencana): hanya untuk yang sudah masuk.
 async function pageProgres() {
   if (loginOn() && !currentUser()) {
-    $app.innerHTML = `<div class="empty gate"><div class="gate-ic">🔒</div><h1>Progres</h1>
-      <p class="muted">Halaman progres menampilkan perkembangan belajarmu: kata yang sudah lulus, level, aktivitas harian, dan lencana. Masuk dulu dengan email dan PIN (gratis) untuk melihatnya.</p>
+    $app.innerHTML = `<div class="empty gate"><div class="gate-ic">🔒</div><h1>Capaian</h1>
+      <p class="muted">Halaman capaian menampilkan perkembangan belajarmu: kata yang sudah lulus, level, aktivitas harian, dan lencana. Masuk dulu dengan email dan PIN (gratis) untuk melihatnya.</p>
       <button class="btn primary" type="button" id="gateIn">Masuk / daftar gratis</button></div>`;
     document.getElementById("gateIn").onclick = () => openLogin();
     return;
@@ -405,9 +405,9 @@ function notFound() { $app.innerHTML = `<div class="empty"><h1>Halaman tidak dit
 async function route() {
   const [path, qs] = (AUTH_HASH.test(location.hash) ? "/" : location.hash.slice(1) || "/").split("?"); // sisa login: tampilkan beranda
   const q = new URLSearchParams(qs), parts = path.split("/").filter(Boolean);
-  const navKey = ["kata", "akar"].includes(parts[0]) ? "kosakata" : parts[0] === "statistik" ? "progres" : parts[0] || "home";
+  const navKey = ["kata", "akar"].includes(parts[0]) ? "kosakata" : ["statistik", "progres"].includes(parts[0]) ? "capaian" : parts[0] || "home";
   document.querySelectorAll("[data-nav]").forEach((a) => a.classList.toggle("active", a.dataset.nav === navKey));
-  document.querySelector('[data-nav="progres"]').hidden = loginOn() && !currentUser(); // menu Progres hanya setelah masuk
+  document.querySelector('[data-nav="capaian"]').hidden = loginOn() && !currentUser(); // menu Capaian hanya setelah masuk
   leaveStudy();
   try {
     switch (parts[0]) {
@@ -418,7 +418,7 @@ async function route() {
       case "surah": parts[1] ? await pageSurah(+parts[1], q) : pageSurahList(); break;
       case "mushaf": await pageMushaf(q); break;
       case "latihan": await pageStudy(); break;
-      case "progres": case "statistik": await pageProgres(); break;
+      case "capaian": case "progres": case "statistik": await pageProgres(); break;
       default: notFound();
     }
   } catch (e) { console.error(e); $app.innerHTML = `<div class="empty"><h1>Gagal memuat</h1><p class="muted">${esc(e.message)}</p></div>`; }
