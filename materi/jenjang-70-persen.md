@@ -27,7 +27,7 @@ Kata yang menghubungkan kata atau kalimat: "dan", "lalu", "kemudian", "atau", "b
 | 1 | وَـ | dan; demi (sumpah) | 9.594 |
 | 2 | فَـ | maka; lalu; karena itu | 3.001 |
 | 3 | إِلَّا | kecuali; melainkan | 663 |
-| 4 | أَنْ | bahwa; agar; untuk | 625 |
+| 4 | أَنْ | untuk; agar; bahwa | 625 |
 | 5 | أَنَّ | bahwa; bahwasanya | 362 |
 | 6 | ثُمَّ | kemudian | 338 |
 | 7 | أَوْ | atau | 280 |
@@ -46,8 +46,8 @@ Kata yang diletakkan di depan kata benda untuk menunjukkan tempat, arah, asal, a
 | 13 | بِـ | dengan; karena; pada/di | 2.544 |
 | 14 | فِي | di; dalam; pada | 1.701 |
 | 15 | عَلَى | atas; terhadap; kepada | 1.445 |
-| 16 | إِلَى | kepada; ke; sampai | 742 |
-| 17 | عَنْ | dari; tentang | 465 |
+| 16 | إِلَى | ke; kepada; sampai | 742 |
+| 17 | عَنْ | dari, tentang | 465 |
 | 18 | كَـ | seperti; bagaikan | 295 |
 | 19 | حَتَّى | sampai; hingga; sehingga | 142 |
 
@@ -290,11 +290,11 @@ Kata yang menunjukkan perbuatan. Ditulis dalam dua bentuk: **madhi** (مَاضٍ
 | 150 | اتَّبَعَ – يَتَّبِعُ | mengikuti | 136 |
 | 151 | أَرْسَلَ – يُرْسِلُ | mengutus | 130 |
 | 152 | أَخَذَ – يَأْخُذُ | mengambil | 127 |
-| 153 | اتَّخَذَ – يَتَّخِذُ | menjadikan | 124 |
+| 153 | اتَّخَذَ – يَتَّخِذُ | mengambil sebagai; menjadikan | 124 |
 | 154 | عَبَدَ – يَعْبُدُ | menyembah; beribadah | 122 |
 | 155 | ظَلَمَ – يَظْلِمُ | menzalimi; menganiaya | 110 |
 | 156 | سَأَلَ – يَسْأَلُ | bertanya; meminta | 106 |
 | 157 | وَجَدَ – يَجِدُ | mendapati; menemukan | 106 |
 | 158 | أَخْرَجَ – يُخْرِجُ | mengeluarkan | 99 |
 | 159 | أَكَلَ – يَأْكُلُ | makan | 93 |
-| 160 | لَيْسَ | tidak; bukan | 89 |
+| 160 | لَيْسَ | bukan; tidak | 89 |
