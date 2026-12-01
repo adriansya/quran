@@ -346,18 +346,35 @@ function pageSurahList() {
   render("");
 }
 
+// Jenis kata untuk pewarnaan di halaman Surah. Kata gabungan yang hanya berisi harf + kata ganti
+// (عَلَيْكُمْ، لَكُمْ، بِهِ، وَهُوَ) atau harf + harf (وَلَا، فَلَا) diwarnai sebagai harf.
+let LOC_IDS = null;
+async function locIds() {
+  if (LOC_IDS) return LOC_IDS;
+  const m = new Map();
+  (await occ()).forEach((locs, id) => { for (const l of locs) { const a = m.get(l); if (a) a.push(id); else m.set(l, [id]); } });
+  return (LOC_IDS = m);
+}
+const isPron = (L) => L.bw.startsWith("PRON:");
+function wordKind(ids, main) {
+  const Ls = (ids || [main]).map((id) => LEMMAS[id]).filter(Boolean);
+  if (Ls.some((L) => L.k === "h") && Ls.every((L) => L.k === "h" || isPron(L))) return "h";
+  return LEMMAS[main]?.k || "i";
+}
+
 async function pageSurah(n, q) {
   const c = CHAPTERS[n - 1]; if (!c) return notFound();
-  const V = await surah(n);
+  const [V, LI] = await Promise.all([surah(n), locIds()]);
   $app.innerHTML = `<p><a href="#/surah">← Semua surah</a></p>
   <div class="row" style="justify-content:space-between"><div><h1 style="margin-bottom:0">${c.n}. ${esc(c.name)}</h1>
   <div class="muted">${esc(c.arti)} · ${c.ayat} ayat · ${c.place === "makkah" ? "Makkiyah" : "Madaniyah"}</div></div>
   <div class="ar" style="font-size:36px">${c.ar}</div></div>
   <div class="toolbar"><label class="small"><input type="checkbox" id="m" ${settings.showM ? "checked" : ""}> Arti per kata</label>
-  <label class="small"><input type="checkbox" id="t" ${settings.showT ? "checked" : ""}> Transliterasi</label></div>
+  <label class="small"><input type="checkbox" id="t" ${settings.showT ? "checked" : ""}> Transliterasi</label>
+  <span class="klg small"><span class="k-i">● Isim</span><span class="k-f">● Fi'il</span><span class="k-h">● Harf</span><span class="kn">▁ sudah lulus</span></span></div>
   <div id="ayat" class="${settings.showM ? "" : "hide-m"} ${settings.showT ? "" : "hide-t"}">${V.map((v) => `
     <div class="ayah" id="a${v.n}"><span class="num">${v.n}</span>
-      <div class="words">${v.w.map((w) => `<a class="word ${level(w[3]) >= 2 ? "known" : ""}" href="#/kata/${w[3]}"><span class="ar">${w[0]}</span><span class="m">${esc(w[1])}</span><span class="t">${esc(w[2])}</span></a>`).join("")}</div>
+      <div class="words">${v.w.map((w, i) => `<a class="word k-${wordKind(LI.get(`${n}:${v.n}:${i + 1}`), w[3])}${level(w[3]) >= 2 ? " known" : ""}" href="#/kata/${w[3]}"><span class="ar">${w[0]}</span><span class="m">${esc(w[1])}</span><span class="t">${esc(w[2])}</span></a>`).join("")}</div>
       <div class="tr">${esc(v.t)}</div></div>`).join("")}</div>
   <div class="row" style="justify-content:space-between;margin-top:16px">
     ${n > 1 ? `<a class="btn" href="#/surah/${n - 1}">← ${esc(CHAPTERS[n - 2].name)}</a>` : "<span></span>"}
@@ -428,7 +445,7 @@ async function pageMushaf(q) {
     <div class="mpage-h"><b>Halaman ${p}</b><span class="muted small">Juz ${j} · ${esc(names)}</span><span class="pill mnew">${fmt(uniq.length)} kata baru</span><span class="muted small">${fmt(nTok)} kata</span></div>
     ${body}
     <details class="mlist"><summary>Kunci: daftar kata baru di halaman ini (${uniq.length})</summary>
-      <div class="chips">${uniq.map((x) => `<a class="chip" href="#/kata/${x.id}"><span class="ar">${x.ar}</span><span class="small">${esc(x.mean[0] || "")}</span></a>`).join("") || `<span class="muted small">Tidak ada kata baru di halaman ini.</span>`}</div></details>
+      ${uniq.length ? `<ol class="mkey">${uniq.map((x) => `<li><a href="#/kata/${x.id}"><span class="ar">${x.ar}</span><span class="mk-m">${esc(x.mean.slice(0, 2).join("; "))}</span></a></li>`).join("")}</ol>` : `<p class="muted small">Tidak ada kata baru di halaman ini.</p>`}</details>
   </section>
   ${nav("bottom")}`;
   const go = (n) => { if (n >= 1 && n <= MUSHAF_PAGES) location.hash = `#/mushaf?hal=${n}`; };

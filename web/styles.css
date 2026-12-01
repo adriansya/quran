@@ -973,3 +973,25 @@ h1 { font-size: 30px; font-weight: 900; }
   .opt { min-height: 50px; font-size: 15.5px; }
   .opts { gap: 8px; margin-top: 10px; }
 }
+
+/* surah: warna per jenis kata (isim hitam, fi'il biru, harf ungu); garis hijau = sudah lulus */
+:root { --k-f: #1d6fd1; --k-h: #8b3fd9; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --k-f: #6ab8ff; --k-h: #c4a5ff; } }
+:root[data-theme="dark"] { --k-f: #6ab8ff; --k-h: #c4a5ff; }
+.words .word.k-i .ar { color: var(--text); }
+.words .word.k-f .ar { color: var(--k-f); }
+.words .word.k-h .ar { color: var(--k-h); }
+.words .word.known .ar { text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 3px; text-underline-offset: .5em; }
+.klg { display: inline-flex; flex-wrap: wrap; gap: 4px 12px; font-weight: 800; align-items: center; }
+.klg .k-i { color: var(--text); } .klg .k-f { color: var(--k-f); } .klg .k-h { color: var(--k-h); }
+.klg .kn { color: var(--accent-ink); }
+/* mushaf: terjemah diberi jarak dari tulisan Arab; kunci kata baru sebagai daftar */
+.mtext { padding-bottom: .35em; }
+.mtr { margin-top: 10px; }
+.mkey { margin: 10px 0 4px; padding: 0 0 0 28px; display: grid; gap: 2px; }
+.mkey li { padding: 4px 0; border-bottom: 1px solid var(--line); }
+.mkey li::marker { color: var(--muted); font-weight: 800; font-size: 13px; }
+.mkey a { display: flex; align-items: baseline; gap: 14px; color: var(--text); text-decoration: none; }
+.mkey a:hover .mk-m { color: var(--accent-ink); }
+.mkey .ar { font-size: 24px; line-height: 1.9; min-width: 72px; text-align: right; color: var(--coral-d); }
+.mkey .mk-m { font-size: 14.5px; }
