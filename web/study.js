@@ -129,12 +129,17 @@ function pick(cur, now = Date.now()) {
   if (lrnSoon) return { id: lrnSoon.id, kind: "l", wait: lrnSoon.x.due - now };
   return null;
 }
+// Bagian-bagian arti ("dari, tentang" → dari | tentang) supaya pilihan pengecoh tidak berisi arti yang sama dengan jawaban.
+// Arti dua kata ("sungguh telah", "tidak ada") juga diwakili kata pertamanya agar tidak berdampingan dengan "sungguh"/"tidak".
+const parts = (m) => m.split(/[,;/]|\bdan\b/).map((x) => norm(x.replace(/\(.*?\)/g, ""))).filter(Boolean)
+  .flatMap((x) => { const w = x.split(" "); return w.length === 2 ? [x, w[0]] : [x]; });
 function options(L) {
-  const out = [L], seen = new Set([norm(answerOf(L))]);
-  const ok = (M) => M !== L && M.mean.length && !seen.has(norm(answerOf(M))) && !L.mean.some((m) => norm(m) === norm(answerOf(M))) && (!L.root || M.root !== L.root) && M.ar !== L.ar;
+  const out = [L], seen = new Set([norm(answerOf(L))]), used = new Set(L.mean.flatMap(parts));
+  const clash = (M) => parts(answerOf(M)).some((x) => used.has(x));
+  const ok = (M) => M !== L && M.mean.length && !seen.has(norm(answerOf(M))) && !clash(M) && (!L.root || M.root !== L.root) && M.ar !== L.ar;
   const near = C.LEMMAS.slice(Math.max(0, L.id - 80), L.id + 80).filter((M) => M.k === L.k);
   for (const pool of [shuffle(near), shuffle(C.LEMMAS.slice(0, 1500).filter((M) => M.k === L.k)), shuffle(C.LEMMAS.slice(0, 1500))])
-    for (const M of pool) { if (out.length >= 4) break; if (ok(M)) { out.push(M); seen.add(norm(answerOf(M))); } }
+    for (const M of pool) { if (out.length >= 4) break; if (ok(M)) { out.push(M); seen.add(norm(answerOf(M))); parts(answerOf(M)).forEach((x) => used.add(x)); } }
   return shuffle(out);
 }
 
