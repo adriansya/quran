@@ -33,7 +33,7 @@ export function ring(p, { size = 120, stroke = 12, cls = "", label = "", sub = "
 }
 
 // Konfeti ringan tanpa library. from: elemen asal (default tengah layar).
-const COLORS = ["#10b981", "#ffc83d", "#ff6b6b", "#3aa0ff", "#a78bfa", "#ff9f43"];
+const COLORS = ["#0f7a5c", "#d6a63e", "#ecc56c", "#3fbf93", "#c27a2c", "#2b639e"];
 export function confetti(from, n = 28) {
   if (reduce()) return;
   const r = from?.getBoundingClientRect?.() || { left: innerWidth / 2 - 1, top: innerHeight / 3, width: 2, height: 2 };
