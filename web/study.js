@@ -2,6 +2,7 @@
 import * as S from "./srs.js";
 import { freqLevels } from "./levels.js";
 import { enabled as loginOn, currentUser, openLogin } from "./sync.js";
+import { confetti, floatText, updateHud, ring, poinHariIni, levelIcon, POIN_BENAR } from "./fun.js";
 
 let C; // konteks dari app.js: data & util bersama
 export const initStudy = (ctx) => { C = ctx; };
@@ -172,13 +173,22 @@ function badgeDefs() {
 function checkBadges() {
   const got = [];
   for (const b of badgeDefs()) if (b.ok && !S.st.badges.includes(b.id)) { S.st.badges.push(b.id); got.push(b); }
-  if (got.length) { S.save(); got.forEach((b, i) => setTimeout(() => toast(`🏅 Lencana baru: <b>${C.esc(b.t)}</b> · ${C.esc(b.s)}`), i * 1800)); }
+  if (got.length) { S.save(); got.forEach((b, i) => setTimeout(() => { toast(`🏅 Lencana baru: <b>${C.esc(b.t)}</b> · ${C.esc(b.s)}`, "gold"); confetti(null, 40); }, i * 1800)); }
 }
-function toast(html) {
+function toast(html, cls = "") {
   const t = document.createElement("div");
-  t.className = "toast"; t.innerHTML = html; document.body.appendChild(t);
+  t.className = "toast " + cls; t.innerHTML = html; document.body.appendChild(t);
   requestAnimationFrame(() => t.classList.add("on"));
   setTimeout(() => { t.classList.remove("on"); setTimeout(() => t.remove(), 400); }, 3200);
+}
+
+// ---------- ringkasan untuk Beranda ----------
+export async function homeSummary() {
+  await jalur();
+  const src = isPath(S.st.src) ? S.st.src : "freq", P = JAL[src], ci = curLevel(P);
+  const levels = P.map((lv, i) => ({ ...levelInfo(lv), nama: lv.nama, gelar: lv.gelar || "", label: lv.label || "", tot: lv.tot, ket: lv.ket, lock: lockedLevel(src, i), icon: levelIcon(i, src) }));
+  const b = badgeDefs(), got = b.filter((x) => x.ok);
+  return { src, ci, levels, badges: { got: got.length, total: b.length, list: got.slice(-5).reverse(), next: b.find((x) => !x.ok && !x.juz && !x.lv) }, counts: counts() };
 }
 
 // ---------- halaman Latihan ----------
@@ -195,16 +205,18 @@ export async function pageStudy() {
     <div class="sh-top">
       <div><h1>Latihan</h1><div class="muted small" id="srcLab"></div></div>
       <div class="cnt" aria-live="polite">
-        <div><b id="cNew" class="c-new">–</b><span>baru</span></div>
-        <div><b id="cLrn" class="c-lrn">–</b><span>belajar</span></div>
-        <div><b id="cRev" class="c-rev">–</b><span>ulang</span></div>
-        <div><b id="cStk" class="c-stk">–</b><span>hari 🔥</span></div>
+        <div class="cn-new"><b id="cNew" class="c-new">–</b><span>🆕 baru</span></div>
+        <div class="cn-lrn"><b id="cLrn" class="c-lrn">–</b><span>✏️ belajar</span></div>
+        <div class="cn-rev"><b id="cRev" class="c-rev">–</b><span>🔁 ulang</span></div>
+        <div class="cn-stk"><b id="cStk" class="c-stk">–</b><span>🔥 hari</span></div>
       </div>
     </div>
-    <div class="goal"><div class="progress"><div id="goalBar"></div></div><span class="small muted" id="goalTxt"></span></div>
+    <div class="goal"><div class="goal-top"><span class="goal-h">🎯 Target hari ini</span><span class="goal-p" id="goalPoin"></span></div>
+      <div class="progress big"><div id="goalBar"></div></div><span class="small muted" id="goalTxt"></span></div>
   </section>
   <div class="study-wrap">
     <div>
+      <div class="combo" id="combo" hidden aria-live="polite"></div>
       <section class="mcard" id="card" aria-live="polite">
         <div class="q"><span class="lab" id="qLab"></span><span id="qMeta" class="small muted"></span></div>
         <div class="ar word" id="word"></div>
@@ -227,7 +239,8 @@ export async function pageStudy() {
           <div id="cx"></div></div>
       </section>
       <section class="mcard done" id="done" hidden>
-        <div class="done-ic">🌿</div><h2 id="doneH">Selesai untuk sekarang</h2><p id="doneTxt" class="muted"></p>
+        <div class="done-ic" id="doneIc">🎉</div><h2 id="doneH">Selesai untuk sekarang</h2>
+        <div class="done-stats" id="doneStats"></div><p id="doneTxt" class="muted"></p>
         <div class="row" style="justify-content:center">
           <button class="btn primary" id="loginGo" type="button" hidden>Masuk untuk lanjut ke Level 3</button>
           <button class="btn primary" id="moreNew" type="button">Pelajari 10 kata baru lagi</button>
@@ -263,7 +276,7 @@ export async function pageStudy() {
     </aside>
   </div>`;
   const $ = (id) => document.getElementById(id);
-  let cur = null, answered = false, right = false, cxList = [], cxi = 0, drill = null, timer = null;
+  let cur = null, answered = false, right = false, cxList = [], cxi = 0, drill = null, timer = null, combo = 0, best = 0;
 
   // --- panel pengaturan ---
   function syncSide() {
@@ -325,6 +338,9 @@ export async function pageStudy() {
     const total = d.r + c.nw + c.lrn + c.rev, pctDone = total ? d.r / total : 1;
     $("goalBar").style.width = pctDone * 100 + "%";
     $("goalTxt").textContent = `Hari ini: ${d.r} ulasan · ${d.n} kata baru${d.r ? ` · ${Math.round((d.ok / d.r) * 100)}% benar` : ""}`;
+    $("goalPoin").textContent = `⭐ ${C.fmt(poinHariIni())} poin hari ini`;
+    $("goalBar").parentElement.classList.toggle("full", pctDone >= 1 && d.r > 0);
+    updateHud();
   }
 
   // --- kartu ---
@@ -351,7 +367,18 @@ export async function pageStudy() {
     });
     $("idk").hidden = true; $("res").hidden = false;
     $("verdict").className = "verdict " + (right ? "ok" : "no");
-    $("verdict").textContent = choice === null ? "Jawabannya:" : right ? "Benar!" : "Belum tepat.";
+    const PRAISE = ["Benar! 🎉", "Mantap! ✨", "Hebat! 🌟", "Tepat sekali! 👏", "Masya Allah, benar! 💚"];
+    $("verdict").textContent = choice === null ? "Jawabannya:" : right ? PRAISE[(Math.random() * PRAISE.length) | 0] : "Belum tepat, tidak apa-apa 💪";
+    const btn = $("opts").querySelector(`.opt[data-id="${cur}"]`);
+    if (right) {
+      combo++; best = Math.max(best, combo);
+      if (!drill) floatText(btn, `+${POIN_BENAR} ⭐`, "ok");
+      if (combo >= 3) { $("combo").hidden = false; $("combo").textContent = `🔥 ${combo}× beruntun!`; $("combo").classList.remove("bump"); void $("combo").offsetWidth; $("combo").classList.add("bump"); }
+      if (combo === 5 || combo === 10 || combo % 20 === 0) confetti(btn, 30); else confetti(btn, 10);
+    } else {
+      combo = 0; $("combo").hidden = true;
+      $("card").classList.remove("shake"); void $("card").offsetWidth; $("card").classList.add("shake");
+    }
     if (drill) { $("rate").hidden = true; $("dNext").hidden = false; if (right) drill.right++; else S.st.w[cur] = (S.st.w[cur] || 0) + 1; }
     else if (right) {
       $("rate").hidden = false; $("dNext").hidden = true;
@@ -400,7 +427,7 @@ export async function pageStudy() {
     checkBadges();
     if (isPath(src)) {
       const P = JAL[src], now = curLevel(P);
-      if (now > before) toast(`🎉 Semua kata <b>Level ${before + 1}</b> sudah mulai dipelajari. Naik ke <b>Level ${now + 1}: ${C.esc(P[now].nama)}</b>`);
+      if (now > before) { toast(`🎉 Naik level! Semua kata <b>Level ${before + 1}</b> sudah mulai dipelajari. Lanjut ke <b>Level ${now + 1}: ${C.esc(P[now].nama)}</b>`, "gold"); confetti(null, 60); }
     }
     next();
   }
@@ -416,7 +443,12 @@ export async function pageStudy() {
     ["card", "opts", "idk", "res"].forEach((x) => ($(x).hidden = true));
     $("done").hidden = false;
     const cv = coverage(), d = S.dayRec();
-    $("doneH").textContent = p?.wait ? "Istirahat sebentar" : "Selesai untuk sekarang";
+    $("doneH").textContent = p?.wait ? "Istirahat sebentar ☕" : d.r ? "Alhamdulillah, target hari ini tuntas!" : "Selesai untuk sekarang";
+    $("doneIc").textContent = p?.wait ? "⏳" : d.r ? "🏆" : "🌿";
+    $("doneStats").innerHTML = d.r ? [["📝", C.fmt(d.r), "ulasan"], ["🆕", C.fmt(d.n), "kata baru"], ["🎯", Math.round((d.ok / d.r) * 100) + "%", "benar"], ["⭐", C.fmt(poinHariIni()), "poin"]]
+      .map(([i, v, k]) => `<div class="ds"><span>${i}</span><b>${v}</b><small>${k}</small></div>`).join("") + (best >= 3 ? `<div class="ds"><span>🔥</span><b>${best}×</b><small>combo terbaik</small></div>` : "") : "";
+    if (!p?.wait && d.r) setTimeout(() => confetti($("doneIc"), 50), 150);
+    combo = 0; $("combo").hidden = true;
     $("doneTxt").innerHTML = (p?.wait ? `Kartu berikutnya muncul dalam ${S.fmtT(p.wait)}. ` : "") +
       `Hari ini ${d.r} ulasan, ${d.n} kata baru. Kamu sudah lulus ${C.fmt(cv.nl)} kata dasar, mencakup <b>${C.pct(cv.learned / C.TOTAL_WORDS)}</b> kata Al-Qur'an.`;
     const weak = weakPool();

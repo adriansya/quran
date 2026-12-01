@@ -21,7 +21,8 @@ const store = {
   set(k, v) { try { localStorage.setItem("kq." + k, JSON.stringify(v)); } catch { /* mode privat */ } },
 };
 import * as S from "./srs.js";
-import { initStudy, pageStudy, pageStats, leaveStudy, coverage } from "./study.js";
+import { initStudy, pageStudy, pageStats, leaveStudy, coverage, homeSummary } from "./study.js";
+import { ring, poin, poinHariIni, updateHud } from "./fun.js";
 import { renderDashboard } from "./dash.js";
 import { initSync, AUTH_HASH, currentUser, enabled as loginOn, openLogin } from "./sync.js";
 S.load();
@@ -101,25 +102,45 @@ function lemmaRow(L) {
 
 // ---------- halaman ----------
 async function pageHome() {
-  const c = coverage();
-  const due = Object.values(S.st.cards).filter((s) => s.due <= Date.now()).length, sk = S.streak();
-  const lp = c.learned / TOTAL_WORDS;
+  const c = coverage(), d = S.dayRec();
+  const sk = S.streak(), npd = S.st.npd;
+  const lp = c.learned / TOTAL_WORDS, canCap = !loginOn() || currentUser();
+  const quest = (ic, t, v, max, note) => { const f = max ? Math.min(1, v / max) : 1; return `<li class="quest${f >= 1 ? " qdone" : ""}"><span class="q-ic">${f >= 1 ? "✅" : ic}</span>
+    <div class="q-b"><div class="q-t">${t}</div><div class="progress"><div style="width:${f * 100}%"></div></div></div><span class="q-v">${note ?? `${fmt(Math.min(v, max))}/${fmt(max)}`}</span></li>`; };
   $app.innerHTML = `
-  <section class="intro">
-    <div class="intro-txt">
-      <p class="eyebrow">Makna Qur'an · Pahami Al-Qur'an, kata demi kata</p>
-      <h1>Pahami Al-Qur'an, satu kata setiap hari.</h1>
-      <p class="lead">Belajar dari kata yang paling sering muncul, lengkap dengan akar kata, sharaf, dan contoh ayat beserta terjemah Kemenag.</p>
-      <div class="row"><a class="btn primary" href="#/latihan">Mulai latihan${due ? ` · ${due} perlu diulang` : ""}</a>
-      <a class="btn" href="#/kosakata">Jelajahi kosakata</a></div>
+  <section class="hello">
+    <div class="hello-l">
+      <p class="hi">Assalamu'alaikum! 👋</p>
+      <h1>${d.r ? "Lanjutkan semangatmu hari ini!" : sk ? `Hari ke-${sk + 1}, yuk jaga apimu! 🔥` : "Yuk, mulai petualangan memahami Al-Qur'an!"}</h1>
+      <p class="lead">Kenali kata-kata yang paling sering muncul dalam Al-Qur'an, sedikit demi sedikit setiap hari. Kumpulkan poin, jaga hari beruntun, dan naik level.</p>
+      <div class="row"><a class="btn primary big" href="#/latihan"><span aria-hidden="true">▶</span> Mulai latihan</a>
+      <a class="btn" href="#/kosakata">📚 <span class="hide-m">Jelajahi </span>Kosakata</a></div>
     </div>
-    <aside class="me">
-      <div class="me-h"><span>Capaian kamu</span>${sk ? `<span class="pill">🔥 ${sk} hari</span>` : ""}</div>
-      <div class="me-v">${pct(lp)}</div>
-      <div class="me-k">kata Al-Qur'an yang sudah kamu pahami</div>
-      <div class="meter" role="img" aria-label="Progres ${pct(lp)}"><div style="width:${Math.min(100, lp * 100)}%"></div></div>
-      <div class="me-s">${fmt(c.nl)} kata dasar lulus · ${fmt(c.lrn)} sedang dipelajari · ${fmt(c.nm)} dikuasai ${!loginOn() || currentUser() ? ` · <a href="#/capaian">lihat capaian</a>` : ""}</div>
+    <aside class="hello-r">
+      ${ring(lp, { size: 150, stroke: 14, cls: "big", label: `<b>${pct(lp)}</b>`, sub: "kata Al-Qur'an kamu pahami" })}
+      <div class="me-chips">
+        <span class="chip-s fire">🔥 <b>${sk}</b> hari</span>
+        <span class="chip-s star">⭐ <b>${fmt(poin())}</b> poin</span>
+        <span class="chip-s ok">✅ <b>${fmt(c.nl)}</b> kata lulus</span>
+      </div>
+      ${canCap ? `<a class="small" href="#/capaian">Lihat semua capaian →</a>` : ""}
     </aside>
+  </section>
+  <section class="home-grid">
+    <div class="card quests-card">
+      <div class="card-h"><h2>🎯 Misi hari ini</h2><span class="muted small" id="qDue"></span></div>
+      <ul class="quests" id="quests">
+        ${quest("🆕", `Pelajari ${npd} kata baru`, d.n, npd)}
+        ${quest("🔁", "Selesaikan ulangan hari ini", 0, 1, "…")}
+        ${quest("⭐", "Kumpulkan 100 poin", poinHariIni(), 100)}
+      </ul>
+      <a class="btn primary" href="#/latihan">Kerjakan misi →</a>
+    </div>
+    <div class="card badges-card" id="bdg"><div class="card-h"><h2>🏅 Lencana</h2></div><p class="muted small">Memuat…</p></div>
+  </section>
+  <section class="card adv">
+    <div class="card-h"><h2>🗺️ Peta petualangan</h2><span class="muted small" id="advSub"></span></div>
+    <ol class="lvmap" id="lvmap"><li class="muted small">Memuat level…</li></ol>
   </section>
   <div class="sect-h"><h2>Pilih jalur belajar</h2><p class="muted">Dua cara mengambil kata baru. Bisa diganti kapan saja di halaman Latihan; progres hafalan tetap sama.</p></div>
   <section class="paths">
@@ -147,7 +168,42 @@ async function pageHome() {
     const el = document.getElementById("p70");
     if (el) el.textContent = `${fmt(ids.length)} kata kunci (70%+)`;
   }).catch(() => {});
+  homeSummary().then((H) => fillHome(H, d)).catch((e) => console.error(e));
   await renderDashboard(document.getElementById("dash"), { LEMMAS, TOTAL_WORDS, WORDS, fmt, getJSON, roots, npd: S.st.npd, level: S.level });
+}
+
+function fillHome(H, d) {
+  const $ = (id) => document.getElementById(id);
+  if (!$("lvmap")) return;
+  const due = H.counts.rev + H.counts.lrn, done = d.r - d.n;
+  const qs = $("quests").children[1];
+  const f = due ? Math.max(0, done) / (Math.max(0, done) + due) : 1;
+  qs.classList.toggle("qdone", !due);
+  qs.querySelector(".q-ic").textContent = due ? "🔁" : "✅";
+  qs.querySelector(".q-t").textContent = due ? `Selesaikan ${fmt(due)} ulangan` : "Tidak ada ulangan tertunda";
+  qs.querySelector(".progress > div").style.width = f * 100 + "%";
+  qs.querySelector(".q-v").textContent = due ? `${fmt(due)} lagi` : "Beres!";
+  $("qDue").textContent = H.counts.nw ? `${fmt(H.counts.nw)} kata baru menunggu` : "";
+  // peta level
+  const L = H.levels, ci = H.ci;
+  const from = H.src === "seq" ? Math.max(0, ci - 1) : 0, to = H.src === "seq" ? Math.min(L.length, from + 6) : L.length;
+  $("advSub").textContent = `Jalur ${H.src === "seq" ? "urut mushaf" : "paling sering"} · Level ${ci + 1} dari ${L.length}`;
+  $("lvmap").innerHTML = L.slice(from, to).map((lv, k) => {
+    const i = from + k, p = lv.all ? lv.pass / lv.all : 0, ok = lv.all && lv.pass === lv.all, cur = i === ci && !ok;
+    const st = ok ? "ok" : lv.lock ? "lock" : cur ? "cur" : i < ci ? "go" : "next";
+    return `<li class="lvn ${st}">
+      <a class="lvn-dot" href="#/latihan" aria-label="Level ${i + 1}">${ring(ok ? 1 : p, { size: 84, stroke: 8, label: `<span class="lvn-ic">${lv.lock ? "🔒" : ok ? "⭐" : lv.icon}</span>` })}</a>
+      ${cur ? `<span class="lvn-flag">Kamu di sini</span>` : ""}
+      <div class="lvn-t"><b>Level ${i + 1}</b>${lv.gelar ? ` · ${esc(lv.gelar)}` : ""}</div>
+      <div class="lvn-s">${esc(lv.nama)}</div>
+      <div class="lvn-n">${ok ? "Tuntas! 🎉" : `${fmt(lv.pass)}/${fmt(lv.all)} kata`}</div>
+    </li>`;
+  }).join("");
+  // lencana
+  const B = H.badges;
+  $("bdg").innerHTML = `<div class="card-h"><h2>🏅 Lencana</h2><span class="muted small">${B.got}/${B.total}</span></div>
+    ${B.list.length ? `<div class="bdg-row">${B.list.map((b) => `<span class="bdg" title="${esc(b.s)}"><span class="bdg-m">🏅</span><small>${esc(b.t)}</small></span>`).join("")}</div>` : `<p class="muted small">Belum ada lencana. Selesaikan latihan pertamamu untuk meraih lencana pertama!</p>`}
+    ${B.next ? `<div class="bdg-next"><span class="bdg-m off">🎖️</span><div><div class="small muted">Lencana berikutnya</div><b>${esc(B.next.t)}</b> <span class="small muted">· ${esc(B.next.s)}</span></div></div>` : ""}`;
 }
 
 function pageVocab(q) {
@@ -430,7 +486,7 @@ async function route() {
   const navKey = ["kata", "akar"].includes(parts[0]) ? "kosakata" : ["statistik", "progres"].includes(parts[0]) ? "capaian" : parts[0] || "home";
   document.querySelectorAll("[data-nav]").forEach((a) => a.classList.toggle("active", a.dataset.nav === navKey));
   document.querySelector('[data-nav="capaian"]').hidden = loginOn() && !currentUser(); // menu Capaian hanya setelah masuk
-  leaveStudy();
+  leaveStudy(); updateHud();
   try {
     switch (parts[0]) {
       case undefined: await pageHome(); break;
