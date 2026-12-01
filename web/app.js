@@ -141,10 +141,23 @@ async function pageHome() {
       </div>
     </div>
   </section>
+  <section class="firstw">
+    <div class="sect-h"><h2>Kenalan dengan kata pertamamu</h2><p class="muted">Kata-kata pembuka dari 160 kata kunci 70% Plus. Ketuk untuk melihat contoh ayatnya.</p></div>
+    <div class="marq" id="fw"></div>
+    <div class="row fw-cta"><a class="btn primary" href="#/latihan">Mulai hafalkan →</a><a class="btn" href="#/kosakata?m=70">Lihat semua 160 kata</a></div>
+  </section>
   <div class="sect-h"><h2>Buktinya dalam angka</h2></div>
   <div id="proof"><p class="muted">Menghitung…</p></div>
   <div class="sect-h"><h2>Fakta menarik</h2><p class="muted">Analisis ${fmt(WORDS)} kata dari 114 surah; huruf yang menempel (<span class="ar">وَ، فَ، بِ، لِ</span> …) dihitung sebagai kata tersendiri. Ketuk grafik untuk detail.</p></div>
   <div id="dash"><p class="muted">Menghitung statistik…</p></div>`;
+  getJSON("data/modul.json").then((M) => {
+    const byBw = new Map(LEMMAS.map((L) => [L.bw, L])), first = M.level[0].kata.slice(0, 20).map(([b]) => byBw.get(b)).filter(Boolean);
+    const card = (L, i) => `<a class="fw" href="#/kata/${L.id}"><span class="fw-i">${i + 1}</span><span class="ar">${L.ar}</span><span class="fw-m">${esc(L.mean[0] || "")}</span><span class="fw-n">${fmt(L.n)}× perulangan</span></a>`;
+    const row = first.map(card).join("");
+    const el = document.getElementById("fw");
+    // isi digandakan supaya karosel berjalan tanpa putus; salinan kedua disembunyikan dari pembaca layar
+    if (el) el.innerHTML = `<div class="marq-t"><div class="marq-g">${row}</div><div class="marq-g" aria-hidden="true">${row}</div></div>`;
+  }).catch(() => {});
   const loadMap = () => homeSummary().then(fillHome).catch((e) => console.error(e));
   document.getElementById("hSrc").onclick = (e) => { const m = e.target.closest("button")?.dataset.m; if (!m) return; S.st.src = m; S.save(); loadMap(); };
   loadMap();

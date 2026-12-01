@@ -83,19 +83,27 @@ function hbars(rows, fmtv, opts = {}) {
   return box;
 }
 
-// Batang tersegmen tinggi: satu keseluruhan dibagi ≤ 6 bagian, angka di dalam blok bila muat.
-function segbar(parts, total, fmtv) {
-  const wrap = el("div", { class: "sbar-wrap" });
-  const bar = el("div", { class: "sbar", role: "img", "aria-label": parts.map((p) => `${p.label} ${pct1(p.value / total)}`).join(", ") });
+// Donat: satu keseluruhan dibagi ≤ 4 bagian, persen di dalam cincin, angka total di tengah.
+function donut(parts, total, center, sub, fmtv) {
+  const S = 200, R = 80, W = 34, c = 2 * Math.PI * R;
+  const s = svg("svg", { viewBox: `0 0 ${S} ${S}`, class: "donut", role: "img", "aria-label": parts.map((p) => `${p.label} ${pct1(p.value / total)}`).join(", ") });
+  s.append(svg("circle", { class: "dn-bg", cx: S / 2, cy: S / 2, r: R, "stroke-width": W }));
+  let off = 0;
   for (const p of parts) {
-    const share = p.value / total;
-    const b = el("div", { class: "sb " + p.s }, share >= 0.09 ? el("span", { text: pct0(share) }) : null);
-    b.style.flexGrow = p.value;
-    hover(b, (e) => tip(e, p.label, [[fmtv(p.value), p.unit || ""], [pct1(share), "dari total"]]));
-    bar.append(b);
+    const f = p.value / total, len = Math.max(0, f * c - 3);
+    const g = svg("g", { class: "dn-seg" });
+    g.append(svg("circle", { class: "dn " + p.s, cx: S / 2, cy: S / 2, r: R, "stroke-width": W, "stroke-dasharray": `${len} ${c - len}`, "stroke-dashoffset": -off, transform: `rotate(-90 ${S / 2} ${S / 2})` }));
+    if (f >= 0.06) {
+      const a = ((off + (f * c) / 2) / c) * 2 * Math.PI - Math.PI / 2;
+      const t = svg("text", { class: "dn-v", x: S / 2 + Math.cos(a) * R, y: S / 2 + Math.sin(a) * R + 5, "text-anchor": "middle" }); t.textContent = pct0(f); g.append(t);
+    }
+    hover(g, (e) => tip(e, p.label, [[fmtv(p.value), p.unit || ""], [pct1(f), "dari total"]]));
+    s.append(g); off += f * c;
   }
-  wrap.append(bar);
-  return wrap;
+  const t1 = svg("text", { class: "dn-c", x: S / 2, y: S / 2 + 2, "text-anchor": "middle" }); t1.textContent = center;
+  const t2 = svg("text", { class: "dn-cs", x: S / 2, y: S / 2 + 22, "text-anchor": "middle" }); t2.textContent = sub;
+  s.append(t1, t2);
+  return s;
 }
 function legend(items) {
   return el("div", { class: "dleg" }, items.map((it) => el("span", {}, [el("i", { class: "sw " + it.s }), document.createTextNode(it.label)])));
@@ -235,22 +243,13 @@ export async function renderDashboard(root, ctx) {
   const harf = kel[2];
   const c3 = card("Isim, fi'il, dan harf",
     `Harf hanya <b>${C.fmt(harf.lem)}</b> kata dasar (${pct1(harf.lem / L.length)}), tetapi mengisi <b>${pct0(harf.tok / T)}</b> teks Al-Qur'an. Menguasai harf dan dhamir yang sedikit itu membuka banyak ayat.`,
-    el("div", { class: "segs" }, [
-      el("div", { class: "seg-h", text: "Menurut jumlah kata dasar" }), segbar(kel.map((x) => ({ ...x, value: x.lem, unit: "kata dasar" })), L.length, C.fmt),
-      el("div", { class: "seg-h", text: "Menurut kemunculan di Al-Qur'an" }), segbar(kel.map((x) => ({ ...x, value: x.tok, unit: "kemunculan" })), T, C.fmt),
+    el("div", {}, [
+      el("div", { class: "donuts" }, [
+        el("figure", {}, [donut(kel.map((x) => ({ ...x, value: x.lem, unit: "kata dasar" })), L.length, C.fmt(L.length), "kata dasar", C.fmt), el("figcaption", { text: "Menurut jumlah kata dasar" })]),
+        el("figure", {}, [donut(kel.map((x) => ({ ...x, value: x.tok, unit: "kemunculan" })), T, compact(T), "kemunculan", C.fmt), el("figcaption", { text: "Menurut kemunculan di Al-Qur'an" })]),
+      ]),
       legend(kel.map((x) => ({ s: x.s, label: `${x.lat} · ${x.id}` }))),
-    ]), { head: ["Kelas", "Kata dasar", "%", "Kemunculan", "%"], rows: kel.map((x) => [x.lat, C.fmt(x.lem), pct1(x.lem / L.length), C.fmt(x.tok), pct1(x.tok / T)]) });
-
-  // 6. Wazan fi'il I–X
-  const forms = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"];
-  const WZ = { I: "فَعَلَ", II: "فَعَّلَ", III: "فَاعَلَ", IV: "أَفْعَلَ", V: "تَفَعَّلَ", VI: "تَفَاعَلَ", VII: "انْفَعَلَ", VIII: "افْتَعَلَ", IX: "افْعَلَّ", X: "اسْتَفْعَلَ" };
-  const fv = forms.map((f) => { const xs = L.filter((x) => x.k === "f" && (x.vform || "I") === f); return { f, lem: xs.length, tok: xs.reduce((t, x) => t + x.n, 0) }; });
-  const fTot = fv.reduce((t, x) => t + x.lem, 0);
-  const c6 = card("Wazan fi'il: tsulatsi mujarrad & mazid",
-    `Jumlah fi'il (kata dasar) per wazan. Bentuk I (mujarrad) ${pct0(fv[0].lem / fTot)}; sisanya fi'il mazid yang maknanya bisa ditebak dari wazannya (أَفْعَلَ، فَعَّلَ، افْتَعَلَ, …).`,
-    columns(fv.map((x) => ({ label: x.f, value: x.lem, cls: "s2", tipTitle: `Bentuk ${x.f} · ${WZ[x.f]}`, tip: [[C.fmt(x.lem), "fi'il"], [C.fmt(x.tok), "kemunculan"]] })),
-      { aria: "Jumlah fi'il per wazan I sampai X", fmt: C.fmt, labelIf: (c) => c.value > 0, w: 420, h: 250 }),
-    { head: ["Bentuk", "Wazan", "Fi'il", "Kemunculan"], rows: fv.map((x) => [x.f, WZ[x.f], C.fmt(x.lem), C.fmt(x.tok)]) });
+    ]), { head: ["Kelas", "Kata dasar", "%", "Kemunculan", "%"], rows: kel.map((x) => [x.lat, C.fmt(x.lem), pct1(x.lem / L.length), C.fmt(x.tok), pct1(x.tok / T)]) }, true);
 
   // 8. Kata dasar baru per juz
   const jz = ST.juz;
@@ -263,5 +262,5 @@ export async function renderDashboard(root, ctx) {
 
   // Beranda: kurva cakupan sebagai "bukti angka" di atas; sisanya sebagai fakta menarik.
   if (C.proof) C.proof.replaceChildren(c1);
-  root.replaceChildren(head, el("div", { class: "dgrid" }, [c8, c2, c3, c6]));
+  root.replaceChildren(head, el("div", { class: "dgrid" }, [c8, c2, c3]));
 }

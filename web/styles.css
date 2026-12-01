@@ -1191,3 +1191,26 @@ h1 { font-weight: 800; }
 .lvn.lock .lvn-p, .lvn.next .lvn-p { color: var(--muted); }
 .lvn-t { margin-top: 2px; }
 .adv .target-moti { margin-top: 14px; }
+/* donat isim/fi'il/harf */
+.donuts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin: 6px 0 10px; }
+.donuts figure { margin: 0; display: grid; justify-items: center; gap: 4px; }
+.donuts figcaption { font-size: 13px; font-weight: 700; color: var(--muted); text-align: center; }
+.donut { width: 100%; max-width: 220px; height: auto; overflow: visible; }
+.dn-bg { fill: none; stroke: var(--surface-2); }
+.dn { fill: none; transition: opacity .15s; } .dn.s1 { stroke: var(--s1); } .dn.s2 { stroke: var(--s2); } .dn.s3 { stroke: var(--s3); }
+.dn-seg { cursor: default; outline: none; } .dn-seg:hover .dn, .dn-seg:focus .dn { opacity: .85; }
+.dn-v { fill: #fff; font: 800 13px "Plus Jakarta Sans", sans-serif; pointer-events: none; }
+.dn-c { fill: var(--text); font: 800 24px "Plus Jakarta Sans", sans-serif; }
+.dn-cs { fill: var(--muted); font: 600 12px "Plus Jakarta Sans", sans-serif; }
+@media (max-width: 520px) { .donuts { gap: 8px; } .dn-c { font-size: 22px; } }
+/* karosel kata pertama: berjalan pelan ke kanan, berhenti saat disentuh/diarahkan */
+.marq { overflow: hidden; padding: 6px 0 10px; -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); }
+.marq-t { display: flex; width: max-content; }
+.marq-g { display: flex; gap: 12px; padding-right: 12px; }
+.marq .fw { width: 168px; flex: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .marq-t { animation: marq 70s linear infinite; }
+  .marq:hover .marq-t, .marq:focus-within .marq-t { animation-play-state: paused; }
+  @keyframes marq { from { transform: translateX(-50%); } to { transform: translateX(0); } }
+}
+@media (prefers-reduced-motion: reduce) { .marq { overflow-x: auto; } .marq-g[aria-hidden] { display: none; } }
