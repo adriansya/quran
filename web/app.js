@@ -128,25 +128,23 @@ async function pageHome() {
     <div class="how-s"><span class="how-n">3</span><div><b>Temukan di ayat</b><p>Di menu Mushaf, kata baru berwarna merah. Tebak artinya, lalu cek.</p></div></div>
   </section>
   <section class="card adv">
-    <div class="card-h"><h2>🗺️ Jalan menuju 95%+</h2>
+    <div class="card-h"><h2>🗺️ Peta petualangan</h2>
       <div class="seg sm" id="hSrc"><button type="button" data-m="freq">Paling sering</button><button type="button" data-m="seq">Urut mushaf</button></div></div>
     <p class="muted small adv-sub" id="advSub"></p>
     <ol class="lvmap" id="lvmap"><li class="muted small">Memuat level…</li></ol>
-  </section>
-  <section class="firstw">
-    <div class="sect-h"><h2>Kenalan dengan kata pertamamu</h2><p class="muted">Sepuluh kata pembuka dari 160 kata kunci 70% Plus. Ketuk untuk melihat contoh ayatnya.</p></div>
-    <div class="fw-grid" id="fw"></div>
-    <div class="row fw-cta"><a class="btn primary" href="#/latihan">Mulai hafalkan →</a><a class="btn" href="#/kosakata?m=70">Lihat semua 160 kata</a></div>
+    <div class="target-moti">
+      <div class="tmo-ic" aria-hidden="true">🌱</div>
+      <div class="tmo-b">
+        <p class="tmo-h">Sedikit, tapi setiap hari.</p>
+        <p>Kata yang kamu hafal hari ini akan kamu jumpai lagi berulang kali setiap membuka mushaf. Cukup <b>${npd} kata sehari</b>: dalam <b>${lama(Math.ceil(160 / npd))}</b> kamu sudah mengenali <b>70%+</b> kata yang kamu baca. Setiap level berikutnya membuat ayat-ayat terasa makin dekat dan makin bermakna.</p>
+        <p class="tmo-q"><span class="ar">أَحَبُّ الْأَعْمَالِ إِلَى اللّٰهِ أَدْوَمُهَا وَإِنْ قَلَّ</span><span>"Amalan yang paling dicintai Allah adalah yang paling rutin, walaupun sedikit." (HR. Bukhari dan Muslim)</span></p>
+      </div>
+    </div>
   </section>
   <div class="sect-h"><h2>Buktinya dalam angka</h2></div>
   <div id="proof"><p class="muted">Menghitung…</p></div>
   <div class="sect-h"><h2>Fakta menarik</h2><p class="muted">Analisis ${fmt(WORDS)} kata dari 114 surah; huruf yang menempel (<span class="ar">وَ، فَ، بِ، لِ</span> …) dihitung sebagai kata tersendiri. Ketuk grafik untuk detail.</p></div>
   <div id="dash"><p class="muted">Menghitung statistik…</p></div>`;
-  getJSON("data/modul.json").then((M) => {
-    const byBw = new Map(LEMMAS.map((L) => [L.bw, L])), first = M.level[0].kata.slice(0, 10).map(([b]) => byBw.get(b)).filter(Boolean);
-    const el = document.getElementById("fw");
-    if (el) el.innerHTML = first.map((L, i) => `<a class="fw" href="#/kata/${L.id}"><span class="fw-i">${i + 1}</span><span class="ar">${L.ar}</span><span class="fw-m">${esc(L.mean[0] || "")}</span><span class="fw-n">${fmt(L.n)}× perulangan</span></a>`).join("");
-  }).catch(() => {});
   const loadMap = () => homeSummary().then(fillHome).catch((e) => console.error(e));
   document.getElementById("hSrc").onclick = (e) => { const m = e.target.closest("button")?.dataset.m; if (!m) return; S.st.src = m; S.save(); loadMap(); };
   loadMap();
@@ -174,8 +172,9 @@ function fillHome(H) {
     return `<li class="lvn ${st}">
       <a class="lvn-dot" href="#/latihan" aria-label="Level ${i + 1}">${ring(ok ? 1 : p, { size: 84, stroke: 8, label: `<span class="lvn-ic">${lv.lock ? "🔒" : ok ? "⭐" : lv.icon}</span>` })}</a>
       ${cur ? `<span class="lvn-flag">${H.levels.some((x) => x.start) ? "Kamu di sini" : "Mulai di sini"}</span>` : ""}
+      ${H.src === "freq" ? `<div class="lvn-p">${esc(lv.label)}${/Inti|Bonus/.test(lv.nama) ? `<small>${esc(lv.nama.split(" ").pop())}</small>` : ""}</div>` : ""}
       <div class="lvn-t"><b>Level ${i + 1}</b>${lv.gelar ? ` · ${esc(lv.gelar)}` : ""}</div>
-      <div class="lvn-s">${esc(lv.nama)}${H.src === "freq" ? ` · ${fmt(lv.tot)} kata` : ""}</div>
+      <div class="lvn-s">${H.src === "freq" ? `${fmt(lv.tot)} kata` : esc(lv.nama)}</div>
       <div class="lvn-n">${ok ? "Tuntas! 🎉" : lv.pass ? `${fmt(lv.pass)}/${fmt(lv.all)} lulus` : H.src === "freq" ? `⏱ ${lama(Math.ceil(lv.tot / npd))}` : `${fmt(lv.all)} kata baru`}</div>
     </li>`;
   }).join("");

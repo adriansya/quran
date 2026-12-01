@@ -241,18 +241,6 @@ export async function renderDashboard(root, ctx) {
       legend(kel.map((x) => ({ s: x.s, label: `${x.lat} · ${x.id}` }))),
     ]), { head: ["Kelas", "Kata dasar", "%", "Kemunculan", "%"], rows: kel.map((x) => [x.lat, C.fmt(x.lem), pct1(x.lem / L.length), C.fmt(x.tok), pct1(x.tok / T)]) });
 
-  // 5. Penurunan kata (isytiqaq): akar paling produktif
-  const rr = [...R].sort((a, b) => b.lemmas.length - a.lemmas.length || b.n - a.n);
-  const perRoot = R.reduce((t, r) => t + r.lemmas.length, 0) / R.length;
-  const c5 = card("Akar dengan turunan terbanyak",
-    `Satu akar menurunkan banyak kata dasar (isytiqaq). Rata-rata <b>${perRoot.toFixed(1).replace(".", ",")}</b> kata dasar per akar; akar teratas menurunkan lebih dari sepuluh.`,
-    hbars(rr.slice(0, 12).map((r) => {
-      const ex = r.lemmas.slice(0, 4).map((i) => L[i].ar).join("، ");
-      return { label: L[r.lemmas[0]].mean[0] || "", labelAr: [...r.root].join(" "), value: r.lemmas.length, href: `#/akar/${encodeURIComponent(r.bw)}`,
-        tipTitle: `Akar ${[...r.root].join(" ")}`, tip: [[C.fmt(r.lemmas.length), "kata dasar turunan"], [C.fmt(r.n) + "×", "muncul di Al-Qur'an"], [ex, ""]] };
-    }), C.fmt, { ar: true }),
-    { head: ["Akar", "Kata dasar turunan", "Kemunculan"], rows: rr.slice(0, 40).map((r) => [[...r.root].join(" "), C.fmt(r.lemmas.length), C.fmt(r.n)]) });
-
   // 6. Wazan fi'il I–X
   const forms = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"];
   const WZ = { I: "فَعَلَ", II: "فَعَّلَ", III: "فَاعَلَ", IV: "أَفْعَلَ", V: "تَفَعَّلَ", VI: "تَفَاعَلَ", VII: "انْفَعَلَ", VIII: "افْتَعَلَ", IX: "افْعَلَّ", X: "اسْتَفْعَلَ" };
@@ -275,5 +263,5 @@ export async function renderDashboard(root, ctx) {
 
   // Beranda: kurva cakupan sebagai "bukti angka" di atas; sisanya sebagai fakta menarik.
   if (C.proof) C.proof.replaceChildren(c1);
-  root.replaceChildren(head, el("div", { class: "dgrid" }, [c2, c3, c5, c6, c8]));
+  root.replaceChildren(head, el("div", { class: "dgrid" }, [c8, c2, c3, c6]));
 }
