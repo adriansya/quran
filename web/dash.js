@@ -194,7 +194,7 @@ function coverageChart(cum, LV) {
 export async function renderDashboard(root, ctx) {
   C = ctx;
   const L = C.LEMMAS, T = C.TOTAL_WORDS;
-  const [ST, R, MD] = await Promise.all([C.getJSON("data/stats.json"), C.roots(), C.getJSON("data/modul.json")]);
+  const [ST, R, MD, OCC, CH] = await Promise.all([C.getJSON("data/stats.json"), C.roots(), C.getJSON("data/modul.json"), C.getJSON("data/occ.json"), C.getJSON("data/chapters.json")]);
   const LV = freqLevels(L, T, MD).levels;
   const cum = []; let acc = 0;
   for (const x of L) { acc += x.n; cum.push(acc / T); }
@@ -260,7 +260,32 @@ export async function renderDashboard(root, ctx) {
       { aria: "Jumlah kata dasar baru per juz", fmt: C.fmt, labelIf: (c, i) => i < 2 || i === 29, xEvery: innerWidth < 600 ? 5 : 1, w: innerWidth < 600 ? 380 : 640, h: 240 }),
     { head: ["Juz", "Kata dasar baru", "Kata dasar di juz", "Kata"], rows: jz.map((x) => [String(x.j), C.fmt(x.new), C.fmt(x.lem), C.fmt(x.tok)]) }, true);
 
+
+  // 9. Surat pendek yang langsung terbuka dengan 160 kata inti 70% Plus
+  const byBw = new Map(L.map((x) => [x.bw, x.id]));
+  const inti = new Set(MD.level[0].kata.map(([b]) => byBw.get(b)));
+  const SUR = [1, 103, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114];
+  const sTot = {}, sCov = {};
+  OCC.forEach((locs, id) => { for (const l of locs) { const sn = +l.slice(0, l.indexOf(":")); if (!SUR.includes(sn)) continue; sTot[sn] = (sTot[sn] || 0) + 1; if (inti.has(id)) sCov[sn] = (sCov[sn] || 0) + 1; } });
+  const sr = SUR.map((n) => ({ n, name: CH[n - 1].name, ar: CH[n - 1].ar, f: (sCov[n] || 0) / sTot[n], tot: sTot[n], cov: sCov[n] || 0 })).sort((a, b) => b.f - a.f);
+  const c9 = card("Surat yang langsung terbuka",
+    `Dengan <b>160 kata inti 70% Plus</b> saja, sebagian besar kata di surat-surat yang biasa dibaca saat salat sudah kamu kenali. Contohnya <b>${sr[0].name}</b>: ${pct0(sr[0].f)} katanya sudah tercakup.`,
+    hbars(sr.map((x) => ({ label: x.name, labelAr: x.ar, value: x.f, href: `#/surah/${x.n}`, tipTitle: `${x.n}. ${x.name}`, tip: [[pct0(x.f), "kata dikenali dengan 160 kata"], [`${C.fmt(x.cov)} dari ${C.fmt(x.tot)}`, "kata"]] })), pct0, { cls: "s3" }),
+    { head: ["Surat", "Kata dikenali", "Total kata", "%"], rows: sr.map((x) => [`${x.n}. ${x.name}`, C.fmt(x.cov), C.fmt(x.tot), pct1(x.f)]) }, true);
+
+  // 10–11. Sifat Allah & nabi paling sering disebut (dari kelompok modul 70% Plus)
+  const grp = (re) => MD.level.flatMap((lv) => lv.kata).filter(([, g]) => re.test(g)).map(([b]) => L[byBw.get(b)]).filter(Boolean).sort((a, b) => b.n - a.n).slice(0, 10);
+  const asma = grp(/Sifat-sifat Allah/), nabi = [...grp(/nabi/), L[byBw.get("muwsaY`")]].filter(Boolean).sort((a, b) => b.n - a.n).slice(0, 10);
+  const rowsOf = (xs) => xs.map((x) => ({ label: x.mean[0] || "", labelAr: x.ar, value: x.n, href: `#/kata/${x.id}`, tipTitle: `${x.ar} · ${x.mean[0] || ""}`, tip: [[C.fmt(x.n) + "×", "disebut"]] }));
+  const c10 = card("Sifat Allah paling sering disebut",
+    `Bagian dari Asmaul Husna yang paling sering menutup ayat. <b>${asma[0].mean[0]}</b> (<span class="ar">${asma[0].ar}</span>) disebut ${C.fmt(asma[0].n)} kali.`,
+    hbars(rowsOf(asma), C.fmt, { ar: true, cls: "s1" }),
+    { head: ["Sifat", "Arti", "Disebut"], rows: asma.map((x) => [x.ar, x.mean[0] || "", C.fmt(x.n)]) });
+  const c11 = card("Nabi paling sering disebut",
+    `Nabi <b>${nabi[0].mean[0]}</b> paling banyak disebut namanya: ${C.fmt(nabi[0].n)} kali. Kisah-kisah mereka menjadi pelajaran sepanjang Al-Qur'an.`,
+    hbars(rowsOf(nabi), C.fmt, { ar: true, cls: "s2" }),
+    { head: ["Nabi", "Nama", "Disebut"], rows: nabi.map((x) => [x.ar, x.mean[0] || "", C.fmt(x.n)]) });
   // Beranda: kurva cakupan sebagai "bukti angka" di atas; sisanya sebagai fakta menarik.
   if (C.proof) C.proof.replaceChildren(c1);
-  root.replaceChildren(head, el("div", { class: "dgrid" }, [c8, c2, c3]));
+  root.replaceChildren(head, el("div", { class: "dgrid" }, [c9, c10, c11, c8, c2, c3]));
 }

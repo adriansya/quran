@@ -104,8 +104,7 @@ function lemmaRow(L) {
 async function pageHome() {
   const c = coverage(), sk = S.streak(), npd = S.st.npd;
   const started = Object.keys(S.st.cards).length > 0, lp = c.learned / TOTAL_WORDS;
-  const top = LEMMAS.slice(0, 3);
-  $app.innerHTML = `
+    $app.innerHTML = `
   <section class="hello">
     <div class="hello-l">
       <p class="hi">70% Plus · gratis · ${started ? "selamat datang kembali 👋" : "Assalamu'alaikum 👋"}</p>
@@ -117,9 +116,8 @@ async function pageHome() {
     </div>
     <aside class="hello-r">
       ${started
-        ? ring(lp / 0.7, { size: 150, stroke: 14, cls: "big", label: `<b>${pct(lp)}</b>`, sub: "kata Al-Qur'an sudah kamu pahami" }) + `<div class="hr-t">Target pertama: <b>70%+</b></div>`
-        : ring(0.7, { size: 150, stroke: 14, cls: "big", label: "<b>70%+</b>", sub: "kata Al-Qur'an dari 160 kata" })}
-      <ul class="hr-words">${top.map((L) => `<li><a href="#/kata/${L.id}"><span class="ar">${L.ar}</span><span class="hw-m">${esc(L.mean[0] || "")}</span><span class="hw-n">${fmt(L.n)}×</span></a></li>`).join("")}</ul>
+        ? ring(lp / 0.7, { size: 210, stroke: 18, cls: "big", label: `<b>${pct(lp)}</b>`, sub: "kata Al-Qur'an sudah kamu pahami" }) + `<div class="hr-t">Target pertama: <b>70%+</b></div>`
+        : ring(0.7, { size: 210, stroke: 18, cls: "big", label: "<b>70%+</b>", sub: "kata Al-Qur'an dari 160 kata" })}
     </aside>
   </section>
   <section class="how">
