@@ -183,67 +183,17 @@ function coverageChart(cum, LV) {
   return s;
 }
 
-// ---------- peta target hafalan ----------
-// Sama persis dengan level jalur "paling sering" di Latihan: 70+ Inti, 70+ Bonus, 80+, 90+, 95+.
-// Lama waktu dihitung dari kata baru per hari milik pengguna.
-const lama = (d) => (d < 25 ? `${d} hari` : d <= 45 ? "± 1 bulan" : d < 75 ? `± ${Math.round(d / 7)} minggu` : `± ${Math.round(d / 30)} bulan`);
-function targetSection(LV) {
-  const npd = C.npd || 10, L = C.LEMMAS, first = LV[0];
-  let lulus = 0;
-  const tiles = LV.map((lv, i) => {
-    for (const id of lv.ids) if (C.level(id) >= 2) lulus++;
-    const got = lulus, done = got >= lv.tot, f = got / lv.tot;
-    return el("li", { class: "tstep" + (i === 0 ? " main" : "") + (done ? " tok" : "") }, [
-      el("div", { class: "tdot", "aria-hidden": "true", text: done ? "✓" : String(i + 1) }),
-      el("div", { class: "tbody" }, [
-        el("div", { class: "tname", text: `Level ${i + 1}${/Inti|Bonus/.test(lv.nama) ? " · " + lv.nama.split(" ").pop() : ""}${i === 0 ? " ★" : ""}` }),
-        el("div", { class: "tp", text: lv.label }),
-        el("div", { class: "tgel", text: lv.gelar }),
-        el("div", { class: "tn", html: `total <b>${C.fmt(lv.tot)}</b> kata${i ? ` <span class="muted">(+${C.fmt(lv.ids.length)})</span>` : ""}` }),
-        el("div", { class: "tt", text: `⏱ ${lama(Math.ceil(lv.tot / npd))}` }),
-        el("div", { class: "tm", role: "img", "aria-label": `Progres ${got} dari ${lv.tot}` }, el("div", { style: `width:${Math.min(100, f * 100)}%` })),
-        el("div", { class: "tg", text: done ? "Tercapai! 🎉" : got ? `${C.fmt(got)} / ${C.fmt(lv.tot)} sudah lulus` : "Belum dimulai" }),
-      ]),
-    ]);
-  });
-  return el("section", { class: "target" }, [
-    el("div", { class: "target-h" }, [
-      el("div", {}, [
-        el("p", { class: "eyebrow", text: "Target hafalan · 70% Plus" }),
-        el("h3", { html: `Hafal <b>${C.fmt(first.tot)} kata kunci</b>, pahami <b>70%+</b> kata Al-Qur'an` }),
-        el("p", { class: "target-sub", html: `Dari <b>${C.fmt(L.length)}</b> kata dasar, ada yang muncul ribuan kali (<span class="ar" dir="rtl">وَ، مِنْ، اللّٰهُ</span>) dan ada <b>${C.fmt(L.filter((x) => x.n === 1).length)}</b> yang hanya muncul sekali. Karena itu belajar dimulai dari modul <b>70% Plus</b>: ${C.fmt(first.tot)} kata kunci yang paling sering muncul. Setelah itu naik level ke <b>80%+</b>, <b>90%+</b>, dan <b>95%+</b>. Dengan <b>${npd} kata baru per hari</b>, level pertama selesai dalam <b>${lama(Math.ceil(first.tot / npd))}</b>.` }),
-      ]),
-      el("a", { class: "btn primary", href: "#/latihan", text: "Mulai latihan →" }),
-    ]),
-    el("ol", { class: "tsteps" }, tiles),
-    el("div", { class: "target-moti" }, [
-      el("div", { class: "tmo-ic", "aria-hidden": "true", text: "🌱" }),
-      el("div", { class: "tmo-b" }, [
-        el("p", { class: "tmo-h", text: "Sedikit, tapi setiap hari." }),
-        el("p", { html: `Kata yang kamu hafal hari ini akan kamu jumpai lagi berulang kali setiap membuka mushaf. Cukup <b>${npd} kata sehari</b>: dalam <b>${lama(Math.ceil(first.tot / npd))}</b> kamu sudah mengenali <b>70%+</b> kata yang kamu baca. Setiap level berikutnya membuat ayat-ayat terasa makin dekat dan makin bermakna.` }),
-        el("p", { class: "tmo-q", html: `<span class="ar">أَحَبُّ الْأَعْمَالِ إِلَى اللّٰهِ أَدْوَمُهَا وَإِنْ قَلَّ</span><span>"Amalan yang paling dicintai Allah adalah yang paling rutin, walaupun sedikit." (HR. Bukhari dan Muslim)</span>` }),
-      ]),
-    ]),
-    el("p", { class: "target-note small muted", text: `Total kata dihitung kumulatif dari Level 1. Lama waktu dihitung dari ${npd} kata baru per hari (bisa diubah di halaman Latihan).` }),
-  ]);
-}
-
-// ---------- dashboard ----------
 export async function renderDashboard(root, ctx) {
   C = ctx;
   const L = C.LEMMAS, T = C.TOTAL_WORDS;
   const [ST, R, MD] = await Promise.all([C.getJSON("data/stats.json"), C.roots(), C.getJSON("data/modul.json")]);
-  const LV = freqLevels(L, T, MD).levels, lvOf = (t) => LV.find((l) => l.nama === t);
+  const LV = freqLevels(L, T, MD).levels;
   const cum = []; let acc = 0;
   for (const x of L) { acc += x.n; cum.push(acc / T); }
   const hapax = L.filter((x) => x.n === 1).length;
 
   // Ringkasan + angka utama
   const head = el("div", { class: "dhead" }, [
-    el("div", { class: "dhero" }, [
-      el("div", { class: "dhero-fig", text: "70%+" }),
-      el("div", { class: "dhero-txt", html: `kata dalam Al-Qur'an sudah tercakup oleh <b>${C.fmt(LV[0].tot)} kata kunci</b> modul 70% Plus (dari ${C.fmt(L.length)} kata dasar). Untuk <b>80%+</b> cukup <b>${C.fmt(lvOf("80%+").tot)}</b> kata, <b>90%+</b> ${C.fmt(lvOf("90%+").tot)}, dan <b>95%+</b> ${C.fmt(lvOf("95%+").tot)} kata.` }),
-    ]),
     el("div", { class: "kpis" }, [
       ["Kata (kemunculan)", C.fmt(C.WORDS), `+ ${C.fmt(T - C.WORDS)} huruf menempel · ${C.fmt(ST.verses)} ayat`],
       ["Bentuk kata berbeda", C.fmt(ST.forms), "dengan imbuhan & i'rab"],
@@ -314,18 +264,7 @@ export async function renderDashboard(root, ctx) {
       { aria: "Jumlah fi'il per wazan I sampai X", fmt: C.fmt, labelIf: (c) => c.value > 0, w: 420, h: 250 }),
     { head: ["Bentuk", "Wazan", "Fi'il", "Kemunculan"], rows: fv.map((x) => [x.f, WZ[x.f], C.fmt(x.lem), C.fmt(x.tok)]) });
 
-  // 7. Jenis jamak
-  const jm = { "jamak taksir": 0, "jamak mudzakkar salim": 0, "jamak muannats salim": 0 };
-  for (const x of L) for (const j of x.jamak || []) { const k = j.jenis.includes("taksir") ? "jamak taksir" : j.jenis.includes("muannats") ? "jamak muannats salim" : "jamak mudzakkar salim"; jm[k]++; }
-  const jmParts = [["jamak taksir", "s1"], ["jamak mudzakkar salim", "s2"], ["jamak muannats salim", "s3"]].map(([k, s]) => ({ label: k[0].toUpperCase() + k.slice(1), value: jm[k], s, unit: "bentuk jamak" }));
-  const jmTot = jmParts.reduce((t, p) => t + p.value, 0);
-  const nPl = L.filter((x) => x.jamak).length;
-  const c7 = card("Bentuk jamak di Al-Qur'an",
-    `${C.fmt(nPl)} isim muncul dalam bentuk jamak. Jamak taksir (pola tak beraturan, harus dihafal) menyumbang <b>${pct0(jm["jamak taksir"] / jmTot)}</b> dari ${C.fmt(jmTot)} bentuk jamak.`,
-    el("div", { class: "segs" }, [segbar(jmParts, jmTot, C.fmt), legend(jmParts)]),
-    { head: ["Jenis jamak", "Bentuk", "%"], rows: jmParts.map((p) => [p.label, C.fmt(p.value), pct1(p.value / jmTot)]) });
-
-  // 8. Kata dasar baru per juz (urut mushaf)
+  // 8. Kata dasar baru per juz
   const jz = ST.juz;
   const after10 = jz.slice(10).reduce((t, x) => t + x.new, 0) / 20;
   const c8 = card("Kata dasar baru per juz",
@@ -334,23 +273,7 @@ export async function renderDashboard(root, ctx) {
       { aria: "Jumlah kata dasar baru per juz", fmt: C.fmt, labelIf: (c, i) => i < 2 || i === 29, xEvery: innerWidth < 600 ? 5 : 1, w: innerWidth < 600 ? 380 : 640, h: 240 }),
     { head: ["Juz", "Kata dasar baru", "Kata dasar di juz", "Kata"], rows: jz.map((x) => [String(x.j), C.fmt(x.new), C.fmt(x.lem), C.fmt(x.tok)]) }, true);
 
-  // 9. Makkiyah & Madaniyah
-  const P = ST.place, pl = [
-    { label: "Hanya Makkiyah", value: P.makkah.only, s: "s1", unit: "kata dasar" },
-    { label: "Keduanya", value: P.both, s: "s2", unit: "kata dasar" },
-    { label: "Hanya Madaniyah", value: P.madinah.only, s: "s3", unit: "kata dasar" },
-  ];
-  const plTot = pl.reduce((t, x) => t + x.value, 0);
-  const c9 = card("Makkiyah & Madaniyah",
-    `${P.makkah.surah} surah Makkiyah memuat <b>${pct0(P.makkah.tok / T)}</b> kata Al-Qur'an dan ${C.fmt(P.makkah.lem)} kata dasar; ${P.madinah.surah} surah Madaniyah ${pct0(P.madinah.tok / T)} kata dan ${C.fmt(P.madinah.lem)} kata dasar. Sebaran kata dasarnya:`,
-    el("div", { class: "segs" }, [segbar(pl, plTot, C.fmt), legend(pl)]),
-    { head: ["", "Surah", "Kata", "Kata dasar", "Kata dasar khas"], rows: [["Makkiyah", String(P.makkah.surah), C.fmt(P.makkah.tok), C.fmt(P.makkah.lem), C.fmt(P.makkah.only)], ["Madaniyah", String(P.madinah.surah), C.fmt(P.madinah.tok), C.fmt(P.madinah.lem), C.fmt(P.madinah.only)], ["Keduanya", "", "", C.fmt(P.both), ""]] });
-
-  // 10. 15 kata terbanyak
-  const c10 = card("15 kata dasar terbanyak",
-    `Lima belas kata ini saja mencakup <b>${pct0(cum[14])}</b> kata Al-Qur'an. Klik untuk membuka kata.`,
-    hbars(L.slice(0, 15).map((x) => ({ label: x.mean[0] || "", labelAr: x.ar, value: x.n, href: `#/kata/${x.id}`, tipTitle: `${x.ar} · ${x.mean[0] || ""}`, tip: [[C.fmt(x.n) + "×", "muncul"], [pct1(x.n / T), "kata Al-Qur'an"], [x.jenis[0], ""]] })), C.fmt, { ar: true }),
-    { head: ["No.", "Kata", "Arti", "Kemunculan"], rows: L.slice(0, 50).map((x, i) => [String(i + 1), x.ar, x.mean[0] || "", C.fmt(x.n)]) }, true);
-
-  root.replaceChildren(targetSection(LV), head, el("div", { class: "dgrid" }, [c1, c2, c3, c5, c6, c7, c9, c8, c10]));
+  // Beranda: kurva cakupan sebagai "bukti angka" di atas; sisanya sebagai fakta menarik.
+  if (C.proof) C.proof.replaceChildren(c1);
+  root.replaceChildren(head, el("div", { class: "dgrid" }, [c2, c3, c5, c6, c8]));
 }

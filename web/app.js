@@ -22,7 +22,7 @@ const store = {
 };
 import * as S from "./srs.js";
 import { initStudy, pageStudy, pageStats, leaveStudy, coverage, homeSummary } from "./study.js";
-import { ring, poin, poinHariIni, updateHud } from "./fun.js";
+import { ring, poin, updateHud } from "./fun.js";
 import { renderDashboard } from "./dash.js";
 import { initSync, AUTH_HASH, currentUser, enabled as loginOn, openLogin } from "./sync.js";
 S.load();
@@ -102,114 +102,92 @@ function lemmaRow(L) {
 
 // ---------- halaman ----------
 async function pageHome() {
-  const c = coverage(), d = S.dayRec();
-  const sk = S.streak(), npd = S.st.npd;
-  const lp = c.learned / TOTAL_WORDS, canCap = !loginOn() || currentUser();
-  const quest = (ic, t, v, max, note) => { const f = max ? Math.min(1, v / max) : 1; return `<li class="quest${f >= 1 ? " qdone" : ""}"><span class="q-ic">${f >= 1 ? "✅" : ic}</span>
-    <div class="q-b"><div class="q-t">${t}</div><div class="progress"><div style="width:${f * 100}%"></div></div></div><span class="q-v">${note ?? `${fmt(Math.min(v, max))}/${fmt(max)}`}</span></li>`; };
+  const c = coverage(), sk = S.streak(), npd = S.st.npd;
+  const started = Object.keys(S.st.cards).length > 0, lp = c.learned / TOTAL_WORDS;
+  const top = LEMMAS.slice(0, 3);
   $app.innerHTML = `
   <section class="hello">
     <div class="hello-l">
-      <p class="hi">Assalamu'alaikum! 👋</p>
-      <h1>${d.r ? "Lanjutkan semangatmu hari ini!" : sk ? `Hari ke-${sk + 1}, yuk jaga apimu! 🔥` : "Yuk, mulai petualangan memahami Al-Qur'an!"}</h1>
-      <p class="lead">Kenali kata-kata yang paling sering muncul dalam Al-Qur'an, sedikit demi sedikit setiap hari. Kumpulkan poin, jaga hari beruntun, dan naik level.</p>
-      <div class="row"><a class="btn primary big" href="#/latihan"><span aria-hidden="true">▶</span> Mulai latihan</a>
-      <a class="btn" href="#/kosakata">📚 <span class="hide-m">Jelajahi </span>Kosakata</a></div>
+      <p class="hi">70% Plus · gratis · ${started ? "selamat datang kembali 👋" : "Assalamu'alaikum 👋"}</p>
+      <h1>Pahami 70% kata Al-Qur'an cukup dengan <span class="hl">160 kata</span>.</h1>
+      <p class="lead">Sebagian kecil kata muncul ribuan kali di setiap halaman mushaf. Hafalkan kata-kata itu lebih dulu, sedikit demi sedikit setiap hari, dan rasakan ayat-ayat yang kamu baca makin bermakna.</p>
+      <div class="row"><a class="btn primary big" href="#/latihan"><span aria-hidden="true">▶</span> ${started ? "Lanjutkan latihan" : "Mulai gratis"}</a>
+      <a class="btn" href="#/kosakata?m=70">📜 <span class="hide-m">Lihat </span>160 kata</a></div>
+      ${started ? `<div class="me-strip" id="meStrip"><span class="chip-s fire">🔥 <b>${sk}</b> hari</span><span class="chip-s star">⭐ <b>${fmt(poin())}</b> poin</span><span class="chip-s ok" id="meLv">…</span></div>` : ""}
     </div>
     <aside class="hello-r">
-      ${ring(lp, { size: 150, stroke: 14, cls: "big", label: `<b>${pct(lp)}</b>`, sub: "kata Al-Qur'an kamu pahami" })}
-      <div class="me-chips">
-        <span class="chip-s fire">🔥 <b>${sk}</b> hari</span>
-        <span class="chip-s star">⭐ <b>${fmt(poin())}</b> poin</span>
-        <span class="chip-s ok">✅ <b>${fmt(c.nl)}</b> kata lulus</span>
-      </div>
-      ${canCap ? `<a class="small" href="#/capaian">Lihat semua capaian →</a>` : ""}
+      ${started
+        ? ring(lp / 0.7, { size: 150, stroke: 14, cls: "big", label: `<b>${pct(lp)}</b>`, sub: "kata Al-Qur'an sudah kamu pahami" }) + `<div class="hr-t">Target pertama: <b>70%+</b></div>`
+        : ring(0.7, { size: 150, stroke: 14, cls: "big", label: "<b>70%+</b>", sub: "kata Al-Qur'an dari 160 kata" })}
+      <ul class="hr-words">${top.map((L) => `<li><a href="#/kata/${L.id}"><span class="ar">${L.ar}</span><span class="hw-m">${esc(L.mean[0] || "")}</span><span class="hw-n">${fmt(L.n)}×</span></a></li>`).join("")}</ul>
     </aside>
   </section>
-  <section class="home-grid">
-    <div class="card quests-card">
-      <div class="card-h"><h2>🎯 Misi hari ini</h2><span class="muted small" id="qDue"></span></div>
-      <ul class="quests" id="quests">
-        ${quest("🆕", `Pelajari ${npd} kata baru`, d.n, npd)}
-        ${quest("🔁", "Selesaikan ulangan hari ini", 0, 1, "…")}
-        ${quest("⭐", "Kumpulkan 100 poin", poinHariIni(), 100)}
-      </ul>
-      <a class="btn primary" href="#/latihan">Kerjakan misi →</a>
-    </div>
-    <div class="card badges-card" id="bdg"><div class="card-h"><h2>🏅 Lencana</h2></div><p class="muted small">Memuat…</p></div>
+  <section class="how">
+    <div class="how-s"><span class="how-n">1</span><div><b>Hafal ${npd} kata sehari</b><p>Kuis pilihan ganda singkat, mulai dari kata yang paling sering muncul.</p></div></div>
+    <div class="how-s"><span class="how-n">2</span><div><b>Diulang tepat waktu</b><p>Web mengingatkan kapan kata perlu diulang, sebelum kamu lupa.</p></div></div>
+    <div class="how-s"><span class="how-n">3</span><div><b>Temukan di ayat</b><p>Di menu Mushaf, kata baru berwarna merah. Tebak artinya, lalu cek.</p></div></div>
   </section>
   <section class="card adv">
-    <div class="card-h"><h2>🗺️ Peta petualangan</h2><span class="muted small" id="advSub"></span></div>
+    <div class="card-h"><h2>🗺️ Jalan menuju 95%+</h2>
+      <div class="seg sm" id="hSrc"><button type="button" data-m="freq">Paling sering</button><button type="button" data-m="seq">Urut mushaf</button></div></div>
+    <p class="muted small adv-sub" id="advSub"></p>
     <ol class="lvmap" id="lvmap"><li class="muted small">Memuat level…</li></ol>
   </section>
-  <div class="sect-h"><h2>Pilih jalur belajar</h2><p class="muted">Dua cara mengambil kata baru. Bisa diganti kapan saja di halaman Latihan; progres hafalan tetap sama.</p></div>
-  <section class="paths">
-    <a class="path card" href="#/latihan" data-src="freq">
-      <span class="path-k">Jalur 1 · Paling sering muncul</span>
-      <b>Mulai dari 70% Plus</b>
-      <span class="small muted">Level 1: <b id="p70">160 kata kunci</b> dari modul 70% Plus. Level 2: bonus sifat-sifat Allah, 25 nabi, nama, dan alam. Setelah itu naik level ke 80%+, 90%+, dan 95%+.</span>
-      <span class="path-on">Jalur aktif</span>
-    </a>
-    <a class="path card" href="#/latihan" data-src="seq">
-      <span class="path-k">Jalur 2 · Urut mushaf</span>
-      <b>Mulai dari Juz 1</b>
-      <span class="small muted">Kata baru diambil sesuai urutan kemunculan pertamanya, mulai Al-Fātiḥah. Tiap kata hanya dipelajari sekali; satu level = satu juz.</span>
-      <span class="path-on">Jalur aktif</span>
-    </a>
+  <section class="firstw">
+    <div class="sect-h"><h2>Kenalan dengan kata pertamamu</h2><p class="muted">Sepuluh kata pembuka dari 160 kata kunci 70% Plus. Ketuk untuk melihat contoh ayatnya.</p></div>
+    <div class="fw-grid" id="fw"></div>
+    <div class="row fw-cta"><a class="btn primary" href="#/latihan">Mulai hafalkan →</a><a class="btn" href="#/kosakata?m=70">Lihat semua 160 kata</a></div>
   </section>
-  <div class="sect-h"><h2>Statistik isi Al-Qur'an</h2><p class="muted">Analisis ${fmt(WORDS)} kata dari 114 surah; huruf yang menempel (<span class="ar">وَ، فَ، بِ، لِ</span> …) dihitung sebagai kata tersendiri. Arahkan kursor (atau ketuk) grafik untuk detail; setiap grafik punya tabel datanya.</p></div>
+  <div class="sect-h"><h2>Buktinya dalam angka</h2></div>
+  <div id="proof"><p class="muted">Menghitung…</p></div>
+  <div class="sect-h"><h2>Fakta menarik</h2><p class="muted">Analisis ${fmt(WORDS)} kata dari 114 surah; huruf yang menempel (<span class="ar">وَ، فَ، بِ، لِ</span> …) dihitung sebagai kata tersendiri. Ketuk grafik untuk detail.</p></div>
   <div id="dash"><p class="muted">Menghitung statistik…</p></div>`;
-  document.querySelectorAll(".path[data-src]").forEach((el) => {
-    el.classList.toggle("on", el.dataset.src === S.st.src);
-    el.onclick = () => { S.st.src = el.dataset.src; S.save(); };
-  });
   getJSON("data/modul.json").then((M) => {
-    const byBw = new Map(LEMMAS.map((L) => [L.bw, L])), ids = M.level[0].kata.map(([b]) => byBw.get(b)).filter(Boolean);
-    const el = document.getElementById("p70");
-    if (el) el.textContent = `${fmt(ids.length)} kata kunci (70%+)`;
+    const byBw = new Map(LEMMAS.map((L) => [L.bw, L])), first = M.level[0].kata.slice(0, 10).map(([b]) => byBw.get(b)).filter(Boolean);
+    const el = document.getElementById("fw");
+    if (el) el.innerHTML = first.map((L, i) => `<a class="fw" href="#/kata/${L.id}"><span class="fw-i">${i + 1}</span><span class="ar">${L.ar}</span><span class="fw-m">${esc(L.mean[0] || "")}</span><span class="fw-n">${fmt(L.n)}× perulangan</span></a>`).join("");
   }).catch(() => {});
-  homeSummary().then((H) => fillHome(H, d)).catch((e) => console.error(e));
-  await renderDashboard(document.getElementById("dash"), { LEMMAS, TOTAL_WORDS, WORDS, fmt, getJSON, roots, npd: S.st.npd, level: S.level });
+  const loadMap = () => homeSummary().then(fillHome).catch((e) => console.error(e));
+  document.getElementById("hSrc").onclick = (e) => { const m = e.target.closest("button")?.dataset.m; if (!m) return; S.st.src = m; S.save(); loadMap(); };
+  loadMap();
+  await renderDashboard(document.getElementById("dash"), { LEMMAS, TOTAL_WORDS, WORDS, fmt, getJSON, roots, npd, level: S.level, proof: document.getElementById("proof") });
 }
 
-function fillHome(H, d) {
+async function modulIds() {
+  const M = await getJSON("data/modul.json"), byBw = new Map(LEMMAS.map((L) => [L.bw, L.id]));
+  return M.level[0].kata.map(([b]) => byBw.get(b)).filter((x) => x != null);
+}
+const lama = (d) => (d < 25 ? `± ${d} hari` : d <= 45 ? "± 1 bulan" : d < 75 ? `± ${Math.round(d / 7)} minggu` : `± ${Math.round(d / 30)} bulan`);
+function fillHome(H) {
   const $ = (id) => document.getElementById(id);
   if (!$("lvmap")) return;
-  const due = H.counts.rev + H.counts.lrn, done = d.r - d.n;
-  const qs = $("quests").children[1];
-  const f = due ? Math.max(0, done) / (Math.max(0, done) + due) : 1;
-  qs.classList.toggle("qdone", !due);
-  qs.querySelector(".q-ic").textContent = due ? "🔁" : "✅";
-  qs.querySelector(".q-t").textContent = due ? `Selesaikan ${fmt(due)} ulangan` : "Tidak ada ulangan tertunda";
-  qs.querySelector(".progress > div").style.width = f * 100 + "%";
-  qs.querySelector(".q-v").textContent = due ? `${fmt(due)} lagi` : "Beres!";
-  $("qDue").textContent = H.counts.nw ? `${fmt(H.counts.nw)} kata baru menunggu` : "";
-  // peta level
-  const L = H.levels, ci = H.ci;
+  $("hSrc").querySelectorAll("button").forEach((b) => b.classList.toggle("on", b.dataset.m === H.src));
+  const L = H.levels, ci = H.ci, npd = S.st.npd;
+  if ($("meLv")) $("meLv").innerHTML = `✅ Level ${ci + 1} · <b>${fmt(L[ci].pass)}</b>/${fmt(L[ci].all)}`;
   const from = H.src === "seq" ? Math.max(0, ci - 1) : 0, to = H.src === "seq" ? Math.min(L.length, from + 6) : L.length;
-  $("advSub").textContent = `Jalur ${H.src === "seq" ? "urut mushaf" : "paling sering"} · Level ${ci + 1} dari ${L.length}`;
+  $("advSub").textContent = H.src === "seq"
+    ? "Jalur urut mushaf: kata baru diambil sesuai urutan kemunculannya, satu level = satu juz."
+    : `Mulai dari 70% Plus (160 kata), lalu naik level sampai 95%+. Perkiraan waktu dihitung dari ${npd} kata baru per hari.`;
   $("lvmap").innerHTML = L.slice(from, to).map((lv, k) => {
     const i = from + k, p = lv.all ? lv.pass / lv.all : 0, ok = lv.all && lv.pass === lv.all, cur = i === ci && !ok;
     const st = ok ? "ok" : lv.lock ? "lock" : cur ? "cur" : i < ci ? "go" : "next";
     return `<li class="lvn ${st}">
       <a class="lvn-dot" href="#/latihan" aria-label="Level ${i + 1}">${ring(ok ? 1 : p, { size: 84, stroke: 8, label: `<span class="lvn-ic">${lv.lock ? "🔒" : ok ? "⭐" : lv.icon}</span>` })}</a>
-      ${cur ? `<span class="lvn-flag">Kamu di sini</span>` : ""}
+      ${cur ? `<span class="lvn-flag">${H.levels.some((x) => x.start) ? "Kamu di sini" : "Mulai di sini"}</span>` : ""}
       <div class="lvn-t"><b>Level ${i + 1}</b>${lv.gelar ? ` · ${esc(lv.gelar)}` : ""}</div>
-      <div class="lvn-s">${esc(lv.nama)}</div>
-      <div class="lvn-n">${ok ? "Tuntas! 🎉" : `${fmt(lv.pass)}/${fmt(lv.all)} kata`}</div>
+      <div class="lvn-s">${esc(lv.nama)}${H.src === "freq" ? ` · ${fmt(lv.tot)} kata` : ""}</div>
+      <div class="lvn-n">${ok ? "Tuntas! 🎉" : lv.pass ? `${fmt(lv.pass)}/${fmt(lv.all)} lulus` : H.src === "freq" ? `⏱ ${lama(Math.ceil(lv.tot / npd))}` : `${fmt(lv.all)} kata baru`}</div>
     </li>`;
   }).join("");
-  // lencana
-  const B = H.badges;
-  $("bdg").innerHTML = `<div class="card-h"><h2>🏅 Lencana</h2><span class="muted small">${B.got}/${B.total}</span></div>
-    ${B.list.length ? `<div class="bdg-row">${B.list.map((b) => `<span class="bdg" title="${esc(b.s)}"><span class="bdg-m">🏅</span><small>${esc(b.t)}</small></span>`).join("")}</div>` : `<p class="muted small">Belum ada lencana. Selesaikan latihan pertamamu untuk meraih lencana pertama!</p>`}
-    ${B.next ? `<div class="bdg-next"><span class="bdg-m off">🎖️</span><div><div class="small muted">Lencana berikutnya</div><b>${esc(B.next.t)}</b> <span class="small muted">· ${esc(B.next.s)}</span></div></div>` : ""}`;
 }
 
-function pageVocab(q) {
-  const state = { q: q.get("q") || "", pos: q.get("pos") || "", st: q.get("st") || "", limit: 100 };
-  $app.innerHTML = `<h1>Kosakata</h1>
-  <p class="muted">${fmt(LEMMAS.length)} kata dasar (lemma), diurutkan dari yang paling sering muncul. Lihat juga <a href="#/akar">daftar akar kata</a>.</p>
+// mod: daftar nomor kata modul 70% Plus (urut seperti materi) bila ?m=70
+function pageVocab(q, mod) {
+  const state = { q: q.get("q") || "", pos: q.get("pos") || "", st: q.get("st") || "", limit: mod ? 200 : 100 };
+  const base = mod ? mod.map((id) => LEMMAS[id]) : LEMMAS;
+  $app.innerHTML = `<h1>${mod ? "160 kata kunci 70% Plus" : "Kosakata"}</h1>
+  <p class="muted">${mod ? `Kata-kata yang mencakup sekitar 70% kata Al-Qur'an, urut seperti materi 70% Plus (kata depan, kata sambung, … kata kerja). <a href="#/kosakata">Lihat semua kosakata</a>.`
+    : `${fmt(LEMMAS.length)} kata dasar (lemma), diurutkan dari yang paling sering muncul. Lihat juga <a href="#/kosakata?m=70">160 kata kunci 70% Plus</a> dan <a href="#/akar">daftar akar kata</a>.`}</p>
   <div class="toolbar">
     <input id="q" type="search" placeholder="Cari arti, latin, atau Arab…" value="${esc(state.q)}" autocomplete="off">
     <select id="pos" aria-label="Jenis kata">${jenisOptions()}</select>
@@ -223,7 +201,7 @@ function pageVocab(q) {
   function filtered() {
     const qs = state.q.trim().toLowerCase(), qa = stripAr(qs);
     const isAr = /[؀-ۿ]/.test(qs);
-    return LEMMAS.filter((L) => {
+    return base.filter((L) => {
       if (!matchJenis(L, state.pos)) return false;
       if (state.st !== "") { const lv = level(L.id); if (state.st === "2" ? lv < 2 : String(Math.min(lv, 2)) !== state.st) return false; }
       if (!qs) return true;
@@ -236,7 +214,7 @@ function pageVocab(q) {
     $("count").textContent = `${fmt(items.length)} hasil`;
     $("list").innerHTML = items.slice(0, state.limit).map(lemmaRow).join("") || `<div class="empty muted">Tidak ada hasil.</div>`;
     $("more").style.display = items.length > state.limit ? "" : "none";
-    const p = new URLSearchParams(); if (state.q) p.set("q", state.q); if (state.pos) p.set("pos", state.pos); if (state.st) p.set("st", state.st);
+    const p = new URLSearchParams(); if (mod) p.set("m", "70"); if (state.q) p.set("q", state.q); if (state.pos) p.set("pos", state.pos); if (state.st) p.set("st", state.st);
     history.replaceState(null, "", "#/kosakata" + (p.toString() ? "?" + p : ""));
   }
   let t; $("q").addEventListener("input", (e) => { clearTimeout(t); t = setTimeout(() => { state.q = e.target.value; state.limit = 100; render(); }, 150); });
@@ -507,7 +485,7 @@ async function route() {
   try {
     switch (parts[0]) {
       case undefined: await pageHome(); break;
-      case "kosakata": pageVocab(q); break;
+      case "kosakata": pageVocab(q, q.get("m") === "70" ? await modulIds() : null); break;
       case "kata": await pageLemma(+parts[1]); break;
       case "akar": parts[1] ? await pageRoot(decodeURIComponent(parts[1])) : await pageRoots(q); break;
       case "surah": parts[1] ? await pageSurah(+parts[1], q) : pageSurahList(); break;
