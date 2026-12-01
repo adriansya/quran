@@ -992,8 +992,8 @@ h1 { font-size: 30px; font-weight: 900; }
 .mkey li { padding: 4px 0; border-bottom: 1px solid var(--line); break-inside: avoid; }
 .mkey li::marker { color: var(--muted); font-weight: 800; font-size: 13px; }
 .mkey a { display: flex; align-items: center; gap: 12px; color: var(--text); text-decoration: none; }
-.mk-b { display: grid; line-height: 1.3; min-width: 0; }
-.mk-n { font-size: 12px; color: var(--muted); font-weight: 700; }
+.mk-b { display: grid; line-height: 1.3; min-width: 0; padding: 2px 0; }
+.mk-n { font-size: 11px; color: color-mix(in srgb, var(--muted) 75%, var(--surface)); font-weight: 600; margin-top: 3px; letter-spacing: .02em; }
 .mkey a:hover .mk-m { color: var(--accent-ink); }
 .mkey .ar { font-size: 24px; line-height: 1.9; min-width: 64px; text-align: right; color: var(--coral-d); flex: none; }
 .mkey .mk-m { font-size: 14.5px; }

@@ -445,7 +445,7 @@ async function pageMushaf(q) {
     <div class="mpage-h"><b>Halaman ${p}</b><span class="muted small">Juz ${j} · ${esc(names)}</span><span class="pill mnew">${fmt(uniq.length)} kata baru</span><span class="muted small">${fmt(nTok)} kata</span></div>
     ${body}
     <details class="mlist"><summary>Kunci: daftar kata baru di halaman ini (${uniq.length})</summary>
-      ${uniq.length ? `<ol class="mkey">${uniq.map((x) => `<li><a href="#/kata/${x.id}"><span class="ar">${x.ar}</span><span class="mk-b"><span class="mk-m">${esc(x.mean.slice(0, 2).join("; "))}</span><span class="mk-n">${fmt(x.n)}× dalam Al-Qur'an</span></span></a></li>`).join("")}</ol>` : `<p class="muted small">Tidak ada kata baru di halaman ini.</p>`}</details>
+      ${uniq.length ? `<ol class="mkey">${uniq.map((x) => `<li><a href="#/kata/${x.id}"><span class="ar">${x.ar}</span><span class="mk-b"><span class="mk-m">${esc(x.mean.slice(0, 2).join("; "))}</span><span class="mk-n">${fmt(x.n)} kali kemunculan</span></span></a></li>`).join("")}</ol>` : `<p class="muted small">Tidak ada kata baru di halaman ini.</p>`}</details>
   </section>
   ${nav("bottom")}`;
   const go = (n) => { if (n >= 1 && n <= MUSHAF_PAGES) location.hash = `#/mushaf?hal=${n}`; };
