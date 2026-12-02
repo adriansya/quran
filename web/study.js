@@ -232,7 +232,10 @@ export async function pageStudy() {
       <button class="idk" id="idk" type="button">Saya belum tahu, tampilkan jawabannya</button>
       <section class="res" id="res" hidden>
         <p class="verdict" id="verdict"></p>
-        <div id="rateBox">
+        <dl class="det" id="det"></dl>
+        <div class="blk"><div class="cxnav"><button type="button" class="btn sm" id="cxPrev" aria-label="Ayat sebelumnya">‹</button><span id="cxLab" class="small muted"></span><button type="button" class="btn sm" id="cxNext" aria-label="Ayat berikutnya">›</button></div>
+          <div id="cx"></div></div>
+        <div id="rateBox" class="rate-box">
           <p class="rate-q"><b>Bagaimana soal tadi?</b> <span>Pilih seberapa mudah kamu mengingat artinya. Ini menentukan kapan kata ini muncul lagi.</span></p>
           <div class="rate" id="rate">
             <button type="button" data-r="1"><span class="rt">Lagi</span><span class="rd">cuma menebak</span><small id="i1"></small></button>
@@ -242,9 +245,6 @@ export async function pageStudy() {
           </div>
         </div>
         <button class="btn primary next" id="dNext" type="button" hidden>Lanjut</button>
-        <dl class="det" id="det"></dl>
-        <div class="blk"><div class="cxnav"><button type="button" class="btn sm" id="cxPrev" aria-label="Ayat sebelumnya">‹</button><span id="cxLab" class="small muted"></span><button type="button" class="btn sm" id="cxNext" aria-label="Ayat berikutnya">›</button></div>
-          <div id="cx"></div></div>
       </section>
       <section class="mcard done" id="done" hidden>
         <div class="done-ic" id="doneIc">🎉</div><h2 id="doneH">Selesai untuk sekarang</h2>
@@ -354,6 +354,8 @@ export async function pageStudy() {
   // --- kartu ---
   function show(L, kind) {
     cur = L.id; answered = false; right = false;
+    const top = $("card").getBoundingClientRect().top + scrollY - 90;
+    if (scrollY > top + 4) window.scrollTo({ top: Math.max(0, top), behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
     $("done").hidden = true; $("res").hidden = true; $("idk").hidden = false;
     ["card", "opts"].forEach((x) => ($(x).hidden = false));
     $("card").classList.remove("in"); void $("card").offsetWidth; $("card").classList.add("in");
