@@ -37,3 +37,20 @@ update public.progres set state = (select state from public.progres_riwayat
   where email = 'nama@email.com' and disimpan < '2026-12-01 08:00+07' order by disimpan desc limit 1)
   where email = 'nama@email.com';
 ```
+
+## Halaman admin
+
+1. Supabase → **SQL Editor → New query**, tempel isi [`admin.sql`](admin.sql), ganti `EMAIL_ADMIN` di baris terakhir
+   dengan email admin, lalu **Run**.
+2. Masuk di web dengan email itu (email + PIN). Menu **Admin** muncul di bilah atas (`#/admin`).
+
+Isinya: total pendaftar, pendaftar baru, pengguna aktif, grafik pendaftar per hari, tabel semua pengguna
+(bisa dicari dan diurutkan), dan detail progres per pengguna. Data diambil lewat fungsi `admin_ringkas` dan
+`admin_detail` yang hanya menjawab bila sesi milik email di tabel `admin`.
+
+```sql
+-- tambah admin lain
+insert into public.admin (email) values ('email@lain.com') on conflict do nothing;
+-- hapus admin
+delete from public.admin where email = 'email@lain.com';
+```
