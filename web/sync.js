@@ -33,6 +33,20 @@ async function rpc(fn, args) {
   return r.json();
 }
 
+// Panggilan khusus admin (docs/admin.sql). Hasil cek admin disimpan per sesi.
+let adminFor = null, adminOk = false;
+export async function isAdmin() {
+  if (!user) return false;
+  if (adminFor === user.token) return adminOk;
+  try { adminOk = (await rpc("admin_cek", { p_token: user.token })) === true; } catch { adminOk = false; }
+  adminFor = user.token;
+  return adminOk;
+}
+export async function adminRpc(fn, args = {}) {
+  if (!user) throw new Error("Belum masuk.");
+  return rpc(fn, { p_token: user.token, ...args });
+}
+
 // ---------- sinkron ----------
 function sessionLost() {
   // token tidak berlaku lagi (mis. PIN diganti di perangkat lain): keluar di browser ini, progres tetap ada

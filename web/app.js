@@ -24,7 +24,8 @@ import * as S from "./srs.js";
 import { initStudy, pageStudy, pageStats, leaveStudy, coverage, homeSummary } from "./study.js";
 import { ring, poin, updateHud } from "./fun.js";
 import { renderDashboard } from "./dash.js";
-import { initSync, AUTH_HASH, currentUser, enabled as loginOn, openLogin } from "./sync.js";
+import { initSync, AUTH_HASH, currentUser, enabled as loginOn, openLogin, isAdmin } from "./sync.js";
+import { pageAdmin } from "./admin.js";
 S.load();
 const settings = Object.assign({ showT: true, showM: true }, store.get("settings", {}));
 const saveSettings = () => store.set("settings", settings);
@@ -510,6 +511,7 @@ async function route() {
   const navKey = ["kata", "akar"].includes(parts[0]) ? "kosakata" : ["statistik", "progres"].includes(parts[0]) ? "capaian" : parts[0] || "home";
   document.querySelectorAll("[data-nav]").forEach((a) => a.classList.toggle("active", a.dataset.nav === navKey));
   document.querySelector('[data-nav="capaian"]').hidden = loginOn() && !currentUser(); // menu Capaian hanya setelah masuk
+  isAdmin().then((ok) => { document.querySelector('[data-nav="admin"]').hidden = !ok; });
   leaveStudy(); updateHud();
   try {
     switch (parts[0]) {
@@ -521,6 +523,7 @@ async function route() {
       case "mushaf": await pageMushaf(q); break;
       case "latihan": await pageStudy(); break;
       case "capaian": case "progres": case "statistik": await pageProgres(); break;
+      case "admin": await pageAdmin({ app: $app, LEMMAS, TOTAL_WORDS, fmt, pct, esc, getJSON }); break;
       default: notFound();
     }
   } catch (e) { console.error(e); $app.innerHTML = `<div class="empty"><h1>Gagal memuat</h1><p class="muted">${esc(e.message)}</p></div>`; }
