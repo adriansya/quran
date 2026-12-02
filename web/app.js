@@ -352,21 +352,40 @@ function wordKind(ids, main) {
 
 async function pageSurah(n, q) {
   const c = CHAPTERS[n - 1]; if (!c) return notFound();
-  const [V, LI] = await Promise.all([surah(n), locIds()]);
+  const m70 = q.get("m") === "70";
+  const [V, LI, MI] = await Promise.all([surah(n), locIds(), m70 ? modulIds() : null]);
+  // Mode 70% Plus: kata yang seluruh bagiannya termasuk 160 kata inti diberi warna hijau, sisanya "kata baru"
+  let m70box = "";
+  const inti = new Set(MI || []), wIn = (loc, main) => (LI.get(loc) || [main]).every((id) => inti.has(id));
+  if (m70) {
+    let tot = 0, cov = 0; const seenIn = new Map(), seenOut = new Map();
+    V.forEach((v) => v.w.forEach((w, i) => {
+      for (const id of LI.get(`${n}:${v.n}:${i + 1}`) || [w[3]]) { tot++; if (inti.has(id)) { cov++; seenIn.set(id, (seenIn.get(id) || 0) + 1); } else seenOut.set(id, (seenOut.get(id) || 0) + 1); }
+    }));
+    const li = (m) => [...m].map(([id, k]) => LEMMAS[id]).filter(Boolean).map((L) => `<li><a href="#/kata/${L.id}"><span class="ar">${L.ar}</span><span class="mk-b"><span class="mk-m">${esc(L.mean.slice(0, 2).join("; "))}</span><span class="mk-n">${fmt(L.n)}× perulangan</span></span></a></li>`).join("");
+    m70box = `<section class="m70 card">
+      <div class="m70-h"><div class="m70-p">${pct(cov / tot)}</div><div><b>kata di surat ini sudah tercakup 160 kata inti 70% Plus</b>
+        <div class="small muted">${fmt(cov)} dari ${fmt(tot)} satuan kata (huruf yang menempel seperti وَ، فَ، لِ dihitung tersendiri). <span class="m70-in">Hijau</span> = kata 70% Plus, <span class="m70-out">merah</span> = kata baru di luar 160 kata.</div></div></div>
+      <details open><summary>Kata 70% Plus di surat ini (${seenIn.size})</summary><ol class="mkey m70-l in">${li(seenIn)}</ol></details>
+      <details open><summary>Kata baru, di luar 160 kata (${seenOut.size})</summary><ol class="mkey m70-l out">${li(seenOut)}</ol></details>
+    </section>`;
+  }
   $app.innerHTML = `<p><a href="#/surah">← Semua surah</a></p>
   <div class="row" style="justify-content:space-between"><div><h1 style="margin-bottom:0">${c.n}. ${esc(c.name)}</h1>
   <div class="muted">${esc(c.arti)} · ${c.ayat} ayat · ${c.place === "makkah" ? "Makkiyah" : "Madaniyah"}</div></div>
   <div class="ar" style="font-size:36px">${c.ar}</div></div>
   <div class="toolbar"><label class="small"><input type="checkbox" id="m" ${settings.showM ? "checked" : ""}> Arti per kata</label>
   <label class="small"><input type="checkbox" id="t" ${settings.showT ? "checked" : ""}> Transliterasi</label>
-  <span class="klg small"><span class="k-i">● Isim</span><span class="k-f">● Fi'il</span><span class="k-h">● Harf</span><span class="kn">▁ sudah lulus</span></span></div>
+  ${m70 ? `<span class="klg small"><span class="m70-in">● 70% Plus</span><span class="m70-out">● kata baru</span></span><a class="btn sm" href="#/surah/${n}">Tampilan biasa</a>`
+    : `<span class="klg small"><span class="k-i">● Isim</span><span class="k-f">● Fi'il</span><span class="k-h">● Harf</span><span class="kn">▁ sudah lulus</span></span><a class="btn sm" href="#/surah/${n}?m=70">Lihat kata 70% Plus</a>`}</div>
+  ${m70box}
   <div id="ayat" class="${settings.showM ? "" : "hide-m"} ${settings.showT ? "" : "hide-t"}">${V.map((v) => `
     <div class="ayah" id="a${v.n}"><span class="num">${v.n}</span>
-      <div class="words">${v.w.map((w, i) => `<a class="word k-${wordKind(LI.get(`${n}:${v.n}:${i + 1}`), w[3])}${level(w[3]) >= 2 ? " known" : ""}" href="#/kata/${w[3]}"><span class="ar">${w[0]}</span><span class="m">${esc(w[1])}</span><span class="t">${esc(w[2])}</span></a>`).join("")}</div>
+      <div class="words">${v.w.map((w, i) => `<a class="word ${m70 ? (wIn(`${n}:${v.n}:${i + 1}`, w[3]) ? "w70" : "wnew") : "k-" + wordKind(LI.get(`${n}:${v.n}:${i + 1}`), w[3])}${!m70 && level(w[3]) >= 2 ? " known" : ""}" href="#/kata/${w[3]}"><span class="ar">${w[0]}</span><span class="m">${esc(w[1])}</span><span class="t">${esc(w[2])}</span></a>`).join("")}</div>
       <div class="tr">${esc(v.t)}</div></div>`).join("")}</div>
   <div class="row" style="justify-content:space-between;margin-top:16px">
-    ${n > 1 ? `<a class="btn" href="#/surah/${n - 1}">← ${esc(CHAPTERS[n - 2].name)}</a>` : "<span></span>"}
-    ${n < 114 ? `<a class="btn" href="#/surah/${n + 1}">${esc(CHAPTERS[n].name)} →</a>` : ""}</div>`;
+    ${n > 1 ? `<a class="btn" href="#/surah/${n - 1}${m70 ? "?m=70" : ""}">← ${esc(CHAPTERS[n - 2].name)}</a>` : "<span></span>"}
+    ${n < 114 ? `<a class="btn" href="#/surah/${n + 1}${m70 ? "?m=70" : ""}">${esc(CHAPTERS[n].name)} →</a>` : ""}</div>`;
   const box = document.getElementById("ayat");
   document.getElementById("m").onchange = (e) => { settings.showM = e.target.checked; saveSettings(); box.classList.toggle("hide-m", !settings.showM); };
   document.getElementById("t").onchange = (e) => { settings.showT = e.target.checked; saveSettings(); box.classList.toggle("hide-t", !settings.showT); };

@@ -1229,3 +1229,13 @@ h1 { font-weight: 800; }
 .marq .fw .ar { font-size: 28px; }
 .marq .fw-m { font-size: 13px; } .marq .fw-n { font-size: 10.5px; }
 .marq-g { gap: 10px; padding-right: 10px; }
+/* surah: mode 70% Plus */
+.words .word.w70 .ar { color: var(--accent-ink); }
+.words .word.wnew .ar { color: var(--coral-d); }
+.m70-in { color: var(--accent-ink); font-weight: 800; } .m70-out { color: var(--coral-d); font-weight: 800; }
+.m70 { margin: 12px 0 18px; display: grid; gap: 10px; }
+.m70-h { display: flex; gap: 16px; align-items: center; }
+.m70-p { font-size: 40px; font-weight: 800; color: var(--accent-ink); letter-spacing: -0.03em; line-height: 1; }
+.m70 summary { cursor: pointer; font-weight: 700; }
+.m70-l.in .ar { color: var(--accent-ink); } .m70-l.out .ar { color: var(--coral-d); }
+.toolbar .btn.sm { margin-left: auto; }
