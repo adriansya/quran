@@ -267,9 +267,9 @@ export async function renderDashboard(root, ctx) {
   const SUR = [1, 103, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114];
   const sTot = {}, sCov = {};
   OCC.forEach((locs, id) => { for (const l of locs) { const sn = +l.slice(0, l.indexOf(":")); if (!SUR.includes(sn)) continue; sTot[sn] = (sTot[sn] || 0) + 1; if (inti.has(id)) sCov[sn] = (sCov[sn] || 0) + 1; } });
-  const sr = SUR.map((n) => ({ n, name: CH[n - 1].name, ar: CH[n - 1].ar, f: (sCov[n] || 0) / sTot[n], tot: sTot[n], cov: sCov[n] || 0 })).sort((a, b) => b.f - a.f);
+  const sr = SUR.map((n) => ({ n, name: CH[n - 1].name, ar: CH[n - 1].ar, f: (sCov[n] || 0) / sTot[n], tot: sTot[n], cov: sCov[n] || 0 })).sort((a, b) => b.f - a.f).slice(0, 10);
   const c9 = card("Surat yang langsung terbuka",
-    `Dengan <b>160 kata inti 70% Plus</b> saja, sebagian besar kata di surat-surat yang biasa dibaca saat salat sudah kamu kenali. Contohnya <b>${sr[0].name}</b>: ${pct0(sr[0].f)} katanya sudah tercakup. <b>Klik nama surat</b> untuk melihat kata mana yang sudah termasuk 70% Plus dan mana yang masih baru.`,
+    `Dengan <b>160 kata inti 70% Plus</b>, sebagian besar kata di surat yang biasa dibaca saat salat sudah kamu kenali. <b>Klik nama surat</b> untuk melihat kata mana yang sudah termasuk 70% Plus.`,
     hbars(sr.map((x) => ({ label: x.name, labelAr: x.ar, value: x.f, href: `#/surah/${x.n}?m=70`, tipTitle: `${x.n}. ${x.name}`, tip: [[pct0(x.f), "kata dikenali dengan 160 kata"], [`${C.fmt(x.cov)} dari ${C.fmt(x.tot)}`, "kata"]] })), pct0, { cls: "s3" }),
     { head: ["Surat", "Kata dikenali", "Total kata", "%"], rows: sr.map((x) => [`${x.n}. ${x.name}`, C.fmt(x.cov), C.fmt(x.tot), pct1(x.f)]) });
 
@@ -283,5 +283,6 @@ export async function renderDashboard(root, ctx) {
     { head: ["Nabi", "Nama", "Disebut"], rows: nabi.map((x) => [x.ar, x.mean[0] || "", C.fmt(x.n)]) });
   // Beranda: kurva cakupan sebagai "bukti angka" di atas; sisanya sebagai fakta menarik.
   if (C.proof) C.proof.replaceChildren(c1);
-  root.replaceChildren(head, el("div", { class: "dgrid" }, [c9, c11, c8, c2, c3]));
+  c9.classList.add("pair"); c11.classList.add("pair");
+  root.replaceChildren(head, el("div", { class: "dgrid" }, [c8, c9, c11, c2, c3]));
 }

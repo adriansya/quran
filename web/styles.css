@@ -1239,3 +1239,9 @@ h1 { font-weight: 800; }
 .m70 summary { cursor: pointer; font-weight: 700; }
 .m70-l.in .ar { color: var(--accent-ink); } .m70-l.out .ar { color: var(--coral-d); }
 .toolbar .btn.sm { margin-left: auto; }
+/* kartu berdampingan sama tinggi; "Lihat tabel" rata bawah */
+.dgrid { align-items: stretch; }
+.dgrid .dcard { display: flex; flex-direction: column; }
+.dgrid .dcard > .dtable { margin-top: auto; }
+.dcard.pair .dsub { min-height: 4.9em; }
+.dcard.pair .hb-row { min-height: 38px; align-items: center; }
