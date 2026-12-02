@@ -232,11 +232,14 @@ export async function pageStudy() {
       <button class="idk" id="idk" type="button">Saya belum tahu, tampilkan jawabannya</button>
       <section class="res" id="res" hidden>
         <p class="verdict" id="verdict"></p>
-        <div class="rate" id="rate">
-          <button type="button" data-r="1">Lagi<small id="i1"></small></button>
-          <button type="button" data-r="2">Sulit<small id="i2"></small></button>
-          <button type="button" data-r="3">Baik<small id="i3"></small></button>
-          <button type="button" data-r="4">Mudah<small id="i4"></small></button>
+        <div id="rateBox">
+          <p class="rate-q"><b>Bagaimana soal tadi?</b> <span>Pilih seberapa mudah kamu mengingat artinya. Ini menentukan kapan kata ini muncul lagi.</span></p>
+          <div class="rate" id="rate">
+            <button type="button" data-r="1"><span class="rt">Lagi</span><span class="rd">cuma menebak</span><small id="i1"></small></button>
+            <button type="button" data-r="2"><span class="rt">Sulit</span><span class="rd">ingat, tapi lama</span><small id="i2"></small></button>
+            <button type="button" data-r="3"><span class="rt">Baik</span><span class="rd">ingat</span><small id="i3"></small></button>
+            <button type="button" data-r="4"><span class="rt">Mudah</span><span class="rd">langsung tahu</span><small id="i4"></small></button>
+          </div>
         </div>
         <button class="btn primary next" id="dNext" type="button" hidden>Lanjut</button>
         <dl class="det" id="det"></dl>
@@ -384,12 +387,12 @@ export async function pageStudy() {
       combo = 0; $("combo").hidden = true;
       $("card").classList.remove("shake"); void $("card").offsetWidth; $("card").classList.add("shake");
     }
-    if (drill) { $("rate").hidden = true; $("dNext").hidden = false; if (right) drill.right++; else S.st.w[cur] = (S.st.w[cur] || 0) + 1; }
+    if (drill) { $("rateBox").hidden = true; $("rate").hidden = true; $("dNext").hidden = false; if (right) drill.right++; else S.st.w[cur] = (S.st.w[cur] || 0) + 1; }
     else if (right) {
-      $("rate").hidden = false; $("dNext").hidden = true;
+      $("rateBox").hidden = false; $("rate").hidden = false; $("dNext").hidden = true;
       const pv = S.preview(S.card(cur));
-      for (const r of [1, 2, 3, 4]) { $("i" + r).textContent = S.fmtT(pv[r]); }
-    } else { $("rate").hidden = true; $("dNext").hidden = false; }
+      for (const r of [1, 2, 3, 4]) { $("i" + r).textContent = "muncul lagi " + S.fmtT(pv[r]); }
+    } else { $("rateBox").hidden = true; $("rate").hidden = true; $("dNext").hidden = false; }
     // detail kata
     $("det").innerHTML = `
       <dt>Arti</dt><dd><b>${C.esc(L.mean.join("; "))}</b></dd>
