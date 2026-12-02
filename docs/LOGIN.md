@@ -38,6 +38,13 @@ update public.progres set state = (select state from public.progres_riwayat
   where email = 'nama@email.com';
 ```
 
+## Nama & nomor HP
+
+Jalankan [`profil.sql`](profil.sql) di SQL Editor (sekali). Setelah itu pendaftaran baru wajib mengisi **nama, email,
+nomor HP, dan PIN**; masuk tetap cukup email + PIN. Akun lama yang belum punya nama/HP diajak melengkapinya sekali
+setelah masuk (bisa "Nanti saja"), dan bisa diubah kapan saja lewat menu akun → **Ubah data diri**.
+Nomor HP disimpan rapi (hanya angka, +62 menjadi 0).
+
 ## Halaman admin
 
 1. Supabase → **SQL Editor → New query**, tempel isi [`admin.sql`](admin.sql), ganti `EMAIL_ADMIN` di baris terakhir

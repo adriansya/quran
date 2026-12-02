@@ -7,6 +7,8 @@ import { adminRpc, isAdmin, currentUser } from "./sync.js";
 const DAY = 864e5;
 const daysAgo = (t) => (t ? Math.floor((Date.now() - new Date(t).getTime()) / DAY) : Infinity);
 const tgl = (t) => (t ? new Date(t).toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" }) : "—");
+// tautan WhatsApp: 08xx → 628xx
+const waLink = (hp) => `https://wa.me/${String(hp).replace(/[^0-9]/g, "").replace(/^0/, "62")}`;
 const lalu = (t) => { const d = daysAgo(t); return d === Infinity ? "belum pernah" : d === 0 ? "hari ini" : d === 1 ? "kemarin" : `${d} hari lalu`; };
 
 export async function pageAdmin(C) {
@@ -48,28 +50,29 @@ export async function pageAdmin(C) {
     <div class="adm-bars">${perHari.map((x) => `<div class="adm-b" title="${x.d === 0 ? "hari ini" : x.d + " hari lalu"}: ${x.n} pendaftar"><span style="height:${(x.n / maxH) * 100}%"></span>${x.n ? `<i>${x.n}</i>` : ""}</div>`).join("")}</div>
     <div class="adm-ax small muted"><span>30 hari lalu</span><span>hari ini</span></div></div>
   <div class="card">
-    <div class="card-h"><h2>Pengguna</h2><input id="aq" type="search" placeholder="Cari email…" autocomplete="off"></div>
+    <div class="card-h"><h2>Pengguna</h2><input id="aq" type="search" placeholder="Cari nama, email, atau HP…" autocomplete="off"></div>
     <div class="dscroll"><table class="dtbl adm-t"><thead><tr>
-      <th data-k="email">Email</th><th data-k="dibuat">Daftar</th><th data-k="diubah">Terakhir aktif</th><th data-k="nl">Kata lulus</th>
+      <th data-k="nama">Nama</th><th data-k="email">Email</th><th data-k="hp">HP</th><th data-k="dibuat">Daftar</th><th data-k="diubah">Terakhir aktif</th><th data-k="nl">Kata lulus</th>
       <th data-k="cov">Paham</th><th data-k="lv">Level</th><th data-k="sk">🔥</th><th data-k="hari">Hari aktif</th><th data-k="poin">Poin</th></tr></thead>
       <tbody id="arows"></tbody></table></div>
   </div>
   <section class="card adm-det" id="adet" hidden></section>`;
   const $ = (id) => document.getElementById(id);
   let key = "diubah", dir = -1;
-  const val = (u, k) => (k === "dibuat" || k === "diubah" ? (u[k] ? new Date(u[k]).getTime() : 0) : k === "email" ? u.email : u[k] || 0);
+  const val = (u, k) => (k === "dibuat" || k === "diubah" ? (u[k] ? new Date(u[k]).getTime() : 0) : ["email", "nama", "hp"].includes(k) ? (u[k] || "").toLowerCase() : u[k] || 0);
   function render() {
     const q = $("aq").value.trim().toLowerCase();
-    const rows = U.filter((u) => !q || u.email.includes(q)).sort((a, b) => (val(a, key) > val(b, key) ? dir : val(a, key) < val(b, key) ? -dir : 0));
+    const rows = U.filter((u) => !q || `${u.email} ${u.nama || ""} ${u.hp || ""}`.toLowerCase().includes(q)).sort((a, b) => (val(a, key) > val(b, key) ? dir : val(a, key) < val(b, key) ? -dir : 0));
     $("arows").innerHTML = rows.map((u) => `<tr data-e="${esc(u.email)}">
-      <td><a href="#" class="adm-e">${esc(u.email)}</a></td><td>${tgl(u.dibuat)}</td><td>${lalu(u.diubah)}</td>
+      <td><a href="#" class="adm-e">${esc(u.nama || "(tanpa nama)")}</a></td><td>${esc(u.email)}</td><td>${u.hp ? `<a href="${waLink(u.hp)}" target="_blank" rel="noopener">${esc(u.hp)}</a>` : "—"}</td><td>${tgl(u.dibuat)}</td><td>${lalu(u.diubah)}</td>
       <td>${fmt(u.nl)}</td><td>${pct(u.cov)}</td><td>${u.nl ? `Level ${u.lv + 1}` : "—"}</td><td>${u.sk || ""}</td><td>${fmt(u.hari)}</td><td>${fmt(u.poin)}</td></tr>`).join("")
-      || `<tr><td colspan="9" class="muted">Belum ada pendaftar.</td></tr>`;
+      || `<tr><td colspan="11" class="muted">Belum ada pendaftar.</td></tr>`;
     document.querySelectorAll(".adm-t th").forEach((th) => th.classList.toggle("on", th.dataset.k === key));
   }
   $("aq").oninput = render;
   document.querySelector(".adm-t thead").onclick = (e) => { const k = e.target.closest("th")?.dataset.k; if (!k) return; dir = k === key ? -dir : -1; key = k; render(); };
   $("arows").onclick = async (e) => {
+    if (e.target.closest('a[target="_blank"]')) return; // tautan WhatsApp
     const tr = e.target.closest("tr[data-e]"); if (!tr) return; e.preventDefault();
     const u = U.find((x) => x.email === tr.dataset.e);
     $("adet").hidden = false; $("adet").innerHTML = `<p class="muted">Memuat detail ${esc(u.email)}…</p>`;
@@ -79,7 +82,8 @@ export async function pageAdmin(C) {
     const pass = (id) => st.cards[id]?.q === 1;
     const days = Array.from({ length: 30 }, (_, i) => { const k = T - 29 + i; return { k, ...(st.days?.["d" + k] || { r: 0, n: 0, ok: 0 }) }; });
     const maxR = Math.max(1, ...days.map((x) => x.r));
-    $("adet").innerHTML = `<div class="card-h"><h2>${esc(u.email)}</h2><button class="btn sm" id="aclose" type="button">Tutup</button></div>
+    $("adet").innerHTML = `<div class="card-h"><h2>${esc(u.nama || u.email)}</h2><button class="btn sm" id="aclose" type="button">Tutup</button></div>
+      <p class="small">${esc(u.email)}${u.hp ? ` · <a href="${waLink(u.hp)}" target="_blank" rel="noopener">WhatsApp ${esc(u.hp)}</a>` : " · nomor HP belum diisi"}</p>
       <p class="muted small">Daftar ${tgl(u.dibuat)} · terakhir aktif ${lalu(u.diubah)} · ${fmt(u.nl)} kata lulus (${fmt(u.dikuasai)} dikuasai) · paham ${pct(u.cov)} kata Al-Qur'an · ${fmt(u.poin)} poin</p>
       <h3>Level jalur paling sering</h3>
       <div class="lvtab">${LV.map((lv, i) => { const p = lv.ids.filter(pass).length; return `<div class="lv${p === lv.ids.length ? " ok" : ""}"><div class="lv-h"><b>Level ${i + 1}</b> <span>${esc(lv.nama)}</span></div>

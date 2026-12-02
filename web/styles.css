@@ -1257,3 +1257,6 @@ h1 { font-weight: 800; }
 #aq { font: inherit; padding: 6px 12px; border: 1px solid var(--line-d); border-radius: 12px; background: var(--surface); color: var(--text); }
 .adm-det { margin-top: 14px; }
 .adm-det h3 { margin: 16px 0 8px; font-size: 15px; }
+/* masuk / daftar */
+.login-tabs { margin: 4px 0 6px; } .login-tabs button { flex: 1; }
+#lgUp { display: grid; gap: 6px; } #lgUp[hidden] { display: none; }

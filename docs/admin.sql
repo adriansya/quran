@@ -2,6 +2,9 @@
 -- Aman dijalankan ulang. Membutuhkan docs/login-pin.sql yang sudah terpasang.
 -- Ganti EMAIL_ADMIN di baris paling bawah dengan email admin (huruf kecil), lalu jalankan.
 
+alter table public.akun add column if not exists nama text;
+alter table public.akun add column if not exists hp text;
+
 create table if not exists public.admin (email text primary key);
 alter table public.admin enable row level security;
 revoke all on public.admin from anon, authenticated;
@@ -24,7 +27,7 @@ begin
   if public.admin_email(p_token) is null then return json_build_object('ok', false, 'err', 'bukan_admin'); end if;
   return json_build_object('ok', true, 'users', (
     select coalesce(json_agg(u order by u.diubah desc nulls last), '[]'::json) from (
-      select a.email, a.dibuat, p.diubah,
+      select a.email, a.nama, a.hp, a.dibuat, p.diubah,
         (select count(*) from jsonb_object_keys(coalesce(p.state->'cards', '{}'::jsonb))) as kartu,
         (select coalesce(json_agg(c.key::int), '[]'::json) from jsonb_each(coalesce(p.state->'cards', '{}'::jsonb)) c
            where (c.value->>'q')::int = 1) as lulus,
