@@ -206,7 +206,7 @@ export async function renderDashboard(root, ctx) {
       ["Kata (kemunculan)", C.fmt(C.WORDS), `+ ${C.fmt(T - C.WORDS)} huruf menempel · ${C.fmt(ST.verses)} ayat`],
       ["Bentuk kata berbeda", C.fmt(ST.forms), "dengan imbuhan & i'rab"],
       ["Kata dasar", C.fmt(L.length), `${C.fmt(R.length)} akar kata`],
-      ["Muncul sekali saja", C.fmt(hapax), `${pct0(hapax / L.length)} dari kata dasar (hapax)`],
+      ["Muncul sekali saja", C.fmt(hapax), `${pct0(hapax / L.length)} kata dasar hanya muncul sekali`],
     ].map(([k, v, s]) => el("div", { class: "kpi" }, [el("div", { class: "kpi-k", text: k }), el("div", { class: "kpi-v", text: v }), el("div", { class: "kpi-s", text: s })]))),
   ]);
 
