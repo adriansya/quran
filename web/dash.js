@@ -242,7 +242,7 @@ export async function renderDashboard(root, ctx) {
   });
   const harf = kel[2];
   const c3 = card("Isim, fi'il, dan harf",
-    `Harf hanya <b>${C.fmt(harf.lem)}</b> kata dasar (${pct1(harf.lem / L.length)}), tetapi mengisi <b>${pct0(harf.tok / T)}</b> teks Al-Qur'an. Menguasai harf dan dhamir yang sedikit itu membuka banyak ayat.`,
+    `Harf hanya <b>${C.fmt(harf.lem)}</b> kata dasar (${pct1(harf.lem / L.length)}), tetapi mengisi <b>${pct0(harf.tok / T)}</b> teks Al-Qur'an. Menguasai harf yang sedikit itu membuka banyak ayat.`,
     el("div", {}, [
       el("div", { class: "donuts" }, [
         el("figure", {}, [donut(kel.map((x) => ({ ...x, value: x.lem, unit: "kata dasar" })), L.length, C.fmt(L.length), "kata dasar", C.fmt), el("figcaption", { text: "Menurut jumlah kata dasar" })]),
