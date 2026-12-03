@@ -1203,7 +1203,7 @@ h1 { font-weight: 800; }
 .dn-c { fill: var(--text); font: 800 24px "Plus Jakarta Sans", sans-serif; }
 .dn-cs { fill: var(--muted); font: 600 12px "Plus Jakarta Sans", sans-serif; }
 @media (max-width: 520px) { .donuts { gap: 8px; } .dn-c { font-size: 22px; } }
-/* karosel kata pertama: berjalan pelan ke kanan, berhenti saat disentuh/diarahkan */
+/* karosel kata pertama: berjalan pelan ke kiri, berhenti saat disentuh/diarahkan */
 .marq { overflow: hidden; padding: 6px 0 10px; -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); }
 .marq-t { display: flex; width: max-content; }
 .marq-g { display: flex; gap: 12px; padding-right: 12px; }
@@ -1211,7 +1211,7 @@ h1 { font-weight: 800; }
 @media (prefers-reduced-motion: no-preference) {
   .marq-t { animation: marq 70s linear infinite; }
   .marq:hover .marq-t, .marq:focus-within .marq-t { animation-play-state: paused; }
-  @keyframes marq { from { transform: translateX(-50%); } to { transform: translateX(0); } }
+  @keyframes marq { from { transform: translateX(0); } to { transform: translateX(-50%); } }
 }
 @media (prefers-reduced-motion: reduce) { .marq { overflow-x: auto; } .marq-g[aria-hidden] { display: none; } }
 .hb-bar.s3 { background: var(--s3); }
