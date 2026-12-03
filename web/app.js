@@ -167,7 +167,7 @@ async function modulIds() {
   const M = await getJSON("data/modul.json"), byBw = new Map(LEMMAS.map((L) => [L.bw, L.id]));
   return M.level[0].kata.map(([b]) => byBw.get(b)).filter((x) => x != null);
 }
-const lama = (d) => (d < 25 ? `± ${d} hari` : d <= 45 ? "± 1 bulan" : d < 75 ? `± ${Math.round(d / 7)} minggu` : `± ${Math.round(d / 30)} bulan`);
+const lama = (d) => (d <= 45 ? `± ${d} hari` : d < 75 ? `± ${Math.round(d / 7)} minggu` : `± ${(Math.round(d / 15) / 2).toString().replace(".", ",")} bulan`);
 function fillHome(H) {
   const $ = (id) => document.getElementById(id);
   if (!$("lvmap")) return;
@@ -177,7 +177,7 @@ function fillHome(H) {
   const from = H.src === "seq" ? Math.max(0, ci - 1) : 0, to = H.src === "seq" ? Math.min(L.length, from + 6) : L.length;
   $("advSub").textContent = H.src === "seq"
     ? "Jalur urut mushaf: kata baru diambil sesuai urutan kemunculannya, satu level = satu juz."
-    : `Mulai dari 70% Plus (160 kata), lalu naik level sampai 95%+. Perkiraan waktu dihitung dari ${npd} kata baru per hari.`;
+    : `Mulai dari 70% Plus (160 kata), lalu naik level sampai 95%+. Perkiraan waktu dihitung dari ${npd} kata baru per hari (bisa diubah di halaman Latihan); "total" dihitung dari awal Level 1.`;
   $("lvmap").innerHTML = L.slice(from, to).map((lv, k) => {
     const i = from + k, p = lv.all ? lv.pass / lv.all : 0, ok = lv.all && lv.pass === lv.all, cur = i === ci && !ok;
     const st = ok ? "ok" : lv.lock ? "lock" : cur ? "cur" : i < ci ? "go" : "next";
@@ -187,7 +187,8 @@ function fillHome(H) {
       ${H.src === "freq" ? `<div class="lvn-p">${esc(lv.label)}${/Inti|Bonus/.test(lv.nama) ? `<small>${esc(lv.nama.split(" ").pop())}</small>` : ""}</div>` : ""}
       <div class="lvn-t"><b>Level ${i + 1}</b>${lv.gelar ? ` · ${esc(lv.gelar)}` : ""}</div>
       <div class="lvn-s">${H.src === "freq" ? `${fmt(lv.tot)} kata` : esc(lv.nama)}</div>
-      <div class="lvn-n">${ok ? "Tuntas! 🎉" : lv.pass ? `${fmt(lv.pass)}/${fmt(lv.all)} lulus` : H.src === "freq" ? `⏱ ${lama(Math.ceil(lv.tot / npd))}` : `${fmt(lv.all)} kata baru`}</div>
+      <div class="lvn-n">${ok ? "Tuntas! 🎉" : lv.pass ? `${fmt(lv.pass)}/${fmt(lv.all)} lulus` : H.src === "freq" ? `⏱ ${lama(Math.ceil(lv.all / npd))}` : `${fmt(lv.all)} kata baru`}</div>
+      ${H.src === "freq" && i > 0 && !ok ? `<div class="lvn-c">total ${lama(Math.ceil(lv.tot / npd))}</div>` : ""}
     </li>`;
   }).join("");
 }
