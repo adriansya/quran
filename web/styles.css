@@ -644,10 +644,10 @@ h1 { font-size: 32px; }
 /* kaki */
 .footer { border-top: 1px solid color-mix(in srgb, var(--gold) 20%, var(--line)); margin-top: 28px; }
 /* logo: tulisan Arab bergaya kufi */
-.brand-ar { font-family: "Reem Kufi", "Amiri Quran", serif; font-weight: 600; font-size: 19px; line-height: 1; letter-spacing: 0; color: var(--gold); direction: rtl; padding-top: 2px; }
+.brand-ar { font-family: "El Messiri", "Amiri Quran", serif; font-weight: 600; font-size: 19px; line-height: 1; letter-spacing: 0; color: var(--gold); direction: rtl; padding-top: 2px; }
 @media (max-width: 400px) { .brand-ar { font-size: 16px; } }
 /* masuk: email + PIN */
-.login-ar { font-family: "Reem Kufi", "Amiri Quran", serif; font-weight: 600; font-size: 26px; direction: rtl; }
+.login-ar { font-family: "El Messiri", "Amiri Quran", serif; font-weight: 600; font-size: 26px; direction: rtl; }
 .login-l { font-size: 13px; font-weight: 600; color: var(--muted); margin-top: 4px; }
 .login-pin { letter-spacing: .5em; font-size: 20px !important; text-align: center; }
 .login-f .btn.primary { margin-top: 6px; justify-content: center; }
@@ -666,7 +666,7 @@ dialog.login h2 { font-family: var(--serif); font-weight: 600; }
 .footer { display: grid; gap: 8px; font-size: 12.5px; }
 .ft-top { display: flex; flex-wrap: wrap; gap: 6px 16px; justify-content: space-between; align-items: center; }
 .ft-brand { font-family: var(--serif); font-weight: 600; font-size: 15px; color: var(--text); display: inline-flex; gap: 8px; align-items: center; }
-.ft-brand .ar { font-family: "Reem Kufi", "Amiri Quran", serif; color: var(--gold); font-size: 15px; line-height: 1; }
+.ft-brand .ar { font-family: "El Messiri", "Amiri Quran", serif; color: var(--gold); font-size: 15px; line-height: 1; }
 .ft-use { margin: 0; color: var(--text); } .ft-use b { color: var(--gold); }
 .ft-data { margin: 0; }
 
@@ -1270,3 +1270,7 @@ h1 { font-weight: 800; }
 .rate-box { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); }
 .res .next { margin-top: 14px; margin-bottom: 0; }
 .lvn-c { font-size: 11.5px; color: var(--muted); font-weight: 600; }
+/* logo: El Messiri */
+.brand-ar { font-size: 22px; padding-top: 0; }
+@media (max-width: 720px) { .brand-ar { font-size: 21px; } }
+.ft-brand .ar { font-size: 17px; }
