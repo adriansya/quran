@@ -255,7 +255,7 @@ export async function renderDashboard(root, ctx) {
   const jz = ST.juz;
   const after10 = jz.slice(10).reduce((t, x) => t + x.new, 0) / 20;
   const c8 = card("Kata dasar baru per juz",
-    `Kalau belajar urut mushaf: juz 1 memperkenalkan <b>${C.fmt(jz[0].new)}</b> kata dasar baru, juz 2 <b>${C.fmt(jz[1].new)}</b>. Setelah juz 10 rata-rata hanya <b>${Math.round(after10)}</b> per juz. Beban terberat ada di awal.`,
+    `Kata dasar baru = kata yang belum pernah muncul di juz-juz sebelumnya. Juz 1 ada <b>${C.fmt(jz[0].new)}</b> kata baru, juz 2 ada <b>${C.fmt(jz[1].new)}</b> kata baru, dan setelah juz 10 rata-rata hanya <b>${Math.round(after10)}</b> kata baru per juz. Jadi makin jauh membaca, makin sedikit kata baru yang ditemui.`,
     columns(jz.map((x) => ({ label: String(x.j), value: x.new, cls: "s1", tipTitle: `Juz ${x.j}`, tip: [[C.fmt(x.new), "kata dasar baru"], [C.fmt(x.lem), "kata dasar di juz ini"], [C.fmt(x.tok), "kata"]] })),
       { aria: "Jumlah kata dasar baru per juz", fmt: C.fmt, labelIf: (c, i) => i < 2 || i === 29, xEvery: innerWidth < 600 ? 5 : 1, w: innerWidth < 600 ? 380 : 640, h: 240 }),
     { head: ["Juz", "Kata dasar baru", "Kata dasar di juz", "Kata"], rows: jz.map((x) => [String(x.j), C.fmt(x.new), C.fmt(x.lem), C.fmt(x.tok)]) }, true);
