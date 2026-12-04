@@ -3,8 +3,8 @@
     python3 build_modul.py
 
 Isi: daftar kata per level (kunci Buckwalter + nama kelompok), urut seperti di materi.
-Level 1 = 172 kata inti (urutan & kelompok dari materi_list.py), Level 2 = 100 kata bonus.
-Inti = 160 kata paling sering + 6 jamak taksir dari kata inti (berdampingan dengan mufradnya) + 6 isim pilihan.
+Level 1 = 170 kata inti (urutan & kelompok dari materi_list.py), Level 2 = 100 kata bonus.
+Inti = 160 kata paling sering + 6 jamak taksir dari kata inti (berdampingan dengan mufradnya) + 4 isim pilihan.
 Nomor kata (id) sengaja tidak dipakai supaya data ini tetap benar walau nomor kata bergeser.
 """
 import json, os, runpy, sys
@@ -20,7 +20,7 @@ TAMBAH = [
     # jamak taksir paling sering dari kata inti (berdampingan dengan mufradnya)
     "TKS:>anfus", "TKS:quluwb", "TKS:EibaAd", "TKS:rusul", "TKS:>aSoHa`b", "TKS:mala`}ikap",
     # isim pilihan
-    "kaviyr", "qaliyl", "xa`lid", "Ea`lam", "n~abiY~", "Hayaw`p",
+    "kaviyr", "qaliyl", "xa`lid", "Ea`lam",
 ]
 sys.argv = ["materi_list.py", "0", "0", "0", "Jenjang 70%", ",".join("+" + b for b in INTI160 + TAMBAH)]
 M = runpy.run_path(os.path.join(HERE, "materi_list.py"))
@@ -38,7 +38,7 @@ for k, _, _ in M["CLASS"]:
             order = [b for _, a, c, _ in M["PRON_PAIRS"] for b in dict.fromkeys((a, c)) if b in have]
             ys = sorted(ys, key=lambda x: order.index(x["bw"]))
         inti += [[x["bw"], j] for x in ys]
-assert len(inti) == 172, len(inti)
+assert len(inti) == 170, len(inti)
 
 BONUS = [
     ("Sifat-sifat Allah", ["xabiyr", "Hay~", "ganiY~", "Hamiyd", "Haliym", "wa`siE", "HafiyZ", "taw~aAb", "Ealiy~",
@@ -56,7 +56,7 @@ BONUS = [
               "zaroE", "nabaAt", "Hab~", "z~ayotuwn", "n~aEam", "Tayor", "daA^b~ap", "naAqap", "baqarap", "kalob",
               "xayol"]),
     # pengganti Dzulkifli supaya level 2 genap 100 kata: isim paling sering berikutnya di luar modul
-    ("Kata benda", ["mivol"]),
+    ("Kata benda", ["Hayaw`p"]),
 ]
 L = json.load(open(os.path.join(ROOT, "web", "data", "lemmas.json")))
 bws = {x["bw"] for x in L}
@@ -70,7 +70,7 @@ assert len(bonus) == 100, len(bonus)
 out = {
     "nama": "70% Plus",
     "level": [
-        {"nama": "70%+ Inti", "ket": "172 kata kunci: harf, isim, dan fi'il yang paling sering muncul", "kata": inti},
+        {"nama": "70%+ Inti", "ket": "170 kata kunci: harf, isim, dan fi'il yang paling sering muncul", "kata": inti},
         {"nama": "70%+ Bonus", "ket": "sifat-sifat Allah, 25 nabi, nama kitab/tokoh/tempat, alam, dan kata benda", "kata": bonus},
     ],
 }

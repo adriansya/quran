@@ -1,8 +1,8 @@
 # Materi Jenjang 80%
 
-**150 kata dasar = 8,1% dari seluruh kata dalam Al-Qur'an**
+**150 kata dasar = 8,2% dari seluruh kata dalam Al-Qur'an**
 
-Lanjutan dari 70% Plus (272 kata, 72,3%). Ditambah 150 kata ini, totalnya **422 kata = 80,4%** dari seluruh kata dalam Al-Qur'an.
+Lanjutan dari 70% Plus (270 kata, 72,2%). Ditambah 150 kata ini, totalnya **420 kata = 80,3%** dari seluruh kata dalam Al-Qur'an.
 
 | Kelas | Jumlah kata | Cakupan |
 |---|---|---|
@@ -95,18 +95,19 @@ Kata yang menunjukkan tempat atau posisi: "antara", "di sisi", "bersama", "selai
 | 14 | تَحْتَ | di bawah | 51 |
 | 15 | فَوْقَ | di atas | 41 |
 
-### Kata sifat (6 kata · 0,3%)
+### Kata sifat (7 kata · 0,4%)
 
 Kata yang menerangkan keadaan: "baik", "saleh", "jelas", "agung", "pertama", "lebih banyak". Termasuk **isim tafdhil** (اسْمُ تَفْضِيلٍ), yaitu bentuk "lebih …" atau "paling …" seperti أَكْثَرُ.
 
 | No. | Kata | Arti | × |
 |---|---|---|---|
-| 16 | أَلِيمٌ | pedih | 72 |
-| 17 | آخَرُ | yang lain | 70 |
-| 18 | شَدِيدٌ | keras; sangat | 52 |
-| 19 | أَعْلَمُ | lebih mengetahui | 49 |
-| 20 | طَيِّبٌ | baik; yang baik-baik; halal | 46 |
-| 21 | كَبِيرٌ | besar | 40 |
+| 16 | مِثْلٌ | seperti | 75 |
+| 17 | أَلِيمٌ | pedih | 72 |
+| 18 | آخَرُ | yang lain | 70 |
+| 19 | شَدِيدٌ | keras; sangat | 52 |
+| 20 | أَعْلَمُ | lebih mengetahui | 49 |
+| 21 | طَيِّبٌ | baik; yang baik-baik; halal | 46 |
+| 22 | كَبِيرٌ | besar | 40 |
 
 ### Kata jumlah (2 kata · 0,1%)
 
@@ -114,8 +115,8 @@ Kata yang menunjukkan jumlah atau batasan: "setiap/semua", "sebagian", "selain".
 
 | No. | Kata | Arti | × |
 |---|---|---|---|
-| 22 | أَحَدٌ | seseorang; satu; Yang Maha Esa | 74 |
-| 23 | جَمِيعٌ | semua; seluruhnya | 53 |
+| 23 | أَحَدٌ | seseorang; satu; Yang Maha Esa | 74 |
+| 24 | جَمِيعٌ | semua; seluruhnya | 53 |
 
 ### Kata benda: orang & makhluk (16 kata · 0,8%)
 
@@ -123,63 +124,62 @@ Sebutan untuk Tuhan, manusia, malaikat, dan kelompok orang: "Tuhan", "rasul", "k
 
 | No. | Kata | Arti | × |
 |---|---|---|---|
-| 24 | إِنْسَانٌ | manusia | 65 |
-| 25 | آبَاءٌ (jamak أَبٌ) | ayah-ayah | 64 |
-| 26 | صَادِقٌ | orang yang benar; jujur | 60 |
-| 27 | نِسَاءٌ | perempuan-perempuan; istri-istri | 57 |
-| 28 | أَزْوَاجٌ (jamak زَوْجٌ) | isteri-isteri; berpasangan; pasangan/golongan | 52 |
-| 29 | مُجْرِمٌ | orang yang berdosa; pendosa | 52 |
-| 30 | أُمَّةٌ | umat; jangka waktu | 51 |
-| 31 | نَذِيرٌ | pemberi peringatan | 50 |
-| 32 | مُشْرِكٌ | orang musyrik | 49 |
-| 33 | مُتَّقٍ | orang yang bertakwa | 49 |
-| 34 | أُولُو | yang mempunyai (jamak); para pemilik | 45 |
-| 35 | عَدُوٌّ | musuh | 43 |
-| 36 | أَوْلِيَاءُ (jamak وَلِيٌّ) | pemimpin; pelindung; penolong | 42 |
-| 37 | مُسْلِمٌ | orang yang berserah diri; muslim | 42 |
-| 38 | مُحْسِنٌ | orang yang berbuat baik | 39 |
-| 39 | شُرَكَاءُ (jamak شَرِيكٌ) | sekutu-sekutu; sekutu | 37 |
+| 25 | نَبِيٌّ | nabi | 70 |
+| 26 | إِنْسَانٌ | manusia | 65 |
+| 27 | آبَاءٌ (jamak أَبٌ) | ayah-ayah | 64 |
+| 28 | صَادِقٌ | orang yang benar; jujur | 60 |
+| 29 | نِسَاءٌ | perempuan-perempuan; istri-istri | 57 |
+| 30 | أَزْوَاجٌ (jamak زَوْجٌ) | isteri-isteri; berpasangan; pasangan/golongan | 52 |
+| 31 | مُجْرِمٌ | orang yang berdosa; pendosa | 52 |
+| 32 | أُمَّةٌ | umat; jangka waktu | 51 |
+| 33 | نَذِيرٌ | pemberi peringatan | 50 |
+| 34 | مُشْرِكٌ | orang musyrik | 49 |
+| 35 | مُتَّقٍ | orang yang bertakwa | 49 |
+| 36 | أُولُو | yang mempunyai (jamak); para pemilik | 45 |
+| 37 | عَدُوٌّ | musuh | 43 |
+| 38 | أَوْلِيَاءُ (jamak وَلِيٌّ) | pemimpin; pelindung; penolong | 42 |
+| 39 | مُسْلِمٌ | orang yang berserah diri; muslim | 42 |
+| 40 | مُحْسِنٌ | orang yang berbuat baik | 39 |
 
-### Kata benda: benda & hal (34 kata · 1,6%)
+### Kata benda: benda & hal (33 kata · 1,6%)
 
 Benda nyata (bumi, langit, api, tangan) dan hal yang abstrak (rahmat, ilmu, agama, petunjuk). Sebagian berupa **masdar** (مَصْدَرٌ), yaitu kata benda yang berasal dari kata kerja, misalnya قَوْلٌ "perkataan" dari قَالَ "berkata".
 
 | No. | Kata | Arti | × |
 |---|---|---|---|
-| 40 | بَيِّنَةٌ | bukti yang nyata; keterangan | 71 |
-| 41 | قِيَامَةٌ | kiamat | 70 |
-| 42 | أَيْدٍ (jamak يَدٌ) | tangan; tangan-tangan | 66 |
-| 43 | أَمْوَالٌ (jamak مَالٌ) | harta; harta kekayaan | 61 |
-| 44 | سَيِّئَةٌ | keburukan; kejahatan; kesalahan | 58 |
-| 45 | رِزْقٌ | rezeki | 55 |
-| 46 | أَجَلٌ | ajal; batas waktu | 52 |
-| 47 | خَلْقٌ | penciptaan; makhluk | 52 |
-| 48 | أَنْهَارٌ (jamak نَهَرٌ) | sungai-sungai; sungai | 51 |
-| 49 | مَوْتٌ | kematian | 50 |
-| 50 | سُوءٌ | keburukan; kejahatan | 50 |
-| 51 | غَيْبٌ | yang gaib; gaib | 49 |
-| 52 | وَعْدٌ | janji | 49 |
-| 53 | مُلْكٌ | kerajaan; kekuasaan | 48 |
-| 54 | سَاعَةٌ | hari kiamat; saat; waktu | 48 |
-| 55 | نِعْمَةٌ | nikmat | 47 |
-| 56 | إِيمَانٌ | iman | 45 |
-| 57 | صِرَاطٌ | jalan | 45 |
-| 58 | حَمْدٌ | pujian; segala puji | 43 |
-| 59 | جَزَاءٌ | balasan | 42 |
-| 60 | كَلِمَةٌ | kalimat; kata; ketetapan | 42 |
-| 61 | سَلَامٌ | keselamatan; kesejahteraan; salam | 42 |
-| 62 | أَعْمَالٌ (jamak عَمَلٌ) | perbuatan | 41 |
-| 63 | أَيْمَانٌ (jamak يَمِينٌ) | sumpah-sumpah; sumpah | 41 |
-| 64 | سُبْحَانَ | Maha Suci | 41 |
-| 65 | وَيْلٌ | celaka; kecelakaan | 40 |
-| 66 | إِذْنٌ | izin | 39 |
-| 67 | حِسَابٌ | perhitungan; hisab | 39 |
-| 68 | مَعْرُوفٌ | yang baik; kebaikan; yang patut | 39 |
-| 69 | ضَلَالٌ | kesesatan | 38 |
-| 70 | أَبْصَارٌ (jamak بَصَرٌ) | penglihatan; pandangan/mata | 38 |
-| 71 | وُجُوهٌ (jamak وَجْهٌ) | wajah-wajah; muka-muka | 38 |
-| 72 | قَرْيَةٌ | negeri; kota | 38 |
-| 73 | بُيُوتٌ (jamak بَيْتٌ) | rumah-rumah; rumah | 37 |
+| 41 | بَيِّنَةٌ | bukti yang nyata; keterangan | 71 |
+| 42 | قِيَامَةٌ | kiamat | 70 |
+| 43 | أَيْدٍ (jamak يَدٌ) | tangan; tangan-tangan | 66 |
+| 44 | أَمْوَالٌ (jamak مَالٌ) | harta; harta kekayaan | 61 |
+| 45 | سَيِّئَةٌ | keburukan; kejahatan; kesalahan | 58 |
+| 46 | رِزْقٌ | rezeki | 55 |
+| 47 | أَجَلٌ | ajal; batas waktu | 52 |
+| 48 | خَلْقٌ | penciptaan; makhluk | 52 |
+| 49 | أَنْهَارٌ (jamak نَهَرٌ) | sungai-sungai; sungai | 51 |
+| 50 | مَوْتٌ | kematian | 50 |
+| 51 | سُوءٌ | keburukan; kejahatan | 50 |
+| 52 | غَيْبٌ | yang gaib; gaib | 49 |
+| 53 | وَعْدٌ | janji | 49 |
+| 54 | مُلْكٌ | kerajaan; kekuasaan | 48 |
+| 55 | سَاعَةٌ | hari kiamat; saat; waktu | 48 |
+| 56 | نِعْمَةٌ | nikmat | 47 |
+| 57 | إِيمَانٌ | iman | 45 |
+| 58 | صِرَاطٌ | jalan | 45 |
+| 59 | حَمْدٌ | pujian; segala puji | 43 |
+| 60 | جَزَاءٌ | balasan | 42 |
+| 61 | كَلِمَةٌ | kalimat; kata; ketetapan | 42 |
+| 62 | سَلَامٌ | keselamatan; kesejahteraan; salam | 42 |
+| 63 | أَعْمَالٌ (jamak عَمَلٌ) | perbuatan | 41 |
+| 64 | أَيْمَانٌ (jamak يَمِينٌ) | sumpah-sumpah; sumpah | 41 |
+| 65 | سُبْحَانَ | Maha Suci | 41 |
+| 66 | وَيْلٌ | celaka; kecelakaan | 40 |
+| 67 | إِذْنٌ | izin | 39 |
+| 68 | حِسَابٌ | perhitungan; hisab | 39 |
+| 69 | مَعْرُوفٌ | yang baik; kebaikan; yang patut | 39 |
+| 70 | ضَلَالٌ | kesesatan | 38 |
+| 71 | أَبْصَارٌ (jamak بَصَرٌ) | penglihatan; pandangan/mata | 38 |
+| 72 | وُجُوهٌ (jamak وَجْهٌ) | wajah-wajah; muka-muka | 38 |
+| 73 | قَرْيَةٌ | negeri; kota | 38 |
 
 ## Fi'il فِعْلٌ (77 kata · 4,3%)
 
