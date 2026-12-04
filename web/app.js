@@ -37,6 +37,8 @@ let PAGE_LABEL = {};
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const pct = (x) => (x * 100).toFixed(1).replace(".", ",") + "%";
 const fmt = (n) => n.toLocaleString("id-ID");
+const PRON_SUFFIX = new Set(["PRON:h", "PRON:hA", "PRON:k", "PRON:km", "PRON:kmA", "PRON:y", "PRON:nA"]);
+const PRON_BOTH = new Set(["PRON:hm", "PRON:hn", "PRON:hmA"]);
 const stripAr = (s) => s.replace(/[ً-ٰٟۖ-ۭـ]/g, "").replace(/[ٱأإآ]/g, "ا").replace(/ى/g, "ي");
 const rootSpaced = (r) => (r ? [...r].join(" ") : "—");
 // Tulisan di mushaf (rasm Utsmani) bila berbeda dari ejaan standar.
@@ -534,6 +536,13 @@ async function route() {
 (async () => {
   let M;
   [LEMMAS, CHAPTERS, M] = await Promise.all([getJSON("data/lemmas.json"), getJSON("data/chapters.json"), mushaf()]);
+  // Tampilan bersambung: huruf yang menempel di depan kata (فَـ، لِـ، كَـ) dan kata ganti bersambung di akhir kata
+  // (ـكَ، ـكُمْ). هُمْ، هُنَّ، هُمَا bisa terpisah maupun bersambung, jadi ditulis keduanya.
+  for (const L of LEMMAS) {
+    if (L.menempel) L.ar += "ـ";
+    else if (PRON_SUFFIX.has(L.bw)) L.ar = "ـ" + L.ar;
+    else if (PRON_BOTH.has(L.bw)) L.ar = `${L.ar} / ـ${L.ar}`;
+  }
   TOTAL_WORDS = LEMMAS.reduce((a, x) => a + x.n, 0);
   WORDS = TOTAL_WORDS - LEMMAS.reduce((a, x) => a + (x.menempel ? x.n : 0), 0);
   // pindahkan progres lama ke nomor kata versi terbaru, bertahap (v1 -> v2 -> v3)
