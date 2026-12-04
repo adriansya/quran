@@ -233,8 +233,6 @@ export async function pageStudy() {
       <section class="res" id="res" hidden>
         <p class="verdict" id="verdict"></p>
         <dl class="det" id="det"></dl>
-        <div class="blk"><div class="cxnav"><button type="button" class="btn sm" id="cxPrev" aria-label="Ayat sebelumnya">‹</button><span id="cxLab" class="small muted"></span><button type="button" class="btn sm" id="cxNext" aria-label="Ayat berikutnya">›</button></div>
-          <div id="cx"></div></div>
         <div id="rateBox" class="rate-box">
           <p class="rate-q"><b>Bagaimana soal tadi?</b> <span>Pilih seberapa mudah kamu mengingat artinya. Ini menentukan kapan kata ini muncul lagi.</span></p>
           <div class="rate" id="rate">
@@ -284,7 +282,7 @@ export async function pageStudy() {
     </aside>
   </div>`;
   const $ = (id) => document.getElementById(id);
-  let cur = null, answered = false, right = false, cxList = [], cxi = 0, drill = null, timer = null, combo = 0, best = 0;
+  let cur = null, answered = false, right = false, drill = null, timer = null, combo = 0, best = 0;
 
   // --- panel pengaturan ---
   function syncSide() {
@@ -403,29 +401,11 @@ export async function pageStudy() {
       ${L.rasm ? `<dt>Tulisan mushaf</dt><dd class="rasm-dd"><span class="ar">${L.rasm}</span>${L.rasmX ? ' <span class="pill khas">ejaan khas mushaf</span>' : ""}</dd>` : ""}
       ${C.sharafRows(L)}
       <dt>Akar</dt><dd>${L.root ? `<span class="ar dar">${C.rootSpaced(L.root)}</span>` : "—"} <span class="muted">· muncul ${C.fmt(L.n)}×</span></dd>`;
-    // konteks: utamakan ayat di sumber yang dipilih
-    const os = IDX.occ[cur], src = S.st.src;
-    const sorted = src === "freq" ? os : [...os.filter((o) => inRange(o, src)), ...os.filter((o) => !inRange(o, src))];
-    const groups = [];
-    for (const o of sorted) {
-      const k = o.loc.split(":").slice(0, 2).join(":"), g = groups.find((x) => x.k === k);
-      if (g) g.locs.push(o.loc); else groups.push({ k, locs: [o.loc], p: o.p });
-      if (groups.length >= 40) break;
-    }
-    cxList = groups; cxi = 0; showCx();
     updateCounts();
     // Tombol pilihan baru saja dinonaktifkan; pindahkan fokus agar pintasan keyboard (1–4, Spasi, Enter) tetap jalan.
     const next = !$("rate").hidden ? $("rate").querySelector('[data-r="3"]') : $("dNext");
     next.focus({ preventScroll: true });
   }
-  async function showCx() {
-    const g = cxList[cxi];
-    $("cxLab").textContent = `Ayat ${cxi + 1} dari ${cxList.length}${cxList.length >= 40 ? "+" : ""} · hal. ${g.p}`;
-    $("cxPrev").disabled = cxi === 0; $("cxNext").disabled = cxi >= cxList.length - 1;
-    $("cx").innerHTML = await C.verseHTML(g.locs);
-  }
-  $("cxPrev").onclick = () => { if (cxi > 0) { cxi--; showCx(); } };
-  $("cxNext").onclick = () => { if (cxi < cxList.length - 1) { cxi++; showCx(); } };
   $("idk").onclick = () => answer(null);
   $("rate").querySelectorAll("button").forEach((b) => (b.onclick = () => grade(+b.dataset.r)));
   $("dNext").onclick = () => (drill ? drillNext() : grade(1));
