@@ -12,7 +12,7 @@ const waLink = (hp) => `https://wa.me/${String(hp).replace(/[^0-9]/g, "").replac
 const lalu = (t) => { const d = daysAgo(t); return d === Infinity ? "belum pernah" : d === 0 ? "hari ini" : d === 1 ? "kemarin" : `${d} hari lalu`; };
 
 export async function pageAdmin(C) {
-  const { app, LEMMAS, TOTAL_WORDS, fmt, pct, esc, getJSON } = C;
+  const { app, LEMMAS, TOTAL_WORDS, fmt, pct, esc, getJSON, K } = C;
   if (!currentUser() || !(await isAdmin())) {
     app.innerHTML = `<div class="empty gate"><div class="gate-ic">🔒</div><h1>Admin</h1><p class="muted">Halaman ini hanya untuk admin. Masuk dengan email admin terlebih dahulu.</p></div>`;
     return;
@@ -39,6 +39,8 @@ export async function pageAdmin(C) {
   const maxH = Math.max(1, ...perHari.map((x) => x.n));
 
   app.innerHTML = `<h1>Admin</h1>
+  <div class="adm-tabs" role="tablist"><button type="button" class="on" data-t="user">👥 Pengguna</button><button type="button" data-t="kor">✏️ Koreksi arti</button></div>
+  <div id="t-user">
   <p class="muted">Data pendaftar (masuk dengan email + PIN). Pengunjung yang belum masuk tidak tercatat di sini; lihat trafiknya di Cloudflare Web Analytics.</p>
   <div class="grid stats">
     <div class="card stat"><div class="v">${fmt(n)}</div><div class="k">total pendaftar</div></div>
@@ -56,7 +58,9 @@ export async function pageAdmin(C) {
       <th data-k="cov">Paham</th><th data-k="lv">Level</th><th data-k="sk">🔥</th><th data-k="hari">Hari aktif</th><th data-k="poin">Poin</th></tr></thead>
       <tbody id="arows"></tbody></table></div>
   </div>
-  <section class="card adm-det" id="adet" hidden></section>`;
+  <section class="card adm-det" id="adet" hidden></section>
+  </div>
+  <div id="t-kor" hidden></div>`;
   const $ = (id) => document.getElementById(id);
   let key = "diubah", dir = -1;
   const val = (u, k) => (k === "dibuat" || k === "diubah" ? (u[k] ? new Date(u[k]).getTime() : 0) : ["email", "nama", "hp"].includes(k) ? (u[k] || "").toLowerCase() : u[k] || 0);
@@ -94,4 +98,82 @@ export async function pageAdmin(C) {
     $("aclose").onclick = () => { $("adet").hidden = true; };
   };
   render();
+  document.querySelector(".adm-tabs").onclick = (e) => {
+    const t = e.target.closest("button")?.dataset.t; if (!t) return;
+    document.querySelectorAll(".adm-tabs button").forEach((b) => b.classList.toggle("on", b.dataset.t === t));
+    $("t-user").hidden = t !== "user"; $("t-kor").hidden = t !== "kor";
+    if (t === "kor" && !$("t-kor").dataset.ok) { $("t-kor").dataset.ok = 1; koreksiUI(C, $("t-kor")); }
+  };
+}
+
+// ---------- Koreksi arti kata dasar ----------
+const HARAKAT = /[\u064B-\u065F\u0670\u0640\u06D6-\u06ED]/g;
+const polos = (t) => String(t || "").replace(HARAKAT, "").replace(/[أإآٱ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه");
+
+async function koreksiUI(C, box) {
+  const { LEMMAS, fmt, esc, K } = C;
+  const byBw = new Map(LEMMAS.map((L) => [L.bw, L]));
+  box.innerHTML = `<p class="muted">Ubah arti kata dasar (bukan terjemah per kata di ayat). Perubahan langsung berlaku untuk semua pengguna
+    dan tidak memengaruhi progres hafalan. Arti asli tetap tersimpan dan bisa dikembalikan kapan saja.</p>
+    <div class="card"><div class="card-h"><h2>Cari kata</h2><input id="kq" type="search" placeholder="Arab, latin, atau arti… (mis. قلب, qalb, hati)" autocomplete="off"></div>
+      <div id="kres"></div></div>
+    <section class="card kor-ed" id="ked" hidden></section>
+    <div class="card"><div class="card-h"><h2>Sudah dikoreksi</h2><span class="muted small" id="kn"></span></div><div id="klist"><p class="muted">Memuat…</p></div></div>`;
+  const $ = (id) => document.getElementById(id);
+  let daftar = [];
+  const row = (L, extra = "") => `<tr data-bw="${esc(L.bw)}"><td class="ar dar">${L.ar}</td><td>${esc(L.mean.join("; "))}${L.koreksi ? ' <span class="pill">dikoreksi</span>' : ""}</td>
+    <td class="muted">${fmt(L.n)}×</td>${extra}<td><button type="button" class="btn sm">Ubah</button></td></tr>`;
+
+  async function muatDaftar() {
+    const j = await adminRpc("admin_koreksi_daftar").catch((e) => ({ ok: false, err: e.message }));
+    if (!j.ok) { $("klist").innerHTML = `<p class="muted">Gagal memuat (${esc(j.err || "")}). Sudahkah docs/koreksi.sql dijalankan di Supabase?</p>`; return; }
+    daftar = j.list;
+    $("kn").textContent = `${daftar.length} kata`;
+    $("klist").innerHTML = daftar.length ? `<div class="dscroll"><table class="dtbl kor-t"><thead><tr><th>Kata</th><th>Arti sekarang</th><th>×</th><th>Arti asli</th><th>Diubah</th><th></th></tr></thead><tbody>${
+      daftar.map((d) => { const L = byBw.get(d.bw); return L ? row(L, `<td class="muted">${esc((L.mean0 || []).join("; "))}</td><td class="muted small">${tgl(d.diubah)}</td>`) : ""; }).join("")}</tbody></table></div>`
+      : `<p class="muted">Belum ada koreksi.</p>`;
+  }
+  function cari() {
+    const q = $("kq").value.trim().toLowerCase();
+    if (!q) { $("kres").innerHTML = ""; return; }
+    const qa = polos(q);
+    const hasil = LEMMAS.filter((L) => (/[\u0600-\u06FF]/.test(q) ? polos(L.ar).includes(qa) : (L.tr || "").toLowerCase().includes(q) || L.bw.toLowerCase() === q ||
+      L.mean.some((m) => m.toLowerCase().includes(q)) || (L.mean0 || []).some((m) => m.toLowerCase().includes(q)))).slice(0, 30);
+    $("kres").innerHTML = hasil.length ? `<div class="dscroll"><table class="dtbl kor-t"><tbody>${hasil.map((L) => row(L)).join("")}</tbody></table></div>` : `<p class="muted">Tidak ditemukan.</p>`;
+  }
+  function ubah(bw) {
+    const L = byBw.get(bw), ed = $("ked");
+    ed.hidden = false;
+    ed.innerHTML = `<div class="card-h"><h2><span class="ar dar">${L.ar}</span> <span class="muted small">No. ${fmt(L.id + 1)} · ${fmt(L.n)}× · ${esc(L.jenis?.[0] || "")}</span></h2>
+        <a class="btn sm" href="#/kata/${L.id}" target="_blank" rel="noopener">Lihat kata ↗</a></div>
+      <label class="kor-f"><b>Arti</b> <span class="muted small">satu arti per baris; baris pertama dipakai sebagai jawaban latihan</span>
+        <textarea id="km" rows="3">${esc(L.mean.join("\n"))}</textarea></label>
+      <div class="small muted">Arti asli: ${esc((L.mean0 || []).join("; "))}</div>
+      <label class="kor-f"><b>Catatan</b> <span class="muted small">opsional, tampil di penjelasan kata</span>
+        <textarea id="kc" rows="3">${esc(L.catatan || "")}</textarea></label>
+      ${L.catatan0 ? `<div class="small muted">Catatan asli: ${esc(L.catatan0)}</div>` : ""}
+      <div class="row"><button type="button" class="btn primary" id="ks">Simpan</button>
+        ${L.koreksi ? `<button type="button" class="btn" id="kr">Kembalikan ke asli</button>` : ""}
+        <button type="button" class="btn" id="kx">Batal</button><span class="small" id="kmsg"></span></div>`;
+    ed.scrollIntoView({ behavior: "smooth", block: "start" });
+    const kirim = async (m, c) => {
+      $("kmsg").textContent = "Menyimpan…";
+      const j = await adminRpc("admin_koreksi_simpan", { p_bw: bw, p_mean: m, p_catatan: c }).catch((e) => ({ ok: false, err: e.message }));
+      if (!j.ok) { $("kmsg").textContent = `Gagal: ${j.err}`; return; }
+      K.setOne(LEMMAS, bw, m || c ? { m, c } : null);
+      ed.hidden = true; cari(); muatDaftar();
+    };
+    $("ks").onclick = () => {
+      const m = $("km").value.split(/\n|;/).map((x) => x.trim()).filter(Boolean);
+      if (!m.length) { $("kmsg").textContent = "Arti tidak boleh kosong."; return; }
+      const c = $("kc").value.trim();
+      const sama = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+      kirim(sama(m, L.mean0) ? null : m, c === (L.catatan0 || "") ? null : c || null);
+    };
+    if ($("kr")) $("kr").onclick = () => { if (confirm("Kembalikan arti dan catatan kata ini ke aslinya?")) kirim(null, null); };
+    $("kx").onclick = () => { ed.hidden = true; };
+  }
+  $("kq").oninput = cari;
+  box.onclick = (e) => { const b = e.target.closest("tr[data-bw] button"); if (b) ubah(b.closest("tr").dataset.bw); };
+  muatDaftar();
 }

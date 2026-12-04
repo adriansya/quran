@@ -61,3 +61,18 @@ insert into public.admin (email) values ('email@lain.com') on conflict do nothin
 -- hapus admin
 delete from public.admin where email = 'email@lain.com';
 ```
+
+## Koreksi arti kata dasar (admin)
+
+1. Supabase → **SQL Editor** → **New query** → salin seluruh isi `docs/koreksi.sql` → **Run** (sekali saja; aman diulang).
+2. Buka web → masuk dengan email admin → menu **Admin** → tab **✏️ Koreksi arti**.
+3. Cari kata (tulisan Arab, latin, atau arti) → **Ubah** → isi arti (satu arti per baris; baris pertama dipakai sebagai
+   jawaban latihan) dan catatan bila perlu → **Simpan**. Tombol **Kembalikan ke asli** menghapus koreksi.
+
+Catatan:
+- Koreksi langsung berlaku untuk semua pengguna saat web dibuka (tanpa online-kan ulang), di Kosakata, halaman kata,
+  Latihan, dan Mushaf. Hanya arti kata dasar; terjemah per kata di ayat tidak berubah.
+- Progres pengguna tidak terpengaruh: progres hanya menyimpan nomor kata dan jadwal hafalan.
+- Koreksi disimpan per kunci kata (bukan nomor urut), jadi tetap cocok walau data kata dibangun ulang.
+  Semua perubahan juga tercatat di tabel `koreksi_riwayat`.
+- Sesekali koreksi bisa "dibekukan" ke data web (`scripts/mean_fix.py`) supaya materi PDF/MD ikut benar.

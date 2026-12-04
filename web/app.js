@@ -26,6 +26,7 @@ import { ring, poin, updateHud } from "./fun.js";
 import { renderDashboard } from "./dash.js";
 import { initSync, AUTH_HASH, currentUser, enabled as loginOn, openLogin, isAdmin } from "./sync.js";
 import { pageAdmin } from "./admin.js";
+import * as K from "./koreksi.js";
 S.load();
 const settings = Object.assign({ showT: true, showM: true }, store.get("settings", {}));
 const saveSettings = () => store.set("settings", settings);
@@ -529,7 +530,7 @@ async function route() {
       case "mushaf": await pageMushaf(q); break;
       case "latihan": await pageStudy(); break;
       case "capaian": case "progres": case "statistik": await pageProgres(); break;
-      case "admin": await pageAdmin({ app: $app, LEMMAS, TOTAL_WORDS, fmt, pct, esc, getJSON }); break;
+      case "admin": await pageAdmin({ app: $app, LEMMAS, TOTAL_WORDS, fmt, pct, esc, getJSON, K }); break;
       default: notFound();
     }
   } catch (e) { console.error(e); $app.innerHTML = `<div class="empty"><h1>Gagal memuat</h1><p class="muted">${esc(e.message)}</p></div>`; }
@@ -546,6 +547,8 @@ async function route() {
     else if (PRON_SUFFIX.has(L.bw)) L.ar = "ـ" + L.ar;
     else if (PRON_BOTH.has(L.bw)) L.ar = `${L.ar} / ـ${L.ar}`;
   }
+  // koreksi arti dari admin (Supabase); bila berubah, halaman digambar ulang kecuali sedang latihan/admin
+  K.init(LEMMAS, () => { if (!/^#\/(latihan|admin)/.test(location.hash)) route(); });
   TOTAL_WORDS = LEMMAS.reduce((a, x) => a + x.n, 0);
   WORDS = TOTAL_WORDS - LEMMAS.reduce((a, x) => a + (x.menempel ? x.n : 0), 0);
   // pindahkan progres lama ke nomor kata versi terbaru, bertahap (v1 -> v2 -> v3)

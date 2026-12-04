@@ -1254,7 +1254,7 @@ h1 { font-weight: 800; }
 .adm-ax { display: flex; justify-content: space-between; margin-top: 4px; }
 .adm-t th { cursor: pointer; white-space: nowrap; } .adm-t th.on { color: var(--accent-ink); }
 .adm-t td { white-space: nowrap; }
-#aq { font: inherit; padding: 6px 12px; border: 1px solid var(--line-d); border-radius: 12px; background: var(--surface); color: var(--text); }
+#aq, #kq { font: inherit; padding: 6px 12px; border: 1px solid var(--line-d); border-radius: 12px; background: var(--surface); color: var(--text); }
 .adm-det { margin-top: 14px; }
 .adm-det h3 { margin: 16px 0 8px; font-size: 15px; }
 /* masuk / daftar */
@@ -1274,3 +1274,15 @@ h1 { font-weight: 800; }
 .brand-ar { font-size: 22px; padding-top: 0; }
 @media (max-width: 720px) { .brand-ar { font-size: 21px; } }
 .ft-brand .ar { font-size: 17px; }
+
+/* Admin: tab & koreksi arti */
+.adm-tabs { display: flex; gap: 6px; margin: 4px 0 14px; }
+.adm-tabs button { font: inherit; font-weight: 600; padding: 8px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--muted); cursor: pointer; }
+.adm-tabs button.on { background: var(--accent); border-color: var(--accent); color: var(--on-accent, #fff); }
+.kor-t td { white-space: normal; vertical-align: middle; }
+.kor-t td.ar { font-size: 22px; white-space: nowrap; }
+.kor-ed { margin: 14px 0; }
+.kor-f { display: block; margin: 12px 0 4px; }
+.kor-f textarea { display: block; width: 100%; margin-top: 6px; font: inherit; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--text); resize: vertical; }
+.kor-ed .row { margin-top: 14px; align-items: center; gap: 8px; }
+#kq { width: min(360px, 100%); }
