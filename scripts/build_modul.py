@@ -3,7 +3,7 @@
     python3 build_modul.py
 
 Isi: daftar kata per level (kunci Buckwalter + nama kelompok), urut seperti di materi.
-Level 1 = 170 kata inti (urutan & kelompok dari materi_list.py), Level 2 = 100 kata bonus.
+Level 1 = 170 kata inti (kelompok dari materi_list.py, urutan kelompok mengikuti kurikulum: URUT), Level 2 = 100 kata bonus.
 Inti = 160 kata paling sering + 6 jamak taksir dari kata inti (berdampingan dengan mufradnya) + 4 isim pilihan.
 Nomor kata (id) sengaja tidak dipakai supaya data ini tetap benar walau nomor kata bergeser.
 """
@@ -26,7 +26,17 @@ sys.argv = ["materi_list.py", "0", "0", "0", "Jenjang 70%", ",".join("+" + b for
 M = runpy.run_path(os.path.join(HERE, "materi_list.py"))
 os.replace(os.path.join(ROOT, "materi", "kata-0-0-0.md"), os.path.join(ROOT, "materi", "jenjang-70-persen.md"))
 
-inti = []
+# Urutan kelompok mengikuti kurikulum kelas 70% Plus: kata-kata kecil (harf & isim mabni) dulu,
+# lalu kata depan, kata ganti, isim mu'rab (kata benda/sifat, berdampingan dengan jamak taksirnya),
+# serba-serbi huruf & isim, dan terakhir fi'il.
+URUT = [
+    "Kata sambung", "Kata tunjuk", "Kata tanya, syarat & seru", "Kata tanya", "Kata seru", "Kata penghubung",
+    "Kata depan", "Kata ganti orang",
+    "Nama", "Kata benda: orang & makhluk", "Kata benda: benda & hal", "Sifat-sifat Allah", "Kata sifat",
+    "Kata keterangan", "Keterangan waktu", "Keterangan tempat", "Kata jumlah",
+    "Kata kerja",
+]
+grup = {}
 for k, _, _ in M["CLASS"]:
     g = {}
     for x in M["pick"][k]:
@@ -37,7 +47,10 @@ for k, _, _ in M["CLASS"]:
             have = {x["bw"] for x in ys}
             order = [b for _, a, c, _ in M["PRON_PAIRS"] for b in dict.fromkeys((a, c)) if b in have]
             ys = sorted(ys, key=lambda x: order.index(x["bw"]))
-        inti += [[x["bw"], j] for x in ys]
+        if ys:
+            grup[j] = ys
+assert set(grup) <= set(URUT), set(grup) - set(URUT)
+inti = [[x["bw"], j] for j in URUT for x in grup.get(j, [])]
 assert len(inti) == 170, len(inti)
 
 BONUS = [
