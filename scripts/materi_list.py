@@ -19,7 +19,8 @@ else:
     ni, nf, nh = (int(a) for a in sys.argv[1:4])
     judul = sys.argv[4] if len(sys.argv) > 4 else f"{ni} isim · {nf} fi'il · {nh} harf"
     plus = [b.lstrip("+") for b in sys.argv[5].split(",")] if len(sys.argv) > 5 else []
-    by = {k: [x for x in L if x["k"] == k] for k in "ihf"}
+    # jamak taksir (kunci TKS:) punya kartu sendiri, tetapi tidak ikut peringkat otomatis: masuk hanya lewat +bw
+    by = {k: [x for x in L if x["k"] == k and not x["bw"].startswith("TKS:")] for k in "ihf"}
     pick = {"h": by["h"][:nh], "i": by["i"][:ni], "f": by["f"][:nf]}
     for b in plus:
         x = BW[b]
@@ -110,7 +111,7 @@ CLASS_DESC = {
          "tetapi paling sering muncul, sehingga paling cepat menaikkan pemahaman.",
     "i": "**Isim** (اسْمٌ) adalah kata yang menunjuk orang, benda, tempat, waktu, sifat, atau nama, dan tidak terikat "
          "waktu. Dalam bahasa Indonesia mencakup kata benda, kata ganti, kata sifat, dan sebagian kata keterangan. "
-         "Isim ditulis dalam bentuk tunggal (mufrad); bentuk jamak dan lainnya ikut terhitung.",
+         "Isim ditulis dalam bentuk tunggal (mufrad); bentuk mutsanna dan jamak salim ikut terhitung. Jamak taksir yang sering muncul punya kartu sendiri dan ditulis tepat di bawah mufradnya.",
     "f": "**Fi'il** (فِعْلٌ) adalah kata kerja: kata yang menunjukkan perbuatan atau kejadian yang terikat waktu "
          "(lampau, sekarang, atau perintah).",
 }
@@ -210,11 +211,25 @@ def pron_table(ys):
 
 
 def group_of(x):
+    if isinstance(x.get("mufrad"), int):  # jamak taksir ikut kelompok mufradnya
+        return group_of(L[x["mufrad"]])
     if x["bw"] in BY_BW:
         return BY_BW[x["bw"]]
     if x["jenis"][0] in BY_JENIS:
         return BY_JENIS[x["jenis"][0]]
     return {"h": "Kata sambung", "i": "Kata benda: benda & hal", "f": "Kata kerja"}[x["k"]]
+
+
+def pair_taksir(ys):
+    """Jamak taksir diletakkan tepat sesudah mufradnya (bila mufradnya ada di daftar)."""
+    have = {x["id"] for x in ys}
+    out = []
+    for x in ys:
+        if isinstance(x.get("mufrad"), int) and x["mufrad"] in have:
+            continue
+        out.append(x)
+        out += [y for y in ys if y.get("mufrad") == x["id"]]
+    return out
 
 
 CLASS = [("h", "Harf", "حَرْفٌ"), ("i", "Isim", "اسْمٌ"), ("f", "Fi'il", "فِعْلٌ")]
@@ -238,7 +253,7 @@ for k, name, ar in CLASS:
         g[group_of(x)].append(x)
     out += [f"## {name} {ar} ({len(xs)} kata · {pct(xs)}%)", "", CLASS_DESC[k], ""]
     for j, contoh in GROUPS[k]:
-        ys = g.pop(j, [])
+        ys = pair_taksir(g.pop(j, []))
         if not ys:
             continue
         out += [f"### {j} ({len(ys)} kata · {pct(ys)}%)", "", DESC[j], ""]
@@ -248,6 +263,8 @@ for k, name, ar in CLASS:
         out += ["| No. | Kata | Arti | × |", "|---|---|---|---|"]
         for x in ys:
             w = x["ar"] + ("ـ" if x.get("menempel") else "")
+            if isinstance(x.get("mufrad"), int):
+                w += f" (jamak {L[x['mufrad']]['ar']})"
             if x.get("mudhari"):
                 w += " – " + x["mudhari"]
             out.append(f"| {nomor()} | {w} | {'; '.join(x['mean'][:3])} | {str(f"{x['n']:,}").replace(",", ".")} |")

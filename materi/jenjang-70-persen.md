@@ -1,11 +1,11 @@
 # Materi Jenjang 70%
 
-**160 kata dasar = 70,6% dari seluruh kata dalam Al-Qur'an**
+**172 kata dasar = 70,6% dari seluruh kata dalam Al-Qur'an**
 
 | Kelas | Jumlah kata | Cakupan |
 |---|---|---|
 | Harf حَرْفٌ | 32 | 36,7% |
-| Isim اسْمٌ | 98 | 25,2% |
+| Isim اسْمٌ | 110 | 25,1% |
 | Fi'il فِعْلٌ | 30 | 8,7% |
 
 Keterangan kolom:
@@ -78,7 +78,7 @@ Kata untuk **bertanya** ("apakah", "bagaimana"; dalam nahwu **istifham**, اسْ
 | 31 | هَلْ | apakah | 93 |
 | 32 | كَيْفَ | bagaimana | 83 |
 
-## Isim اسْمٌ (98 kata · 25,2%)
+## Isim اسْمٌ (110 kata · 25,1%)
 
 **Isim** (اسْمٌ) adalah kata yang menunjuk orang, benda, tempat, waktu, sifat, atau nama, dan tidak terikat waktu. Dalam bahasa Indonesia mencakup kata benda, kata ganti, kata sifat, dan sebagian kata keterangan. Isim ditulis dalam bentuk tunggal (mufrad); bentuk jamak dan lainnya ikut terhitung.
 
@@ -133,16 +133,16 @@ Sifat-sifat Allah yang paling sering disebut di Al-Qur'an, bagian dari **Asmaul 
 
 | No. | Kata | Arti | × |
 |---|---|---|---|
-| 56 | عَلِيمٌ | Maha Mengetahui | 163 |
-| 57 | رَحِيمٌ | Maha Penyayang | 116 |
-| 58 | عَزِيزٌ | Maha Perkasa; mulia; berat | 101 |
+| 56 | عَلِيمٌ | Maha Mengetahui | 161 |
+| 57 | رَحِيمٌ | Maha Penyayang | 115 |
+| 58 | عَزِيزٌ | Maha Perkasa; mulia; berat | 99 |
 | 59 | حَكِيمٌ | Maha Bijaksana; bijaksana | 97 |
 | 60 | غَفُورٌ | Maha Pengampun | 91 |
 | 61 | رَحْمٰنُ | Maha Pengasih | 57 |
-| 62 | شَهِيدٌ | saksi; Maha Menyaksikan | 56 |
-| 63 | بَصِيرٌ | Maha Melihat | 51 |
-| 64 | سَمِيعٌ | Maha Mendengar | 47 |
-| 65 | قَدِيرٌ | Maha Kuasa | 45 |
+| 62 | بَصِيرٌ | Maha Melihat | 51 |
+| 63 | سَمِيعٌ | Maha Mendengar | 47 |
+| 64 | قَدِيرٌ | Maha Kuasa | 45 |
+| 65 | شَهِيدٌ | saksi; Maha Menyaksikan | 36 |
 
 ### Keterangan waktu (5 kata · 1,3%)
 
@@ -167,19 +167,22 @@ Kata yang menunjukkan tempat atau posisi: "antara", "di sisi", "bersama", "selai
 | 73 | مَعَ | bersama; beserta | 159 |
 | 74 | دُونَ | selain; tanpa | 144 |
 
-### Kata sifat (7 kata · 0,9%)
+### Kata sifat (10 kata · 1,1%)
 
 Kata yang menerangkan keadaan: "baik", "saleh", "jelas", "agung", "pertama", "lebih banyak". Termasuk **isim tafdhil** (اسْمُ تَفْضِيلٍ), yaitu bentuk "lebih …" atau "paling …" seperti أَكْثَرُ.
 
 | No. | Kata | Arti | × |
 |---|---|---|---|
-| 75 | خَيْرٌ | kebaikan; lebih baik; baik | 188 |
+| 75 | خَيْرٌ | kebaikan; lebih baik; baik | 186 |
 | 76 | آخِرٌ | akhir; akhirat; yang terakhir | 155 |
 | 77 | صَالِحٌ | saleh; baik | 127 |
 | 78 | مُبِينٌ | yang nyata; jelas | 119 |
 | 79 | عَظِيمٌ | besar; agung | 107 |
 | 80 | أَوَّلُ | pertama; yang terdahulu | 82 |
 | 81 | أَكْثَرُ | lebih banyak; kebanyakan | 80 |
+| 82 | كَثِيرٌ | banyak | 74 |
+| 83 | خَالِدٌ | kekal | 74 |
+| 84 | قَلِيلٌ | sedikit | 71 |
 
 ### Kata jumlah (3 kata · 0,7%)
 
@@ -187,9 +190,9 @@ Kata yang menunjukkan jumlah atau batasan: "setiap/semua", "sebagian", "selain".
 
 | No. | Kata | Arti | × |
 |---|---|---|---|
-| 82 | كُلٌّ | setiap; semua | 359 |
-| 83 | بَعْضٌ | sebagian | 157 |
-| 84 | غَيْرٌ | selain; bukan; tanpa | 147 |
+| 85 | كُلٌّ | setiap; semua | 359 |
+| 86 | بَعْضٌ | sebagian | 157 |
+| 87 | غَيْرٌ | selain; bukan; tanpa | 147 |
 
 ### Kata seru (1 kata · 0,2%)
 
@@ -197,66 +200,75 @@ Kata panggilan "wahai" yang selalu diikuti kata benda ber-al, seperti يَا أ�
 
 | No. | Kata | Arti | × |
 |---|---|---|---|
-| 85 | أَيُّهَا | wahai; hai | 153 |
+| 88 | أَيُّهَا | wahai; hai | 153 |
 
-### Kata benda: orang & makhluk (18 kata · 4,0%)
+### Kata benda: orang & makhluk (24 kata · 3,8%)
 
 Sebutan untuk Tuhan, manusia, malaikat, dan kelompok orang: "Tuhan", "rasul", "kaum", "hamba", "orang beriman". Sebagian berpola **isim fa'il** (اسْمُ فَاعِلٍ, sebutan pelaku), misalnya مُؤْمِنٌ "orang yang beriman".
 
 | No. | Kata | Arti | × |
 |---|---|---|---|
-| 86 | رَبٌّ | Tuhan | 975 |
-| 87 | قَوْمٌ | kaum | 383 |
-| 88 | رَسُولٌ | rasul; utusan | 332 |
-| 89 | نَفْسٌ | jiwa; diri; seseorang | 295 |
-| 90 | نَاسٌ | manusia | 241 |
-| 91 | مُؤْمِنٌ | orang beriman; mukmin | 230 |
-| 92 | كَافِرٌ | orang kafir; kafir | 158 |
-| 93 | إِلٰهٌ | tuhan; sesembahan | 147 |
-| 94 | ابْنٌ | anak (laki-laki); putra; bani (keturunan) | 143 |
-| 95 | ظَالِمٌ | orang zalim | 135 |
-| 96 | عَبْدٌ | hamba | 131 |
-| 97 | أَهْلٌ | penduduk; keluarga; ahli | 127 |
-| 98 | ذُو | yang mempunyai; pemilik | 116 |
-| 99 | أَبٌ | bapak | 110 |
-| 100 | صَاحِبٌ | teman; pemilik; penghuni | 90 |
-| 101 | مَلَكٌ | malaikat | 88 |
-| 102 | وَلِيٌّ | pelindung; penolong; wali | 86 |
-| 103 | أَخٌ | saudara (laki-laki) | 82 |
+| 89 | رَبٌّ | Tuhan | 971 |
+| 90 | قَوْمٌ | kaum | 383 |
+| 91 | نَاسٌ | manusia | 241 |
+| 92 | رَسُولٌ | rasul; utusan | 236 |
+| 93 | رُسُلٌ (jamak رَسُولٌ) | Rasul-Rasul; Rasul | 96 |
+| 94 | مُؤْمِنٌ | orang beriman; mukmin | 230 |
+| 95 | نَفْسٌ | jiwa; diri; seseorang | 140 |
+| 96 | أَنْفُسٌ (jamak نَفْسٌ) | jiwa | 153 |
+| 97 | ظَالِمٌ | orang zalim | 135 |
+| 98 | كَافِرٌ | orang kafir; kafir | 135 |
+| 99 | أَهْلٌ | penduduk; keluarga; ahli | 127 |
+| 100 | ابْنٌ | anak (laki-laki); putra; bani (keturunan) | 121 |
+| 101 | ذُو | yang mempunyai; pemilik | 116 |
+| 102 | إِلٰهٌ | tuhan; sesembahan | 113 |
+| 103 | نَبِيٌّ | nabi | 70 |
+| 104 | أَخٌ | saudara (laki-laki) | 53 |
+| 105 | أَبٌ | bapak | 46 |
+| 106 | وَلِيٌّ | pelindung; penolong; wali | 44 |
+| 107 | عَبْدٌ | hamba | 29 |
+| 108 | عِبَادٌ (jamak عَبْدٌ) | hamba-hamba | 97 |
+| 109 | مَلَكٌ | malaikat | 15 |
+| 110 | مَلَائِكَةٌ (jamak مَلَكٌ) | Malaikat; malaikat-malaikat | 73 |
+| 111 | صَاحِبٌ | teman; pemilik; penghuni | 12 |
+| 112 | أَصْحَابٌ (jamak صَاحِبٌ) | penghuni; kaum/golongan; penduduk | 78 |
 
-### Kata benda: benda & hal (27 kata · 4,9%)
+### Kata benda: benda & hal (30 kata · 4,8%)
 
 Benda nyata (bumi, langit, api, tangan) dan hal yang abstrak (rahmat, ilmu, agama, petunjuk). Sebagian berupa **masdar** (مَصْدَرٌ), yaitu kata benda yang berasal dari kata kerja, misalnya قَوْلٌ "perkataan" dari قَالَ "berkata".
 
 | No. | Kata | Arti | × |
 |---|---|---|---|
-| 104 | أَرْضٌ | bumi; tanah | 461 |
-| 105 | يَوْمٌ | hari | 405 |
-| 106 | آيَةٌ | tanda; ayat | 382 |
-| 107 | عَذَابٌ | azab; siksa | 322 |
-| 108 | سَمَاءٌ | langit | 310 |
-| 109 | شَيْءٌ | sesuatu; sedikit pun | 283 |
-| 110 | كِتَابٌ | kitab; tulisan; ketetapan | 260 |
-| 111 | حَقٌّ | kebenaran; benar; hak | 247 |
-| 112 | سَبِيلٌ | jalan | 176 |
-| 113 | أَمْرٌ | urusan; perintah; perkara | 166 |
-| 114 | جَنَّةٌ | surga; kebun | 147 |
-| 115 | نَارٌ | api; neraka | 145 |
-| 116 | قَلْبٌ | hati | 132 |
-| 117 | يَدٌ | tangan | 120 |
-| 118 | دُنْيَا | dunia; yang dekat | 115 |
-| 119 | رَحْمَةٌ | rahmat; kasih sayang | 114 |
-| 120 | أَجْرٌ | pahala; upah; balasan | 105 |
-| 121 | عِلْمٌ | ilmu; pengetahuan | 105 |
-| 122 | قَوْلٌ | perkataan; ucapan | 93 |
-| 123 | دِينٌ | agama; pembalasan; ketaatan | 92 |
-| 124 | مَثَلٌ | perumpamaan; contoh | 88 |
-| 125 | مَالٌ | harta | 86 |
-| 126 | هُدًى | petunjuk | 85 |
-| 127 | فَضْلٌ | karunia; keutamaan | 84 |
-| 128 | لَيْلٌ | malam | 84 |
-| 129 | صَلَاةٌ | salat; doa | 83 |
-| 130 | ذِكْرٌ | zikir; peringatan; pelajaran | 76 |
+| 113 | أَرْضٌ | bumi; tanah | 461 |
+| 114 | آيَةٌ | tanda; ayat | 382 |
+| 115 | يَوْمٌ | hari | 378 |
+| 116 | عَذَابٌ | azab; siksa | 322 |
+| 117 | سَمَاءٌ | langit | 310 |
+| 118 | شَيْءٌ | sesuatu; sedikit pun | 279 |
+| 119 | كِتَابٌ | kitab; tulisan; ketetapan | 254 |
+| 120 | حَقٌّ | kebenaran; benar; hak | 247 |
+| 121 | سَبِيلٌ | jalan | 166 |
+| 122 | أَمْرٌ | urusan; perintah; perkara | 153 |
+| 123 | جَنَّةٌ | surga; kebun | 147 |
+| 124 | نَارٌ | api; neraka | 145 |
+| 125 | دُنْيَا | dunia; yang dekat | 115 |
+| 126 | رَحْمَةٌ | rahmat; kasih sayang | 114 |
+| 127 | عِلْمٌ | ilmu; pengetahuan | 105 |
+| 128 | أَجْرٌ | pahala; upah; balasan | 93 |
+| 129 | قَوْلٌ | perkataan; ucapan | 93 |
+| 130 | دِينٌ | agama; pembalasan; ketaatan | 92 |
+| 131 | هُدًى | petunjuk | 85 |
+| 132 | فَضْلٌ | karunia; keutamaan | 84 |
+| 133 | صَلَاةٌ | salat; doa | 83 |
+| 134 | لَيْلٌ | malam | 80 |
+| 135 | ذِكْرٌ | zikir; peringatan; pelajaran | 76 |
+| 136 | حَيَاةٌ | kehidupan | 76 |
+| 137 | عَالَمٌ | alam; semesta alam | 73 |
+| 138 | مَثَلٌ | perumpamaan; contoh | 69 |
+| 139 | يَدٌ | tangan | 54 |
+| 140 | مَالٌ | harta | 25 |
+| 141 | قَلْبٌ | hati | 20 |
+| 142 | قُلُوبٌ (jamak قَلْبٌ) | hati | 112 |
 
 ## Fi'il فِعْلٌ (30 kata · 8,7%)
 
@@ -268,33 +280,33 @@ Kata yang menunjukkan perbuatan. Ditulis dalam dua bentuk: **madhi** (مَاضٍ
 
 | No. | Kata | Arti | × |
 |---|---|---|---|
-| 131 | قَالَ – يَقُولُ | berkata; berfirman | 1.618 |
-| 132 | كَانَ – يَكُونُ | adalah; ada; menjadi | 1.358 |
-| 133 | آمَنَ – يُؤْمِنُ | beriman | 537 |
-| 134 | عَلِمَ – يَعْلَمُ | mengetahui | 382 |
-| 135 | جَعَلَ – يَجْعَلُ | menjadikan | 340 |
-| 136 | كَفَرَ – يَكْفُرُ | kafir; mengingkari | 289 |
-| 137 | جَاءَ – يَجِيءُ | datang; membawa (dengan بِ) | 278 |
-| 138 | عَمِلَ – يَعْمَلُ | berbuat; mengerjakan; beramal | 276 |
-| 139 | آتَى – يُؤْتِي | memberi; menunaikan (zakat) | 271 |
-| 140 | رَأَى – يَرَى | melihat; memperhatikan | 271 |
-| 141 | أَتَى – يَأْتِي | mendatangi; membawa (dengan بِ) | 264 |
-| 142 | شَاءَ – يَشَاءُ | menghendaki | 236 |
-| 143 | خَلَقَ – يَخْلُقُ | menciptakan | 184 |
-| 144 | أَنْزَلَ – يُنْزِلُ | menurunkan | 183 |
-| 145 | كَذَّبَ – يُكَذِّبُ | mendustakan | 176 |
-| 146 | دَعَا – يَدْعُو | menyeru; berdoa; memanggil | 170 |
-| 147 | اتَّقَى – يَتَّقِي | bertakwa | 166 |
-| 148 | هَدَى – يَهْدِي | memberi petunjuk | 144 |
-| 149 | أَرَادَ – يُرِيدُ | menghendaki; bermaksud | 139 |
-| 150 | اتَّبَعَ – يَتَّبِعُ | mengikuti | 136 |
-| 151 | أَرْسَلَ – يُرْسِلُ | mengutus | 130 |
-| 152 | أَخَذَ – يَأْخُذُ | mengambil | 127 |
-| 153 | اتَّخَذَ – يَتَّخِذُ | mengambil sebagai; menjadikan | 124 |
-| 154 | عَبَدَ – يَعْبُدُ | menyembah; beribadah | 122 |
-| 155 | ظَلَمَ – يَظْلِمُ | menzalimi; menganiaya | 110 |
-| 156 | سَأَلَ – يَسْأَلُ | bertanya; meminta | 106 |
-| 157 | وَجَدَ – يَجِدُ | mendapati; menemukan | 106 |
-| 158 | أَخْرَجَ – يُخْرِجُ | mengeluarkan | 99 |
-| 159 | أَكَلَ – يَأْكُلُ | makan | 93 |
-| 160 | لَيْسَ | bukan; tidak | 89 |
+| 143 | قَالَ – يَقُولُ | berkata; berfirman | 1.618 |
+| 144 | كَانَ – يَكُونُ | adalah; ada; menjadi | 1.358 |
+| 145 | آمَنَ – يُؤْمِنُ | beriman | 537 |
+| 146 | عَلِمَ – يَعْلَمُ | mengetahui | 382 |
+| 147 | جَعَلَ – يَجْعَلُ | menjadikan | 340 |
+| 148 | كَفَرَ – يَكْفُرُ | kafir; mengingkari | 289 |
+| 149 | جَاءَ – يَجِيءُ | datang; membawa (dengan بِ) | 278 |
+| 150 | عَمِلَ – يَعْمَلُ | berbuat; mengerjakan; beramal | 276 |
+| 151 | آتَى – يُؤْتِي | memberi; menunaikan (zakat) | 271 |
+| 152 | رَأَى – يَرَى | melihat; memperhatikan | 271 |
+| 153 | أَتَى – يَأْتِي | mendatangi; membawa (dengan بِ) | 264 |
+| 154 | شَاءَ – يَشَاءُ | menghendaki | 236 |
+| 155 | خَلَقَ – يَخْلُقُ | menciptakan | 184 |
+| 156 | أَنْزَلَ – يُنْزِلُ | menurunkan | 183 |
+| 157 | كَذَّبَ – يُكَذِّبُ | mendustakan | 176 |
+| 158 | دَعَا – يَدْعُو | menyeru; berdoa; memanggil | 170 |
+| 159 | اتَّقَى – يَتَّقِي | bertakwa | 166 |
+| 160 | هَدَى – يَهْدِي | memberi petunjuk | 144 |
+| 161 | أَرَادَ – يُرِيدُ | menghendaki; bermaksud | 139 |
+| 162 | اتَّبَعَ – يَتَّبِعُ | mengikuti | 136 |
+| 163 | أَرْسَلَ – يُرْسِلُ | mengutus | 130 |
+| 164 | أَخَذَ – يَأْخُذُ | mengambil | 127 |
+| 165 | اتَّخَذَ – يَتَّخِذُ | mengambil sebagai; menjadikan | 124 |
+| 166 | عَبَدَ – يَعْبُدُ | menyembah; beribadah | 122 |
+| 167 | ظَلَمَ – يَظْلِمُ | menzalimi; menganiaya | 110 |
+| 168 | سَأَلَ – يَسْأَلُ | bertanya; meminta | 106 |
+| 169 | وَجَدَ – يَجِدُ | mendapati; menemukan | 106 |
+| 170 | أَخْرَجَ – يُخْرِجُ | mengeluarkan | 99 |
+| 171 | أَكَلَ – يَأْكُلُ | makan | 93 |
+| 172 | لَيْسَ | bukan; tidak | 89 |

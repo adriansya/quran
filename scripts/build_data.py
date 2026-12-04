@@ -126,6 +126,36 @@ def norm_stem(st, root=None):
     return s
 
 
+def plural_kinds(L, lemma_ar):
+    """Jenis tiap bentuk jamak yang muncul: stem Corpus -> (bw ternormal, tulisan Arab, jenis)."""
+    res = {}
+    salim_base = {_plain(re.sub(r"(uwn|iyn)$", "", norm_stem(st, L["root"]))) for (st, _), _ in L["plural"].items()
+                  if re.search(r"(uwn|iyn)$", norm_stem(st, L["root"]))}
+    lp = _plain(lemma_ar)
+    base_ok = lambda b: _plain(b) == lp or (lp.endswith("ي") and _plain(b) == lp[:-1])  # noqa: E731
+    for (st, mp), n in L["plural"].items():
+        s = norm_stem(st, L["root"])
+        kind = None
+        if re.search(r"(uwn|iyn)$", s):
+            if base_ok(s[:-3]):
+                s, kind = s[:-3] + "uwn", "jamak mudzakkar salim"
+            elif L["root"] and L["root"][-1] == "n":
+                kind = None
+            else:
+                s, kind = s[:-3] + "uwn", "mulhaq jamak mudzakkar salim"
+        elif re.search(r"(uw|iy|iY)~?$", s) and (base_ok(re.sub(r"(uw|iy|iY)~?$", "", s)) or _plain(re.sub(r"(uw|iy|iY)~?$", "", s)) in salim_base):
+            label = "jamak mudzakkar salim" if base_ok(re.sub(r"(uw|iy|iY)~?$", "", s)) else "mulhaq jamak mudzakkar salim"
+            s, kind = re.sub(r"(uw|iy|iY)~?$", "uwn", s), label
+        elif re.search(r"(aAt|a`t)$", s):
+            s, kind = re.sub(r"a`t$", "aAt", s), "jamak muannats salim"
+        s = re.sub(r"uwnaA$", "uwn", s)
+        ar = std(s)
+        if not ar or skel(ar) == skel(lemma_ar):
+            continue
+        res[st] = (s, ar, kind or "jamak taksir")
+    return res
+
+
 def plural_forms(L, lemma_ar):
     """Daftar bentuk jamak + jenis + wazan dari kemunculan di Al-Qur'an."""
     out = {}
@@ -365,6 +395,9 @@ try:
 except ImportError:
     pass
 PFX_FORMS = collections.defaultdict(collections.Counter)
+# Jamak taksir dipisah menjadi kartu sendiri: (lemma, stem Corpus) -> "TKS:<bw jamak>"
+TAKSIR = {}
+TKS_INFO = {}  # "TKS:.." -> {"parent": lemma induk, "ar": tulisan Arab marfu', "mamnu": bool}
 # Isim maushul & isyarah mabni: tiap bentuk adalah kata tersendiri (Corpus menyatukannya dalam satu lemma).
 SPLIT = {
     "{l~a*iY": [(r"\*iyn", "{l~a*iyna"), (r"\*aAn|\*ayon", "{l~a*aAni"), (r"a`(ti|_#i)", "{l~a`tiY"),
@@ -442,6 +475,7 @@ def analyse(segs):
     if lem in SPLIT:
         clean = re.sub(r"[\[\]@^]", "", stem[0])
         lem = next(key for rx, key in SPLIT[lem] if re.search(rx, clean))
+    lem = TAKSIR.get((lem, stem[0]), lem)  # jamak taksir = kartu sendiri
     has_al = any("Al+" in f for s in segs for f in s[2])
     return {"lem": lem, "orig": orig, "root": get("ROOT:"), "pos": pos, "vform": form, "bare": bare,
             "stem": stem[0], "feats": feats, "al": has_al}
@@ -461,92 +495,131 @@ def main():
     CMAP.update(cmap)
     chapters = json.loads((RAW / "qurancom" / "chapters.json").read_text())
 
-    lemmas = {}  # bw -> info
-    occ = collections.defaultdict(list)
-    surah_out = {}
-    mushaf = {}  # surah -> halaman & juz per ayat
+    def collect():
+        PFX_FORMS.clear()
+        lemmas = {}  # bw -> info
+        occ = collections.defaultdict(list)
+        surah_out = {}
+        mushaf = {}  # surah -> halaman & juz per ayat
 
-    for ch in chapters:
-        n = ch["id"]
-        verses = json.loads((RAW / "qurancom" / f"{n:03}.json").read_text())
-        vs = []
-        for v in verses:
-            ws = []
-            for w in v["words"]:
-                if w["char_type_name"] != "word":
-                    continue
-                loc = w["location"]
-                a = analyse(corpus[loc])
-                L = lemmas.setdefault(a["lem"], {
-                    "root": a["root"], "pos": collections.Counter(), "vform": collections.Counter(),
-                    "mean": collections.Counter(), "core": collections.Counter(),
-                    "forms": collections.Counter(), "stems": collections.Counter(), "tr": {},
-                    "orig": collections.Counter(), "plural": collections.Counter(), "fem": collections.Counter(),
-                    "impf": collections.Counter(), "pcpl": 0, "nums": collections.Counter(), "dict": collections.Counter(), "plain": collections.Counter(),
-                    "feat": collections.Counter(), "pl_tan": collections.Counter(), "pl_gf": collections.Counter(),
-                })
-                L["orig"][a["orig"]] += 1
-                ft = a["feats"]
-                num = "P" if any(x in ("MP", "FP", "P") for x in ft) else "D" if any(x in ("MD", "FD", "D") for x in ft) else "S"
-                L["nums"][num] += 1
-                if "PCPL" in ft:
-                    L["pcpl"] += 1
-                F = L["feat"]
-                F["_n"] += 1
-                F["VN"] += "VN" in ft
-                F["PCPL_ACT"] += "PCPL" in ft and "PASS" not in ft
-                F["PCPL_PASS"] += "PCPL" in ft and "PASS" in ft
-                F["al"] += a["al"]
-                # bukti munsarif (bertanwin) / mamnu' (majrur dengan fathah) dari bentuk nakirah tanpa al-
-                st0 = re.sub(r"[\[\]@:\"^;!\-+%]", "", a["stem"])
-                if not a["al"]:
-                    tan = bool(re.search(r"[NFK]$|FA$", st0))
-                    gf = "GEN" in ft and st0.endswith("a")
-                    if num == "S" or a["pos"] == "PN":  # 'alam: Corpus kadang menandai bilangan (قُرَيْشٍ "P")
-                        F["tan"] += tan
-                        F["gf"] += gf
-                    elif num == "P":
-                        L["pl_tan"][a["stem"]] += tan
-                        L["pl_gf"][a["stem"]] += gf
-                if a["pos"] in ("N", "ADJ"):
-                    if num == "P":
-                        L["plural"][(a["stem"], "MP" in ft)] += 1
-                    elif num == "S" and ("F" in ft or "FS" in ft):
-                        L["fem"][a["stem"]] += 1
-                elif a["pos"] == "V" and "IMPF" in ft and "3MS" in ft and "PASS" not in ft:
-                    L["impf"][a["stem"]] += 1
-                L["pos"][a["pos"]] += 1
-                if a["vform"]:
-                    L["vform"][a["vform"]] += 1
-                meaning = (w["translation"]["text"] or "").strip()
-                L["mean"][meaning] += 1
-                if a["bare"]:
-                    L["core"][meaning] += 1
-                segs_ = corpus[loc]
-                sfx = any(sg[2][0] == "SUFFIX" for sg in segs_)
-                pfx = [sg[2][1] for sg in segs_ if sg[2][0] == "PREFIX"]
-                light = all(t.startswith(("w:", "f:")) or t == "Al+" for t in pfx)  # awalan yang artinya mudah dibuang
-                if not sfx and not (a["pos"] == "V" and ("IMPV" in ft or "PASS" in ft)):
-                    L["plain"][clean_mean(meaning, a["pos"] == "V")] += 1  # tanpa dhamir menempel, bukan perintah/pasif
-                if not sfx and light:
-                    if a["pos"] == "V" and "PERF" in ft and "3MS" in ft and "PASS" not in ft:
-                        L["dict"][clean_mean(meaning, True)] += 1  # madhi orang ketiga tunggal = bentuk kamus
-                    elif a["pos"] != "V" and num == "S":
-                        L["dict"][clean_mean(meaning, False)] += 1
-                L["stems"][a["stem"]] += 1
-                L["forms"][w["text_uthmani"]] += 1
-                L["tr"].setdefault(w["text_uthmani"], w["transliteration"]["text"])
-                occ[a["lem"]].append(loc)
-                for seg in corpus[loc]:  # huruf menempel (وَ، فَ، بِ، لِ …) = kemunculan kartu tersendiri
-                    pk = PREFIX_OF.get(seg[2][1]) if seg[2][0] == "PREFIX" else None
-                    if pk and occ[pk][-1:] != [loc]:
-                        occ[pk].append(loc)
-                        PFX_FORMS[pk][w["text_uthmani"]] += 1
-                ws.append([w["text_uthmani"], meaning, w["transliteration"]["text"], a["lem"]])
-            tr = TAG_RE.sub("", v["translations"][0]["text"]).strip()
-            vs.append({"n": v["verse_number"], "w": ws, "t": tr})
-        surah_out[n] = vs
-        mushaf[n] = {"p": [v["page_number"] for v in verses], "j": [v["juz_number"] for v in verses]}
+        for ch in chapters:
+            n = ch["id"]
+            verses = json.loads((RAW / "qurancom" / f"{n:03}.json").read_text())
+            vs = []
+            for v in verses:
+                ws = []
+                for w in v["words"]:
+                    if w["char_type_name"] != "word":
+                        continue
+                    loc = w["location"]
+                    a = analyse(corpus[loc])
+                    L = lemmas.setdefault(a["lem"], {
+                        "root": a["root"], "pos": collections.Counter(), "vform": collections.Counter(),
+                        "mean": collections.Counter(), "core": collections.Counter(),
+                        "forms": collections.Counter(), "stems": collections.Counter(), "tr": {},
+                        "orig": collections.Counter(), "plural": collections.Counter(), "fem": collections.Counter(),
+                        "impf": collections.Counter(), "pcpl": 0, "nums": collections.Counter(), "dict": collections.Counter(), "plain": collections.Counter(),
+                        "feat": collections.Counter(), "pl_tan": collections.Counter(), "pl_gf": collections.Counter(),
+                    })
+                    L["orig"][a["orig"]] += 1
+                    ft = a["feats"]
+                    num = "P" if any(x in ("MP", "FP", "P") for x in ft) else "D" if any(x in ("MD", "FD", "D") for x in ft) else "S"
+                    L["nums"][num] += 1
+                    if "PCPL" in ft:
+                        L["pcpl"] += 1
+                    F = L["feat"]
+                    F["_n"] += 1
+                    F["VN"] += "VN" in ft
+                    F["PCPL_ACT"] += "PCPL" in ft and "PASS" not in ft
+                    F["PCPL_PASS"] += "PCPL" in ft and "PASS" in ft
+                    F["al"] += a["al"]
+                    # bukti munsarif (bertanwin) / mamnu' (majrur dengan fathah) dari bentuk nakirah tanpa al-
+                    st0 = re.sub(r"[\[\]@:\"^;!\-+%]", "", a["stem"])
+                    if not a["al"]:
+                        tan = bool(re.search(r"[NFK]$|FA$", st0))
+                        gf = "GEN" in ft and st0.endswith("a")
+                        if num == "S" or a["pos"] == "PN":  # 'alam: Corpus kadang menandai bilangan (قُرَيْشٍ "P")
+                            F["tan"] += tan
+                            F["gf"] += gf
+                        elif num == "P":
+                            L["pl_tan"][a["stem"]] += tan
+                            L["pl_gf"][a["stem"]] += gf
+                    if a["pos"] in ("N", "ADJ"):
+                        if num == "P":
+                            L["plural"][(a["stem"], "MP" in ft)] += 1
+                        elif num == "S" and ("F" in ft or "FS" in ft):
+                            L["fem"][a["stem"]] += 1
+                    elif a["pos"] == "V" and "IMPF" in ft and "3MS" in ft and "PASS" not in ft:
+                        L["impf"][a["stem"]] += 1
+                    L["pos"][a["pos"]] += 1
+                    if a["vform"]:
+                        L["vform"][a["vform"]] += 1
+                    meaning = (w["translation"]["text"] or "").strip()
+                    L["mean"][meaning] += 1
+                    if a["bare"]:
+                        L["core"][meaning] += 1
+                    segs_ = corpus[loc]
+                    sfx = any(sg[2][0] == "SUFFIX" for sg in segs_)
+                    pfx = [sg[2][1] for sg in segs_ if sg[2][0] == "PREFIX"]
+                    light = all(t.startswith(("w:", "f:")) or t == "Al+" for t in pfx)  # awalan yang artinya mudah dibuang
+                    if not sfx and not (a["pos"] == "V" and ("IMPV" in ft or "PASS" in ft)):
+                        L["plain"][clean_mean(meaning, a["pos"] == "V")] += 1  # tanpa dhamir menempel, bukan perintah/pasif
+                    if not sfx and light:
+                        if a["pos"] == "V" and "PERF" in ft and "3MS" in ft and "PASS" not in ft:
+                            L["dict"][clean_mean(meaning, True)] += 1  # madhi orang ketiga tunggal = bentuk kamus
+                        elif a["pos"] != "V" and num == "S":
+                            L["dict"][clean_mean(meaning, False)] += 1
+                    L["stems"][a["stem"]] += 1
+                    L["forms"][w["text_uthmani"]] += 1
+                    L["tr"].setdefault(w["text_uthmani"], w["transliteration"]["text"])
+                    occ[a["lem"]].append(loc)
+                    for seg in corpus[loc]:  # huruf menempel (وَ، فَ، بِ، لِ …) = kemunculan kartu tersendiri
+                        pk = PREFIX_OF.get(seg[2][1]) if seg[2][0] == "PREFIX" else None
+                        if pk and occ[pk][-1:] != [loc]:
+                            occ[pk].append(loc)
+                            PFX_FORMS[pk][w["text_uthmani"]] += 1
+                    ws.append([w["text_uthmani"], meaning, w["transliteration"]["text"], a["lem"]])
+                tr = TAG_RE.sub("", v["translations"][0]["text"]).strip()
+                vs.append({"n": v["verse_number"], "w": ws, "t": tr})
+            surah_out[n] = vs
+            mushaf[n] = {"p": [v["page_number"] for v in verses], "j": [v["juz_number"] for v in verses]}
+        return lemmas, occ, surah_out, mushaf
+
+    lemmas, occ, surah_out, mushaf = collect()
+    # Jamak taksir menjadi kartu sendiri (bila kata induknya juga muncul dalam bentuk lain),
+    # lalu data dikumpulkan ulang supaya kemunculan, arti, dan teks surah ikut terpisah.
+    for k, L in lemmas.items():
+        if ":" in k or not L["plural"] or L["pos"].most_common(1)[0][0] not in ("N", "ADJ"):
+            continue
+        display = re.sub(r"\d+$", "", k)
+        lemma_ar = REVIEW.AR.get(k) or std(noun_bw(display, L["root"], L["pcpl"] > 0))
+        kinds = {st: v for st, v in plural_kinds(L, lemma_ar).items() if v[2] == "jamak taksir"}
+        n_tks = sum(c for (st, _), c in L["plural"].items() if st in kinds)
+        if not kinds or n_tks >= len(occ[k]):
+            continue  # hanya muncul dalam bentuk jamak: tetap satu kartu
+        by_ar = {}  # satu kartu per tulisan jamak (stem Corpus berbeda harakat akhir/i'rab digabung)
+        for st, (sb, ar, _) in sorted(kinds.items(), key=lambda x: -sum(c for (t, _), c in L["plural"].items() if t == x[0])):
+            ar0 = std(ar)
+            if ar0.startswith("أَا") and any(std(v[1]) == "آ" + ar0[3:] for v in kinds.values()):
+                ar0 = "آ" + ar0[3:]  # أَأٰلِهَة = hamzah istifham + آلِهَة
+            if ar0 in by_ar:
+                TAKSIR[(k, st)] = by_ar[ar0]
+                TKS_INFO[by_ar[ar0]]["tan"] += L["pl_tan"][st]
+                continue
+            key = "TKS:" + sb
+            if key in TKS_INFO and TKS_INFO[key]["parent"] != k:
+                key += "~" + k  # bentuk jamak sama untuk dua kata induk berbeda
+            by_ar[ar0] = key
+            TAKSIR[(k, st)] = key
+            inf = TKS_INFO.setdefault(key, {"parent": k, "ar": ar0, "tan": 0})
+            inf["tan"] += L["pl_tan"][st]
+    for key, inf in TKS_INFO.items():
+        P = lemmas[inf["parent"]]
+        mun = bool(inf["tan"]) or not NAW.mamnu_by_rule(inf["ar"], key[4:], P["root"], "isim", "N")
+        inf["mamnu"] = not mun
+        inf["ar"] = NAW.marfu_ar(inf["ar"], mun)
+    if TAKSIR:
+        lemmas, occ, surah_out, mushaf = collect()
 
     # harakat 'ain fi'il bentuk I per akar (untuk membedakan mubalaghah vs shifah musyabbahah)
     for kk, LL in lemmas.items():
@@ -595,6 +668,21 @@ def main():
                 seen_l.add(m.lower())
         means = MODUL.MEAN.get(k) or REVIEW.MEAN.get(k) or MEAN_FIX.get(k) or means[:4]
         kind, _, key = k.partition(":") if ":" in k and k.split(":")[0] in POS_ID or k.startswith("INL:") else ("", "", k)
+        if k.startswith("TKS:"):  # kartu jamak taksir
+            inf = TKS_INFO[k]
+            jk = NAW.classify(inf["parent"], pos, L["root"], L["feat"], means, None, None)
+            item = {
+                "id": lid[k], "ar": inf["ar"], "bw": k, "root": bw2ar(L["root"]) if L["root"] else None, "pos": pos,
+                "posId": NAW.TERMS[jk][0], "jenis": list(NAW.TERMS[jk]), "jk": jk, **({"mamnu": True} if inf["mamnu"] else {}),
+                "vform": None, "k": "i", "n": len(occ[k]), "mean": means, "form": top_form, "tr": L["tr"][top_form],
+                "mufrad": inf["parent"],  # diganti nomor kata setelah semua kata selesai
+            }
+            lemma_list.append(item)
+            if L["root"]:
+                r = roots.setdefault(L["root"], {"root": bw2ar(L["root"]), "bw": L["root"], "n": 0, "lemmas": []})
+                r["n"] += item["n"]
+                r["lemmas"].append(item["id"])
+            continue
         if kind == "PRON" and key in PRONOUNS:
             ar, means = PRONOUNS[key][0], PRONOUNS[key][1]
         elif kind:  # huruf muqatta'ah dll: pakai tulisan mushaf (tanpa tanda waqaf di belakangnya)
@@ -672,6 +760,17 @@ def main():
             r = roots.setdefault(L["root"], {"root": bw2ar(L["root"]), "bw": L["root"], "n": 0, "lemmas": []})
             r["n"] += item["n"]
             r["lemmas"].append(item["id"])
+
+    # jamak taksir <-> kata induk (mufrad)
+    for it in lemma_list:
+        if it["bw"].startswith("TKS:"):
+            par = lemma_list[lid[it["mufrad"]]]
+            it["mufrad"] = par["id"]
+            par.setdefault("taksir", []).append(it["id"])
+            if par.get("jamak"):
+                par["jamak"] = [j for j in par["jamak"] if j["jenis"] != "jamak taksir"] or None
+                if not par["jamak"]:
+                    del par["jamak"]
 
     # homograf: tulisan sama, kata berbeda (mis. صَالِح "saleh" vs Nabi Saleh)
     same = collections.defaultdict(list)
