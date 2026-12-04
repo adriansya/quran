@@ -215,6 +215,8 @@ def group_of(x):
         return group_of(L[x["mufrad"]])
     if x["bw"] in BY_BW:
         return BY_BW[x["bw"]]
+    if x["k"] == "i" and x["jenis"][0] in ("Isim istifham", "Isim syarth"):  # kata tanya/syarat yang isim
+        return "Kata tanya"
     if x["jenis"][0] in BY_JENIS:
         return BY_JENIS[x["jenis"][0]]
     return {"h": "Kata sambung", "i": "Kata benda: benda & hal", "f": "Kata kerja"}[x["k"]]

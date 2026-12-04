@@ -748,13 +748,15 @@ def main():
             **({"mamnu": True} if mamnu else {}),
             "vform": L["vform"].most_common(1)[0][0] if L["vform"] else None,
             # kelas mengikuti jenis bila jenisnya dikoreksi manual (أَقْنَى = fi'il, رُبَّ = harf jar)
-            "k": "i" if jk in ("istifham_isim", "fil_isim") else "f" if jk.startswith("f_") else "h" if pos in ("N", "ADJ") and jk in NAW.HARF_JK else KELAS(pos),
+            "k": "i" if jk in ("istifham_isim", "syarth_isim", "fil_isim") else "f" if jk.startswith("f_") else "h" if pos in ("N", "ADJ") and jk in NAW.HARF_JK else KELAS(pos),
             "n": len(occ[k]),
             "mean": means,
             "form": top_form,
             "tr": L["tr"][top_form],
             **sharaf,
         }
+        if item["k"] == "i":
+            item.update(NAW.mabni_info(k, jk, ar))
         lemma_list.append(item)
         if L["root"]:
             r = roots.setdefault(L["root"], {"root": bw2ar(L["root"]), "bw": L["root"], "n": 0, "lemmas": []})

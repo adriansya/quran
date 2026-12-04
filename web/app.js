@@ -45,6 +45,7 @@ const rootSpaced = (r) => (r ? [...r].join(" ") : "—");
 // Tulisan di mushaf (rasm Utsmani) bila berbeda dari ejaan standar.
 const rasmHTML = (L) => (L.rasm ? `<span class="muted">Di mushaf:</span> <span class="ar">${L.rasm}</span>${L.rasmX ? ' <span class="pill khas">ejaan khas mushaf</span>' : ""}` : "");
 // Info sharaf: wazan & mudhari' (fi'il), jamak & muannats (isim), catatan — sebagai pasangan <dt>/<dd>.
+const MABNI_AR = { sukun: "السُّكُونِ", fathah: "الْفَتْحِ", dhammah: "الضَّمِّ", kasrah: "الْكَسْرِ" };
 function sharafRows(L) {
   const r = [];
   if (L.wazan) r.push(["Wazan", `<span class="ar dar">${L.wazan}</span>${L.vform ? ` <span class="muted small">bentuk ${L.vform}</span>` : ""}`]);
@@ -55,6 +56,8 @@ function sharafRows(L) {
   if (L.jamak) r.push(["Jamak", L.jamak.map((j) => `<span class="jm"><span class="ar dar">${j.ar}</span> <span class="muted small">${esc(j.jenis)}</span>${j.wazan ? ` <span class="muted small">wazan</span> <span class="ar wz">${j.wazan}</span>` : ""}</span>`).join("")]);
   if (L.muannats) r.push(["Muannats", `<span class="ar dar">${L.muannats}</span>`]);
   if (L.mamnu) r.push(["I'rab", `<span class="small">Ghairu munsharif <span class="ar">(مَمْنُوعٌ مِنَ الصَّرْفِ)</span>: tidak menerima tanwin; majrurnya dengan fathah.</span>`]);
+  if (L.mabni) r.push(["I'rab", `<span class="small"><b>Mabni</b> <span class="ar">(مَبْنِيٌّ عَلَى ${MABNI_AR[L.mabni]})</span>: akhirnya selalu ${esc(L.mabni)}, tidak berubah walau kedudukannya dalam kalimat berubah.${L.mabniKet ? " " + esc(L.mabniKet) : ""}</span>`]);
+  else if (L.mabniCatatan) r.push(["I'rab", `<span class="small">${esc(L.mabniCatatan)}</span>`]);
   if (L.catatan) r.push(["Catatan", `<span class="small">${esc(L.catatan)}</span>`]);
   if (L.dibentuk) r.push(["Catatan", `<span class="small muted">Bentuk madhi ini tidak tertulis di Al-Qur'an; disusun dari akar dan wazannya.</span>`]);
   return r.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join("");
@@ -70,7 +73,7 @@ const JENIS_GROUP = {
       ["ganti", "Kata ganti, tunjuk & penghubung", "dhamir, isyarah, maushul", ["dhamir", "isyarah", "maushul"]],
       ["ket", "Keterangan waktu & tempat", "zharaf", ["zharaf_zaman", "zharaf_makan"]],
       ["bilangan", "Kata bilangan", "isim 'adad", ["adad"]],
-      ["tanya", "Kata tanya & seru", "isim istifham, isim fi'l", ["istifham_isim", "fil_isim"]]],
+      ["tanya", "Kata tanya, syarat & seru", "isim istifham, isim syarth, isim fi'l", ["istifham_isim", "syarth_isim", "fil_isim"]]],
   f: [["mujarrad", "Kata kerja asli (3 huruf)", "tsulatsi mujarrad", ["f_mujarrad"]],
       ["mazid", "Kata kerja berimbuhan", "tsulatsi mazid", ["f_mazid"]],
       ["lain", "Kata kerja 4 huruf, bantu & khusus", "ruba'i, naqish, jamid", ["f_rubai", "f_naqish", "f_jamid"]]],

@@ -13,6 +13,7 @@ TERMS = {
     "zharaf_zaman": ("Zharaf zaman", "ظَرْفُ زَمَانٍ", "keterangan waktu"),
     "zharaf_makan": ("Zharaf makan", "ظَرْفُ مَكَانٍ", "keterangan tempat"),
     "istifham_isim": ("Isim istifham", "اسْمُ اسْتِفْهَامٍ", "kata tanya"),
+    "syarth_isim": ("Isim syarth", "اسْمُ شَرْطٍ", "kata syarat"),
     "masdar": ("Masdar", "مَصْدَرٌ", "kata dasar perbuatan"),
     "masdar_mimi": ("Masdar mimi", "مَصْدَرٌ مِيمِيٌّ", "kata dasar perbuatan berawalan mim"),
     "fail": ("Isim fa'il", "اسْمُ فَاعِلٍ", "pelaku"),
@@ -78,7 +79,9 @@ POS_HARF = {
 }
 POS_ISIM = {"PN": "alam", "PRON": "dhamir", "DEM": "isyarah", "REL": "maushul", "T": "zharaf_zaman", "LOC": "zharaf_makan"}
 # Kata tanya yang berupa isim (bukan harf هَل / أَ)
-ISTIFHAM_ISIM = {"kayofa", ">ayona", "mataY`", "kam", ">an~aY`", ">ay~aAn", ">ay~", "maA", "man", "maA*aA"}
+# isim syarth yang di Corpus ditandai partikel syarat (COND)
+SYARTH_ISIM = {"mahomaA", "Hayov2"}
+ISTIFHAM_ISIM = {"kayof", "kayofa", ">ayona", "mataY`", "kam", ">an~aY`", ">ay~aAn", ">ay~", "maA", "man", "maA*aA"}
 KANA = {"kaAna", ">aSobaHa", ">amosaY`", ">aDoHaY`", "Zal~a", "baAta", "SaAra", "layosa", "zaAla", "fati}a", "baraHa",
         "{nfak~a", "daAma"}
 JAMID = {"layosa", "EasaY`", "niEoma", "bi}osa", "habo", "haAti", "hayota", "taEaAlaY`", "taEaAla"}
@@ -177,6 +180,8 @@ def classify(k, pos, root, feats, means, form, verb_vowel=None):
         return "f_mujarrad" if form in (None, "I") else "f_mazid"
     if k in ZHARAF:  # persis (homograf bernomor seperti إِذَا fuja'iyyah / مَعَ harf jar tidak ikut)
         return ZHARAF[k][0]
+    if k in SYARTH_ISIM:
+        return "syarth_isim"
     if pos == "INTG" and base in ISTIFHAM_ISIM:
         return "istifham_isim"
     if pos in POS_ISIM:
@@ -318,3 +323,62 @@ def marfu_ar(ar, munsarif, plural=False):
     if plural and (ar.endswith("ون") or ar.endswith("ين")):
         return ar + FATHA  # jamak mudzakkar salim: كَافِرُونَ
     return ar + (TANWIN_D if munsarif else DAMMA)
+
+
+# ---------------------------------------------------------------- mabni
+# Isim mabni: harakat akhirnya tetap, tidak berubah karena kedudukan dalam kalimat.
+# Seluruh dhamir, isyarah, maushul, isim istifham, isim syarth, dan isim fi'l mabni, kecuali bentuk mutsanna
+# (هٰذَانِ/هٰذَيْنِ، اللَّذَانِ) dan أَيٌّ yang mu'rab. Ditambah beberapa zharaf dan kata lain di MABNI_BW.
+MABNI_JK = {"dhamir", "isyarah", "maushul", "istifham_isim", "syarth_isim", "fil_isim"}
+MABNI_KECUALI = {"ha`*a`n", "ha`tayon", "*a`nik", "{l~a*aAni", ">aY~"}
+MABNI_BW = {  # bw -> harakat akhir (None = dihitung dari tulisan)
+    "<i*": None, "<i*aA": None, "lam~aA": None, "Hayov": None, "_#a`n": None, "l~adun": None, "ladaY": None,
+    "hunaAlik": "sukun", "vam~": None, "ka>ay~in": None,
+    # kata tunjuk berakhiran kaf khitab: yang mabni adalah isim isyarahnya (ذَا، تِي، أُولَاءِ، هُنَا), kafnya harf
+    "*a`lik": "sukun", "tiloka": "sukun", "tilokum": "sukun", ">uwla`^}ik": "kasrah", "ha`ka*aA": "sukun",
+    "haA^&um": "sukun",
+    ">ay~uhaA": "dhammah",  # أَيُّ dalam panggilan (يَا أَيُّهَا): mabni dhammah
+    "Ea$ar": "fathah",      # عَشَرَ dalam bilangan belasan (أَحَدَ عَشَرَ): kedua bagian mabni fathah
+}
+MABNI_CATATAN = {  # mu'rab, tetapi mabni dalam keadaan tertentu
+    "qabol": "Mu'rab; menjadi mabni dhammah bila kata sesudahnya tidak disebut: مِنْ قَبْلُ (QS 30:4).",
+    "baEod": "Mu'rab; menjadi mabni dhammah bila kata sesudahnya tidak disebut: وَمِنْ بَعْدُ (QS 30:4).",
+    "yawoma}i*": "يَوْمَ di sini boleh mabni fathah karena bersambung dengan إِذْ yang mabni; إِذْ sendiri mabni.",
+}
+MABNI_KET = {  # penjelasan bila harakat yang terlihat di akhir bukan bagian yang mabni
+    "*a`lik": "Yang mabni adalah ذَا; لِ dan كَ di akhirnya huruf tambahan (lam jauh dan kaf khithab).",
+    "tiloka": "Kaf di akhirnya huruf tambahan (kaf khithab); isim isyarahnya mabni sukun.",
+    "tilokum": "Kaf dan mim di akhirnya huruf tambahan (kaf khithab); isim isyarahnya mabni sukun.",
+    ">uwla`^}ik": "Yang mabni adalah أُولَاءِ (kasrah); كَ di akhirnya huruf tambahan (kaf khithab).",
+    "hunaAlik": "Yang mabni adalah هُنَا; لِ dan كَ di akhirnya huruf tambahan.",
+    "ha`ka*aA": "Gabungan هَا (tanbih) + كَ (seperti) + ذَا; yang mabni adalah ذَا.",
+    ">ay~uhaA": "Yang mabni adalah أَيُّ karena dipanggil (يَا أَيُّهَا); هَا sesudahnya huruf tanbih.",
+    "Ea$ar": "Dalam bilangan belasan (أَحَدَ عَشَرَ، تِسْعَةَ عَشَرَ) kedua bagiannya mabni fathah.",
+    "haA^&um": "Isim fi'l هَا (ambillah) mabni sukun; مُ sesudahnya penanda jamak.",
+}
+_HARAKAT = {"\u0652": "sukun", "\u064e": "fathah", "\u064f": "dhammah", "\u0650": "kasrah",
+            "\u064d": "kasrah", "\u064b": "fathah", "\u064c": "dhammah"}
+
+
+def mabni_info(bw, jk, ar):
+    """{"mabni": harakat akhir} untuk isim mabni, {"mabniCatatan": …} untuk yang mabni dalam keadaan tertentu."""
+    out = {}
+    if bw in MABNI_CATATAN:
+        out["mabniCatatan"] = MABNI_CATATAN[bw]
+    base = bw.split(":", 1)[-1]
+    if bw in MABNI_KECUALI or not (jk in MABNI_JK or bw in MABNI_BW or bw.startswith("PRON:")):
+        return out
+    h = MABNI_BW.get(bw)
+    if not h:
+        t = ar.replace("\u0640", "").rstrip("\u0651")  # tanpa tatweel; syaddah di akhir tidak menentukan
+        last = t[-1] if t else ""
+        if last in _HARAKAT:
+            h = _HARAKAT[last]
+        elif last in "اىيو":
+            h = "sukun"
+        if t.endswith("\u0651\u064d"):
+            h = "kasrah"
+    out["mabni"] = h or "sukun"
+    if bw in MABNI_KET:
+        out["mabniKet"] = MABNI_KET[bw]
+    return out

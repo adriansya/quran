@@ -4,8 +4,8 @@
 
 | Kelas | Jumlah kata | Cakupan |
 |---|---|---|
-| Harf حَرْفٌ | 32 | 36,7% |
-| Isim اسْمٌ | 108 | 25,0% |
+| Harf حَرْفٌ | 31 | 36,6% |
+| Isim اسْمٌ | 109 | 25,1% |
 | Fi'il فِعْلٌ | 30 | 8,7% |
 
 Keterangan kolom:
@@ -14,7 +14,7 @@ Keterangan kolom:
 - Fi'il ditulis madhi – mudhari'; isim dalam bentuk tunggal; ـ menandai huruf yang menempel pada kata sesudahnya.
 - Persentase dihitung dari 97.722 satuan kata (semua kata + huruf menempel; ال tidak dihitung).
 
-## Harf حَرْفٌ (32 kata · 36,7%)
+## Harf حَرْفٌ (31 kata · 36,6%)
 
 **Harf** (حَرْفٌ) adalah kata tugas: kata yang tidak punya arti lengkap kalau berdiri sendiri, tetapi menghubungkan dan memberi makna pada kata lain, seperti "dan", "dari", "tidak". Jumlahnya sedikit, tetapi paling sering muncul, sehingga paling cepat menaikkan pemahaman.
 
@@ -65,7 +65,7 @@ Kata yang memberi warna pada kalimat: **penegas** ("sesungguhnya", "sungguh", "t
 | 25 | سَـ | akan | 119 |
 | 26 | لَنْ | tidak akan | 104 |
 
-### Kata tanya, syarat & seru (6 kata · 2,0%)
+### Kata tanya, syarat & seru (5 kata · 1,9%)
 
 Kata untuk **bertanya** ("apakah", "bagaimana"; dalam nahwu **istifham**, اسْتِفْهَامٌ), membuat **pengandaian** ("jika", "seandainya"; dalam nahwu **syarth**, شَرْطٌ), dan **memanggil** ("wahai"; dalam nahwu **nida'**, نِدَاءٌ).
 
@@ -76,9 +76,8 @@ Kata untuk **bertanya** ("apakah", "bagaimana"; dalam nahwu **istifham**, اسْ
 | 29 | يَاـ | wahai | 361 |
 | 30 | لَوْ | seandainya; sekiranya; walaupun | 200 |
 | 31 | هَلْ | apakah | 93 |
-| 32 | كَيْفَ | bagaimana | 83 |
 
-## Isim اسْمٌ (108 kata · 25,0%)
+## Isim اسْمٌ (109 kata · 25,1%)
 
 **Isim** (اسْمٌ) adalah kata yang menunjuk orang, benda, tempat, waktu, sifat, atau nama, dan tidak terikat waktu. Dalam bahasa Indonesia mencakup kata benda, kata ganti, kata sifat, dan sebagian kata keterangan. Isim ditulis dalam bentuk tunggal (mufrad); bentuk mutsanna dan jamak salim ikut terhitung. Jamak taksir yang sering muncul punya kartu sendiri dan ditulis tepat di bawah mufradnya.
 
@@ -88,13 +87,13 @@ Kata pengganti orang: dia, kamu, kalian, aku, kami, mereka. Dalam nahwu disebut 
 
 | No. | Orang | Terpisah | Bersambung | Contoh | × |
 |---|---|---|---|---|---|
-| 33–34 | dia (laki-laki) | هُوَ | ـهُ | لَهُ (baginya) | 481 · 637 |
-| 35–36 | dia (perempuan) | هِيَ | ـهَا | بِهَا (dengannya) | 63 · 125 |
-| 37 | mereka | هُمْ | ـهُمْ | لَهُمْ (bagi mereka) | 906 |
-| 38–39 | kamu | أَنْتَ | ـكَ | رَبُّكَ (Tuhanmu) | 81 · 82 |
-| 40–41 | kalian | أَنْتُمْ | ـكُمْ | لَكُمْ (bagi kalian) | 135 · 395 |
-| 42–43 | aku | أَنَا | ـي | لِي (bagiku) | 68 · 78 |
-| 44–45 | kami | نَحْنُ | ـنَا | رَبَّنَا (Tuhan kami) | 86 · 88 |
+| 32–33 | dia (laki-laki) | هُوَ | ـهُ | لَهُ (baginya) | 481 · 637 |
+| 34–35 | dia (perempuan) | هِيَ | ـهَا | بِهَا (dengannya) | 63 · 125 |
+| 36 | mereka | هُمْ | ـهُمْ | لَهُمْ (bagi mereka) | 906 |
+| 37–38 | kamu | أَنْتَ | ـكَ | رَبُّكَ (Tuhanmu) | 81 · 82 |
+| 39–40 | kalian | أَنْتُمْ | ـكُمْ | لَكُمْ (bagi kalian) | 135 · 395 |
+| 41–42 | aku | أَنَا | ـي | لِي (bagiku) | 68 · 78 |
+| 43–44 | kami | نَحْنُ | ـنَا | رَبَّنَا (Tuhan kami) | 86 · 88 |
 
 ### Kata tunjuk (3 kata · 0,9%)
 
@@ -102,9 +101,9 @@ Kata untuk menunjuk sesuatu: "ini", "itu", "mereka itu". Dalam nahwu disebut **i
 
 | No. | Kata | Arti | × |
 |---|---|---|---|
-| 46 | ذٰلِكَ | itu; demikian itu | 480 |
-| 47 | هٰذَا | ini | 225 |
-| 48 | أُولٰئِكَ | mereka itu; itu (jamak) | 204 |
+| 45 | ذٰلِكَ | itu; demikian itu | 480 |
+| 46 | هٰذَا | ini | 225 |
+| 47 | أُولٰئِكَ | mereka itu; itu (jamak) | 204 |
 
 ### Kata penghubung (4 kata · 4,5%)
 
@@ -112,10 +111,18 @@ Kata "yang" untuk menyambung dengan keterangan sesudahnya, misalnya "orang-orang
 
 | No. | Kata | Arti | × |
 |---|---|---|---|
-| 49 | مَا | apa; apa yang | 2.177 |
-| 50 | الَّذِينَ | orang-orang yang; yang (jamak) | 1.080 |
-| 51 | مَنْ | siapa; barang siapa; orang yang | 824 |
-| 52 | الَّذِي | yang; orang yang | 304 |
+| 48 | مَا | apa; apa yang | 2.177 |
+| 49 | الَّذِينَ | orang-orang yang; yang (jamak) | 1.080 |
+| 50 | مَنْ | siapa; barang siapa; orang yang | 824 |
+| 51 | الَّذِي | yang; orang yang | 304 |
+
+### Kata tanya (1 kata · 0,1%)
+
+Isim untuk bertanya: "mana", "siapa", "yang mana". Dalam nahwu disebut **isim istifham** (اسْمُ اسْتِفْهَامٍ).
+
+| No. | Kata | Arti | × |
+|---|---|---|---|
+| 52 | كَيْفَ | bagaimana | 83 |
 
 ### Nama (3 kata · 3,0%)
 
