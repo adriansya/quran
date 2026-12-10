@@ -118,16 +118,16 @@ async function pageHome() {
   <section class="hello">
     <div class="hello-l">
       <p class="hi">70% Plus · gratis · ${started ? "selamat datang kembali 👋" : "Assalamu'alaikum 👋"}</p>
-      <h1>Pahami 70% kata Al-Qur'an cukup dengan <span class="hl">171 kata</span>.</h1>
+      <h1>Pahami 70% kata Al-Qur'an cukup dengan <span class="hl">170 kata</span>.</h1>
       <p class="lead">Sebagian kecil kata muncul ribuan kali di setiap halaman mushaf. Hafalkan kata-kata itu lebih dulu, sedikit demi sedikit setiap hari, dan rasakan ayat-ayat yang kamu baca makin bermakna.</p>
       <div class="row"><a class="btn primary big" href="#/latihan"><span aria-hidden="true">▶</span> ${started ? "Lanjutkan latihan" : "Mulai gratis"}</a>
-      <a class="btn" href="#/kosakata?m=70">📜 <span class="hide-m">Lihat </span>171 kata</a></div>
+      <a class="btn" href="#/kosakata?m=70">📜 <span class="hide-m">Lihat </span>170 kata</a></div>
       ${started ? `<div class="me-strip" id="meStrip"><span class="chip-s fire">🔥 <b>${sk}</b> hari</span><span class="chip-s star">⭐ <b>${fmt(poin())}</b> poin</span><span class="chip-s ok" id="meLv">…</span></div>` : ""}
     </div>
     <aside class="hello-r">
       ${started
         ? ring(lp / 0.7, { size: 210, stroke: 18, cls: "big", label: `<b>${pct(lp)}</b>`, sub: "kata Al-Qur'an sudah kamu pahami" }) + `<div class="hr-t">Target pertama: <b>70%+</b></div>`
-        : ring(0.7, { size: 210, stroke: 18, cls: "big", label: "<b>70%+</b>", sub: "kata Al-Qur'an dari 171 kata" })}
+        : ring(0.7, { size: 210, stroke: 18, cls: "big", label: "<b>70%+</b>", sub: "kata Al-Qur'an dari 170 kata" })}
     </aside>
   </section>
   <section class="how">
@@ -144,15 +144,15 @@ async function pageHome() {
       <div class="tmo-ic" aria-hidden="true">🌱</div>
       <div class="tmo-b">
         <p class="tmo-h">Sedikit, tapi setiap hari.</p>
-        <p>Kata yang kamu hafal hari ini akan kamu jumpai lagi berulang kali setiap membuka mushaf. Cukup <b>${npd} kata sehari</b>: dalam <b>${lama(Math.ceil(171 / npd))}</b> kamu sudah mengenali <b>70%+</b> kata yang kamu baca. Setiap level berikutnya membuat ayat-ayat terasa makin dekat dan makin bermakna.</p>
+        <p>Kata yang kamu hafal hari ini akan kamu jumpai lagi berulang kali setiap membuka mushaf. Cukup <b>${npd} kata sehari</b>: dalam <b>${lama(Math.ceil(170 / npd))}</b> kamu sudah mengenali <b>70%+</b> kata yang kamu baca. Setiap level berikutnya membuat ayat-ayat terasa makin dekat dan makin bermakna.</p>
         <p class="tmo-q"><span class="ar">أَحَبُّ الْأَعْمَالِ إِلَى اللّٰهِ أَدْوَمُهَا وَإِنْ قَلَّ</span><span>"Amalan yang paling dicintai Allah adalah yang paling rutin, walaupun sedikit." (HR. Bukhari dan Muslim)</span></p>
       </div>
     </div>
   </section>
   <section class="firstw">
-    <div class="sect-h"><h2>Kenalan dengan kata pertamamu</h2><p class="muted">Kata-kata pembuka dari 171 kata kunci 70% Plus. Ketuk untuk melihat contoh ayatnya.</p></div>
+    <div class="sect-h"><h2>Kenalan dengan kata pertamamu</h2><p class="muted">Kata-kata pembuka dari 170 kata kunci 70% Plus. Ketuk untuk melihat contoh ayatnya.</p></div>
     <div class="marq" id="fw"></div>
-    <div class="row fw-cta"><a class="btn primary" href="#/latihan">Mulai hafalkan →</a><a class="btn" href="#/kosakata?m=70">Lihat semua 171 kata</a></div>
+    <div class="row fw-cta"><a class="btn primary" href="#/latihan">Mulai hafalkan →</a><a class="btn" href="#/kosakata?m=70">Lihat semua 170 kata</a></div>
   </section>
   <div class="sect-h"><h2>Buktinya dalam angka</h2></div>
   <div id="proof"><p class="muted">Menghitung…</p></div>
@@ -186,7 +186,7 @@ function fillHome(H) {
   const from = H.src === "seq" ? Math.max(0, ci - 1) : 0, to = H.src === "seq" ? Math.min(L.length, from + 6) : L.length;
   $("advSub").textContent = H.src === "seq"
     ? "Jalur urut mushaf: kata baru diambil sesuai urutan kemunculannya, satu level = satu juz."
-    : `Mulai dari 70% Plus (171 kata), lalu naik level sampai 95%+. Perkiraan waktu dihitung dari ${npd} kata baru per hari (bisa diubah di halaman Latihan); "total" dihitung dari awal Level 1.`;
+    : `Mulai dari 70% Plus (170 kata), lalu naik level sampai 95%+. Perkiraan waktu dihitung dari ${npd} kata baru per hari (bisa diubah di halaman Latihan); "total" dihitung dari awal Level 1.`;
   $("lvmap").innerHTML = L.slice(from, to).map((lv, k) => {
     const i = from + k, p = lv.all ? lv.pass / lv.all : 0, ok = lv.all && lv.pass === lv.all, cur = i === ci && !ok;
     const st = ok ? "ok" : lv.lock ? "lock" : cur ? "cur" : i < ci ? "go" : "next";
@@ -206,9 +206,9 @@ function fillHome(H) {
 function pageVocab(q, mod) {
   const state = { q: q.get("q") || "", pos: q.get("pos") || "", st: q.get("st") || "", limit: mod ? 200 : 100 };
   const base = mod ? mod.map((id) => LEMMAS[id]) : LEMMAS;
-  $app.innerHTML = `<h1>${mod ? "171 kata kunci 70% Plus" : "Kosakata"}</h1>
+  $app.innerHTML = `<h1>${mod ? "170 kata kunci 70% Plus" : "Kosakata"}</h1>
   <p class="muted">${mod ? `Kata-kata yang mencakup sekitar 70% kata Al-Qur'an, urut seperti materi 70% Plus (kata depan, kata sambung, … kata kerja). <a href="#/kosakata">Lihat semua kosakata</a>.`
-    : `${fmt(LEMMAS.length)} kata dasar (lemma), diurutkan dari yang paling sering muncul. Lihat juga <a href="#/kosakata?m=70">171 kata kunci 70% Plus</a> dan <a href="#/akar">daftar akar kata</a>.`}</p>
+    : `${fmt(LEMMAS.length)} kata dasar (lemma), diurutkan dari yang paling sering muncul. Lihat juga <a href="#/kosakata?m=70">170 kata kunci 70% Plus</a> dan <a href="#/akar">daftar akar kata</a>.`}</p>
   <div class="toolbar">
     <input id="q" type="search" placeholder="Cari arti, latin, atau Arab…" value="${esc(state.q)}" autocomplete="off">
     <select id="pos" aria-label="Jenis kata">${jenisOptions()}</select>
@@ -365,7 +365,7 @@ async function pageSurah(n, q) {
   const c = CHAPTERS[n - 1]; if (!c) return notFound();
   const m70 = q.get("m") === "70";
   const [V, LI, MI] = await Promise.all([surah(n), locIds(), m70 ? modulIds() : null]);
-  // Mode 70% Plus: kata yang seluruh bagiannya termasuk 171 kata inti diberi warna hijau, sisanya "kata baru"
+  // Mode 70% Plus: kata yang seluruh bagiannya termasuk 170 kata inti diberi warna hijau, sisanya "kata baru"
   let m70box = "";
   const inti = new Set(MI || []), wIn = (loc, main) => (LI.get(loc) || [main]).every((id) => inti.has(id));
   if (m70) {
@@ -375,10 +375,10 @@ async function pageSurah(n, q) {
     }));
     const li = (m) => [...m].map(([id, k]) => LEMMAS[id]).filter(Boolean).map((L) => `<li><a href="#/kata/${L.id}"><span class="ar">${L.ar}</span><span class="mk-b"><span class="mk-m">${esc(L.mean.slice(0, 2).join("; "))}</span><span class="mk-n">${fmt(L.n)}× perulangan</span></span></a></li>`).join("");
     m70box = `<section class="m70 card">
-      <div class="m70-h"><div class="m70-p">${pct(cov / tot)}</div><div><b>kata di surat ini sudah tercakup 171 kata inti 70% Plus</b>
-        <div class="small muted">${fmt(cov)} dari ${fmt(tot)} satuan kata (huruf yang menempel seperti وَ، فَ، لِ dihitung tersendiri). <span class="m70-in">Hijau</span> = kata 70% Plus, <span class="m70-out">merah</span> = kata baru di luar 171 kata.</div></div></div>
+      <div class="m70-h"><div class="m70-p">${pct(cov / tot)}</div><div><b>kata di surat ini sudah tercakup 170 kata inti 70% Plus</b>
+        <div class="small muted">${fmt(cov)} dari ${fmt(tot)} satuan kata (huruf yang menempel seperti وَ، فَ، لِ dihitung tersendiri). <span class="m70-in">Hijau</span> = kata 70% Plus, <span class="m70-out">merah</span> = kata baru di luar 170 kata.</div></div></div>
       <details open><summary>Kata 70% Plus di surat ini (${seenIn.size})</summary><ol class="mkey m70-l in">${li(seenIn)}</ol></details>
-      <details open><summary>Kata baru, di luar 171 kata (${seenOut.size})</summary><ol class="mkey m70-l out">${li(seenOut)}</ol></details>
+      <details open><summary>Kata baru, di luar 170 kata (${seenOut.size})</summary><ol class="mkey m70-l out">${li(seenOut)}</ol></details>
     </section>`;
   }
   $app.innerHTML = `<p><a href="#/surah">← Semua surah</a></p>

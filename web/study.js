@@ -34,7 +34,7 @@ export async function index() {
 }
 
 // ---------- jalur belajar & level ----------
-// "freq": mulai dari modul 70% Plus (inti 171 kata, lalu bonus), lalu kata paling sering berikutnya per target cakupan.
+// "freq": mulai dari modul 70% Plus (inti 170 kata, lalu bonus), lalu kata paling sering berikutnya per target cakupan.
 // "seq" : urut mushaf dari Juz 1 menurut kemunculan pertama; tiap kata hanya sekali; satu level = satu juz.
 let JAL = null;
 export async function jalur() {
@@ -135,11 +135,15 @@ const parts = (m) => m.split(/[,;/]|\bdan\b/).map((x) => norm(x.replace(/\(.*?\)
   .flatMap((x) => { const w = x.split(" "); return w.length === 2 ? [x, w[0]] : [x]; });
 function options(L) {
   const out = [L], seen = new Set([norm(answerOf(L))]), used = new Set(L.mean.flatMap(parts));
+  // Kata yang tulisannya sama (homograf, mis. مَا "apa yang" dan مَا "tidak") tidak pernah tampil bersama dalam satu soal:
+  // bukan pengecoh untuk soalnya, dan bukan sesama pengecoh.
+  const ars = new Set([L.ar]), homo = new Set(L.homo || []);
   const clash = (M) => parts(answerOf(M)).some((x) => used.has(x));
-  const ok = (M) => M !== L && M.mean.length && !seen.has(norm(answerOf(M))) && !clash(M) && (!L.root || M.root !== L.root) && M.ar !== L.ar;
+  const ok = (M) => M !== L && M.mean.length && !seen.has(norm(answerOf(M))) && !clash(M) && (!L.root || M.root !== L.root)
+    && !ars.has(M.ar) && !homo.has(M.id);
   const near = C.LEMMAS.slice(Math.max(0, L.id - 80), L.id + 80).filter((M) => M.k === L.k);
   for (const pool of [shuffle(near), shuffle(C.LEMMAS.slice(0, 1500).filter((M) => M.k === L.k)), shuffle(C.LEMMAS.slice(0, 1500))])
-    for (const M of pool) { if (out.length >= 4) break; if (ok(M)) { out.push(M); seen.add(norm(answerOf(M))); parts(answerOf(M)).forEach((x) => used.add(x)); } }
+    for (const M of pool) { if (out.length >= 4) break; if (ok(M)) { out.push(M); seen.add(norm(answerOf(M))); parts(answerOf(M)).forEach((x) => used.add(x)); ars.add(M.ar); (M.homo || []).forEach((h) => homo.add(h)); } }
   return shuffle(out);
 }
 

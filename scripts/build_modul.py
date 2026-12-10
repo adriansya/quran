@@ -3,8 +3,8 @@
     python3 build_modul.py
 
 Isi: daftar kata per level (kunci Buckwalter + nama kelompok), urut seperti di materi.
-Level 1 = 171 kata inti (kelompok dari materi_list.py, urutan kelompok mengikuti kurikulum: URUT), Level 2 = 100 kata bonus.
-Inti = 160 kata paling sering + 6 jamak taksir dari kata inti (berdampingan dengan mufradnya) + 4 isim pilihan + مَا nafi.
+Level 1 = 170 kata inti (kelompok dari materi_list.py, urutan kelompok mengikuti kurikulum: URUT), Level 2 = 100 kata bonus.
+Inti = 160 kata paling sering + 6 jamak taksir dari kata inti (berdampingan dengan mufradnya) + 3 isim pilihan + مَا nafi.
 Nomor kata (id) sengaja tidak dipakai supaya data ini tetap benar walau nomor kata bergeser.
 """
 import json, os, runpy, sys
@@ -20,8 +20,8 @@ TAMBAH = [
     # jamak taksir paling sering dari kata inti (berdampingan dengan mufradnya)
     "TKS:>anfus", "TKS:quluwb", "TKS:EibaAd", "TKS:rusul", "TKS:>aSoHa`b", "TKS:mala`}ikap",
     # isim pilihan
-    "kaviyr", "qaliyl", "xa`lid", "Ea`lam",
-    # مَا nafi (tidak), dipisah dari مَا maushul
+    "kaviyr", "qaliyl", "Ea`lam",
+    # مَا nafi (tidak), dipisah dari مَا maushul; menggantikan خَالِدٌ supaya tetap 170 kata
     "maA2",
 ]
 sys.argv = ["materi_list.py", "0", "0", "0", "Jenjang 70%", ",".join("+" + b for b in INTI160 + TAMBAH)]
@@ -53,7 +53,7 @@ for k, _, _ in M["CLASS"]:
             grup[j] = ys
 assert set(grup) <= set(URUT), set(grup) - set(URUT)
 inti = [[x["bw"], j] for j in URUT for x in grup.get(j, [])]
-assert len(inti) == 171, len(inti)
+assert len(inti) == 170, len(inti)
 
 BONUS = [
     ("Sifat-sifat Allah", ["xabiyr", "Hay~", "ganiY~", "Hamiyd", "Haliym", "wa`siE", "HafiyZ", "taw~aAb", "Ealiy~",
@@ -85,7 +85,7 @@ assert len(bonus) == 100, len(bonus)
 out = {
     "nama": "70% Plus",
     "level": [
-        {"nama": "70%+ Inti", "ket": "171 kata kunci: harf, isim, dan fi'il yang paling sering muncul", "kata": inti},
+        {"nama": "70%+ Inti", "ket": "170 kata kunci: harf, isim, dan fi'il yang paling sering muncul", "kata": inti},
         {"nama": "70%+ Bonus", "ket": "sifat-sifat Allah, 25 nabi, nama kitab/tokoh/tempat, alam, dan kata benda", "kata": bonus},
     ],
 }
