@@ -261,7 +261,7 @@ export async function renderDashboard(root, ctx) {
     { head: ["Juz", "Kata dasar baru", "Kata dasar di juz", "Kata"], rows: jz.map((x) => [String(x.j), C.fmt(x.new), C.fmt(x.lem), C.fmt(x.tok)]) }, true);
 
 
-  // 9. Surat pendek yang langsung terbuka dengan 170 kata inti 70% Plus
+  // 9. Surat pendek yang langsung terbuka dengan 171 kata inti 70% Plus
   const byBw = new Map(L.map((x) => [x.bw, x.id]));
   const inti = new Set(MD.level[0].kata.map(([b]) => byBw.get(b)));
   const SUR = [1, 103, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114];
@@ -269,8 +269,8 @@ export async function renderDashboard(root, ctx) {
   OCC.forEach((locs, id) => { for (const l of locs) { const sn = +l.slice(0, l.indexOf(":")); if (!SUR.includes(sn)) continue; sTot[sn] = (sTot[sn] || 0) + 1; if (inti.has(id)) sCov[sn] = (sCov[sn] || 0) + 1; } });
   const sr = SUR.map((n) => ({ n, name: CH[n - 1].name, ar: CH[n - 1].ar, f: (sCov[n] || 0) / sTot[n], tot: sTot[n], cov: sCov[n] || 0 })).sort((a, b) => b.f - a.f).slice(0, 10);
   const c9 = card("Surat yang langsung terbuka",
-    `Dengan <b>170 kata inti 70% Plus</b>, sebagian besar kata di surat yang biasa dibaca saat salat sudah kamu kenali. <b>Klik nama surat</b> untuk melihat kata mana yang sudah termasuk 70% Plus.`,
-    hbars(sr.map((x) => ({ label: x.name, labelAr: x.ar, value: x.f, href: `#/surah/${x.n}?m=70`, tipTitle: `${x.n}. ${x.name}`, tip: [[pct0(x.f), "kata dikenali dengan 170 kata"], [`${C.fmt(x.cov)} dari ${C.fmt(x.tot)}`, "kata"]] })), pct0, { cls: "s3" }),
+    `Dengan <b>171 kata inti 70% Plus</b>, sebagian besar kata di surat yang biasa dibaca saat salat sudah kamu kenali. <b>Klik nama surat</b> untuk melihat kata mana yang sudah termasuk 70% Plus.`,
+    hbars(sr.map((x) => ({ label: x.name, labelAr: x.ar, value: x.f, href: `#/surah/${x.n}?m=70`, tipTitle: `${x.n}. ${x.name}`, tip: [[pct0(x.f), "kata dikenali dengan 171 kata"], [`${C.fmt(x.cov)} dari ${C.fmt(x.tot)}`, "kata"]] })), pct0, { cls: "s3" }),
     { head: ["Surat", "Kata dikenali", "Total kata", "%"], rows: sr.map((x) => [`${x.n}. ${x.name}`, C.fmt(x.cov), C.fmt(x.tot), pct1(x.f)]) });
 
   // 10. Nabi paling sering disebut (dari kelompok modul 70% Plus)

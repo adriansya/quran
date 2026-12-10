@@ -4,7 +4,8 @@
 MEAN_FIX = {
     # --- harf & isim mabni ---
     "min": ["dari", "sebagian dari", "termasuk"],
-    "maA": ["apa", "apa yang", "tidak"],
+    "maA": ["apa yang", "apa"],
+    "maA2": ["tidak", "bukan"],
     "laA": ["tidak", "jangan", "tidak ada"],
     "laEal~": ["agar", "semoga", "barangkali"],
     "m~ubiyn": ["yang nyata", "jelas", "yang menjelaskan"],

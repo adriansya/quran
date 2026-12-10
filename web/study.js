@@ -34,7 +34,7 @@ export async function index() {
 }
 
 // ---------- jalur belajar & level ----------
-// "freq": mulai dari modul 70% Plus (inti 170 kata, lalu bonus), lalu kata paling sering berikutnya per target cakupan.
+// "freq": mulai dari modul 70% Plus (inti 171 kata, lalu bonus), lalu kata paling sering berikutnya per target cakupan.
 // "seq" : urut mushaf dari Juz 1 menurut kemunculan pertama; tiap kata hanya sekali; satu level = satu juz.
 let JAL = null;
 export async function jalur() {

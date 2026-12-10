@@ -38,7 +38,8 @@ MEAN = {
     "*a`lik": ["itu", "demikian itu"],
     "ha`*aA": ["ini"],
     ">uwla`^}ik": ["mereka itu", "itu (jamak)"],
-    "maA": ["apa", "apa yang"],
+    "maA": ["apa yang", "apa", "apa saja yang"],
+    "maA2": ["tidak", "bukan"],
     "{l~a*iyna": ["orang-orang yang", "yang (jamak)"],
     "man": ["siapa", "barang siapa", "orang yang"],
     "{l~a*iY": ["yang", "orang yang"],
@@ -249,4 +250,18 @@ MEAN = {
     "baqarap": ["sapi betina"],
     "kalob": ["anjing"],
     "xayol": ["kuda"],
+}
+
+# Catatan kartu (menggantikan catatan otomatis). Angka = jumlah kemunculan di Al-Qur'an (Quranic Arabic Corpus).
+NOTE = {
+    "maA": ("مَا isim (1.473×). Fungsinya: maushul 'apa yang' (1.266×), istifham 'apa?/mengapa?' (92×: مَا هٰذَا، وَمَا لَكُمْ), "
+            "mashdariyah 'bahwa/selama' (79×: بِمَا كَانُوا، مَا دُمْتُ), syarat 'apa saja yang' (23×: وَمَا تَفْعَلُوا مِنْ خَيْرٍ), "
+            "dan tambahan penguat (13×: فَبِمَا رَحْمَةٍ). Ciri maushul: menempel pada kata depan (بِمَا، لِمَا، كَمَا; ditambah 192× "
+            "yang menyatu dengan مِنْ/فِي/عَنْ: مِمَّا، فِيمَا، عَمَّا) atau menjadi objek fi'il (يَعْلَمُ مَا تُسِرُّونَ), juga مَا فِي السَّمَاوَاتِ. "
+            "مَا 'tidak' (nafi) ada di kartu tersendiri."),
+    "maA2": ("مَا nafi (704×): menidakkan kalimat. Ciri-cirinya: biasanya di awal kalimat, sering didahului وَ/فَ (وَمَا، فَمَا, ±70%); "
+             "diikuti fi'il madhi (مَا كَانَ، وَمَا أَرْسَلْنَا, ±50%) atau kata ganti (وَمَا هُمْ، مَا أَنْتَ); "
+             "khabarnya sering berawalan بِ (وَمَا هُمْ بِمُؤْمِنِينَ = dan mereka bukan orang beriman); "
+             "sering berpasangan dengan إِلَّا: مَا … إِلَّا = tidak … kecuali / hanya (±37%: وَمَا مُحَمَّدٌ إِلَّا رَسُولٌ). "
+             "Uji cepat: jika 'tidak' cocok dan kalimatnya utuh, itu nafi; jika butuh 'apa yang', itu maushul (kartu مَا lain)."),
 }
