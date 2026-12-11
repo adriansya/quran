@@ -1455,7 +1455,7 @@ a.lp-st:hover { text-decoration: none; outline: 2px solid var(--accent-soft); }
 .pd-t { width: 100%; border-collapse: collapse; font-size: 14px; margin: 10px 0; }
 .pd-t th { text-align: left; font-size: 12px; text-transform: uppercase; letter-spacing: .03em; color: var(--muted); padding: 8px; border-bottom: 2px solid var(--line); white-space: nowrap; }
 .pd-t td { padding: 8px; border-bottom: 1px solid var(--line); vertical-align: middle; }
-.pd-t td.ar { font-size: 21px; white-space: nowrap; direction: rtl; text-align: center; }
+.pd-t td.ar { font-size: 21px; line-height: 1.8; white-space: nowrap; direction: rtl; text-align: center; }
 .pd-t tbody tr:nth-child(even) { background: color-mix(in srgb, var(--surface-2) 55%, transparent); }
 .pd-faq { border-top: 1px solid var(--line); }
 .pd-faq:first-of-type { border-top: 0; }

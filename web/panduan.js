@@ -146,7 +146,7 @@ export function pagePanduan(C) {
     return xs.slice(0, 3).map((L) => `<a class="pd-ex" href="#/kata/${L.id}"><span class="ar">${L.ar}</span><small>${esc(L.mean[0] || "")}</small></a>`).join("") || "—";
   };
   const pola = `<div class="dscroll"><table class="pd-t"><thead><tr><th>Bentuk</th><th>Madhi</th><th>Mudhari'</th><th>Amr</th><th>Makna tambahan</th><th>Contoh di Al-Qur'an</th></tr></thead><tbody>${
-    POLA.map(([f, m, u, a, mk]) => `<tr><td><b>${f}</b></td><td class="ar">${m}</td><td class="ar">${u}</td><td class="ar">${a}</td><td>${arBidi(esc(mk))}</td><td><div class="pd-exs">${vEx(f)}</div></td></tr>`).join("")}</tbody></table></div>`;
+    POLA.map(([f, m, u, a, mk]) => `<tr><td><b>${f}</b></td>${[m, u, a].map((x) => `<td class="ar">${x.split(" / ").join("<br>")}</td>`).join("")}<td>${arBidi(esc(mk))}</td><td><div class="pd-exs">${vEx(f)}</div></td></tr>`).join("")}</tbody></table></div>`;
 
   const SEC = [
     ["mulai", "🚀", "Mulai di sini"], ["latihan", "🎯", "Latihan & hafalan"], ["jalur", "🗺️", "Jalur belajar & level"],
