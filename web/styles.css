@@ -1304,3 +1304,55 @@ h1 { font-weight: 800; }
 .kor-f textarea { display: block; width: 100%; margin-top: 6px; font: inherit; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--text); resize: vertical; }
 .kor-ed .row { margin-top: 14px; align-items: center; gap: 8px; }
 #kq { width: min(360px, 100%); }
+
+/* ---------- Halaman kata (lp) ---------- */
+.lp { display: grid; gap: 16px; margin-top: 16px; }
+.lp-hero { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 0; background: var(--surface); border: 1px solid var(--line);
+  border-radius: 22px; box-shadow: var(--shadow); overflow: hidden; }
+.lp-word { order: 2; display: grid; justify-items: center; align-content: center; gap: 6px; padding: 18px 20px;
+  background: linear-gradient(160deg, var(--accent-soft), color-mix(in srgb, var(--accent-soft) 40%, var(--surface))); border-left: 1px solid var(--line); }
+.lp-big { font-family: "Scheherazade New", "Amiri Quran", serif; font-size: 76px; line-height: 1.5; color: var(--text); text-align: center; }
+.lp-word .rasm { margin: 0; }
+.lp-form { display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 2px 8px; font-size: 12px; color: var(--muted); text-align: center; }
+.lp-form .ar { font-size: 20px; line-height: 1.6; color: var(--text); }
+.lp-tr { font-style: italic; }
+.lp-main { padding: 22px 24px 20px; display: grid; gap: 12px; align-content: start; }
+.lp-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.lp-mean { font-family: var(--serif, inherit); font-size: clamp(24px, 3.2vw, 32px); line-height: 1.25; margin: 0; letter-spacing: -0.015em; }
+.lp-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.lp-st { display: grid; gap: 2px; padding: 10px 12px; border-radius: 14px; background: var(--surface-2); color: var(--text); }
+a.lp-st:hover { text-decoration: none; outline: 2px solid var(--accent-soft); }
+.lp-st b { font-size: 19px; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.lp-st b.ar { font-size: 22px; line-height: 1.1; color: var(--accent); }
+.lp-st span { font-size: 11.5px; color: var(--muted); }
+.lp-cov { display: grid; gap: 6px; font-size: 12.5px; color: var(--muted); }
+.lp-cov b { color: var(--text); }
+.lp-cov-bar { height: 8px; border-radius: 99px; background: var(--surface-2); overflow: hidden; }
+.lp-cov-bar i { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--accent), color-mix(in srgb, var(--accent) 60%, var(--gold))); }
+.lp-act { margin-top: 2px; }
+.lp-card { background: var(--surface); border: 1px solid var(--line); border-radius: 20px; box-shadow: var(--shadow); padding: 18px 22px 20px; }
+.lp-h { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; font-size: 18px; margin: 0 0 12px; }
+.lp-h small { font-size: 12.5px; font-weight: 500; color: var(--muted); font-family: inherit; letter-spacing: 0; }
+.lp-count { font-size: 12px; font-weight: 700; padding: 1px 9px; border-radius: 99px; background: var(--accent-soft); color: var(--accent); }
+.lp-card .sharaf { margin: 0; gap: 12px 18px; }
+.lp-card .sharaf dt { font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); padding-top: 6px; }
+.lp-card .sharaf dd { line-height: 1.7; }
+.lp-homo { margin-top: 12px; padding: 10px 14px; border-radius: 12px; background: color-mix(in srgb, var(--gold) 12%, var(--surface)); font-size: 13.5px; }
+.lp-homo .ar { font-size: 18px; }
+.lp-sec { margin-top: 4px; }
+.lp-verses { display: grid; gap: 12px; }
+.lp-verses .verse { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 14px 20px 16px; box-shadow: var(--shadow); }
+.lp-verses .verse .ref a { display: inline-block; font-size: 12px; font-weight: 700; padding: 2px 10px; border-radius: 99px; background: var(--surface-2); color: var(--accent); }
+.lp-verses .verse .ar { font-size: 26px; line-height: 2.2; margin-top: 6px; }
+.lp-verses .verse .tr { margin-top: 8px; padding-top: 10px; border-top: 1px dashed var(--line); color: var(--muted); font-size: 14.5px; line-height: 1.65; }
+@media (max-width: 760px) {
+  .lp-hero { grid-template-columns: minmax(0, 1fr); }
+  .lp-word { order: 0; border-left: 0; border-bottom: 1px solid var(--line); padding: 10px 16px 14px; }
+  .lp-big { font-size: 64px; }
+  .lp-main { padding: 16px 16px 18px; }
+  .lp-st { padding: 8px 10px; } .lp-st b { font-size: 16px; } .lp-st b.ar { font-size: 19px; }
+  .lp-card { padding: 16px; border-radius: 18px; }
+  .lp-verses .verse { padding: 12px 14px 14px; }
+  .lp-verses .verse .ar { font-size: 23px; }
+}
+.lp-st b.ar { justify-self: start; direction: rtl; font-family: "Scheherazade New", "Amiri Quran", serif; font-size: 21px; line-height: 1.2; padding-bottom: 3px; }

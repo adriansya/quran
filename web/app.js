@@ -283,27 +283,45 @@ async function pageLemma(id) {
   const fam = R ? R.lemmas.filter((x) => x !== L.id).map((x) => LEMMAS[x]) : [];
   const cum = LEMMAS.slice(0, id + 1).reduce((a, x) => a + x.n, 0);
   const s = S.card(id);
+  const sh = sharafRows(L);
+  const covP = cum / TOTAL_WORDS;
   $app.innerHTML = `
-  <div class="lemma-head">
-    <div>
-      <div class="row"><span class="pill accent jenis" title="${esc(L.jenis[2])}">${esc(L.jenis[0])} · <span class="ar">${L.jenis[1]}</span> · ${esc(L.jenis[2])}</span><span class="pill rankpill">No. ${fmt(id + 1)} terbanyak</span>${L.menempel ? `<span class="pill" title="Ditulis bersambung dengan kata sesudahnya">huruf menempel</span>` : ""}</div>
-      <div class="meanings">${esc(L.mean.join("; ") || "—")}</div>
-      <div class="muted">${esc(L.tr)} · muncul <b>${fmt(L.n)}×</b> · akar ${R ? `<a href="#/akar/${encodeURIComponent(R.bw)}" class="ar" style="font-size:20px">${rootSpaced(L.root)}</a>` : "—"}</div>
-      ${sharafRows(L) ? `<dl class="det sharaf">${sharafRows(L)}</dl>` : ""}
-      ${L.homo ? `<div class="small homo">Tulisannya sama dengan kata lain (homograf): ${L.homo.map((h) => `<a href="#/kata/${h}">${esc(LEMMAS[h].mean[0] || "")}</a>`).join(", ")}</div>` : ""}
-      <div class="muted small">Menguasai ${id + 1} kata teratas s.d. kata ini = ${pct(cum / TOTAL_WORDS)} kata Al-Qur'an.</div>
-      <div class="row" style="margin-top:12px">
-        <button class="btn sm ${s ? "" : "primary"}" id="learn">${s ? (level(id) === 3 ? "✓ Dikuasai" : level(id) === 2 ? "✓ Lulus · ulang " + S.fmtT(Math.max(0, s.due - Date.now())) + " lagi" : "Sedang dipelajari") : "+ Pelajari sekarang"}</button>
-        ${s ? "" : `<button class="btn sm" id="known">Sudah hafal</button>`}
-        ${s ? `<button class="btn sm" id="reset">Atur ulang</button>` : ""}
+  <article class="lp">
+  <section class="lp-hero">
+    <div class="lp-word">
+      <div class="ar lp-big">${L.ar}</div>
+      ${L.rasm ? `<div class="rasm">${rasmHTML(L)}</div>` : ""}
+      ${L.form && stripAr(L.form) !== stripAr(L.ar) ? `<div class="lp-form"><span>bentuk tersering</span><span class="ar">${L.form}</span><span class="lp-tr">${esc(L.tr)}</span></div>` : `<div class="lp-form"><span class="lp-tr">${esc(L.tr)}</span></div>`}
+    </div>
+    <div class="lp-main">
+      <div class="lp-tags"><span class="pill accent jenis" title="${esc(L.jenis[2])}">${esc(L.jenis[0])} · <span class="ar">${L.jenis[1]}</span> · ${esc(L.jenis[2])}</span>${L.menempel ? `<span class="pill" title="Ditulis bersambung dengan kata sesudahnya">huruf menempel</span>` : ""}</div>
+      <h1 class="lp-mean">${esc(L.mean.join("; ") || "—")}</h1>
+      <div class="lp-stats">
+        <div class="lp-st"><b>${fmt(L.n)}×</b><span>kali muncul</span></div>
+        <div class="lp-st"><b>No. ${fmt(id + 1)}</b><span>paling sering</span></div>
+        ${R ? `<a class="lp-st" href="#/akar/${encodeURIComponent(R.bw)}"><b class="ar">${rootSpaced(L.root)}</b><span>akar kata →</span></a>` : `<div class="lp-st"><b>—</b><span>tanpa akar</span></div>`}
+      </div>
+      <div class="lp-cov"><div class="lp-cov-bar"><i style="width:${(covP * 100).toFixed(1)}%"></i></div>
+        <span>Hafal ${fmt(id + 1)} kata teratas sampai kata ini = <b>${pct(covP)}</b> kata Al-Qur'an</span></div>
+      <div class="row lp-act">
+        <button class="btn ${s ? "" : "primary"}" id="learn">${s ? (level(id) === 3 ? "✓ Dikuasai" : level(id) === 2 ? "✓ Lulus · ulang " + S.fmtT(Math.max(0, s.due - Date.now())) + " lagi" : "Sedang dipelajari") : "+ Pelajari sekarang"}</button>
+        ${s ? "" : `<button class="btn" id="known">Sudah hafal</button>`}
+        ${s ? `<button class="btn" id="reset">Atur ulang</button>` : ""}
       </div>
     </div>
-    <div class="big-wrap"><div class="ar big">${L.ar}</div>${L.rasm ? `<div class="rasm">${rasmHTML(L)}</div>` : ""}</div>
-  </div>
-  ${fam.length ? `<h2>Satu akar kata (${fam.length})</h2><div class="chips">${fam.slice(0, 30).map((F) => `<a class="chip" href="#/kata/${F.id}"><span class="ar">${F.ar}</span><span class="small">${esc(F.mean[0] || "")}</span></a>`).join("")}</div>` : ""}
-  <h2>Contoh dalam ayat <span class="muted small">(${fmt(O.length)} kemunculan di ${fmt(groups.length)} ayat)</span></h2>
-  <div id="verses"></div>
-  <div class="row" style="justify-content:center;margin-top:12px"><button id="more" class="btn">Ayat lainnya</button></div>`;
+  </section>
+  ${sh || L.homo ? `<section class="lp-card"><h2 class="lp-h">Sharaf &amp; catatan <small>bentuk, perubahan, dan keterangan kata</small></h2>
+    ${sh ? `<dl class="det sharaf">${sh}</dl>` : ""}
+    ${L.homo ? `<div class="lp-homo">⚠️ Tulisannya sama dengan kata lain (homograf): ${L.homo.map((h) => `<a href="#/kata/${h}"><span class="ar">${LEMMAS[h].ar}</span> ${esc(LEMMAS[h].mean[0] || "")}</a>`).join(", ")}</div>` : ""}
+  </section>` : ""}
+  ${fam.length ? `<section class="lp-card"><h2 class="lp-h">Satu akar kata <span class="lp-count">${fam.length}</span>${R ? ` <a class="small" href="#/akar/${encodeURIComponent(R.bw)}">lihat semua →</a>` : ""}</h2>
+    <div class="chips">${fam.slice(0, 30).map((F) => `<a class="chip" href="#/kata/${F.id}"><span class="ar">${F.ar}</span><span class="small">${esc(F.mean[0] || "")}</span></a>`).join("")}</div></section>` : ""}
+  <section class="lp-sec">
+    <h2 class="lp-h">Contoh dalam ayat <small>${fmt(O.length)} kemunculan di ${fmt(groups.length)} ayat</small></h2>
+    <div id="verses" class="lp-verses"></div>
+    <div class="row" style="justify-content:center;margin-top:14px"><button id="more" class="btn">Ayat lainnya</button></div>
+  </section>
+  </article>`;
   const $ = (x) => document.getElementById(x);
   $("learn").onclick = () => { if (!S.card(id)) { S.st.cards[id] = { q: 0, s: 0, iv: 0, ef: 2.5, due: Date.now(), r: 0, l: 0 }; S.save(); location.hash = "#/latihan"; } };
   if ($("known")) $("known").onclick = () => { S.st.cards[id] = { q: 1, s: 0, iv: 30, ef: 2.5, due: S.dayStart(S.today() + 30), r: 1, l: 0 }; S.save(); pageLemma(id); };
