@@ -134,8 +134,9 @@ h2 { font-size: 18px; margin: 28px 0 10px; }
 .pill.accent { background: var(--accent-soft); color: var(--accent); }
 
 /* lemma detail */
-.lemma-head { display: grid; grid-template-columns: 1fr auto; gap: 16px; align-items: center; margin-top: 20px; }
-.lemma-head .big { font-size: 64px; line-height: 1.5; }
+.lemma-head { display: grid; grid-template-columns: 1fr auto; gap: 16px; align-items: start; margin-top: 20px; }
+/* Kata besar & wazan/mudhari' pakai naskh (Scheherazade New): harakat rapat ke huruf, tidak bertumpuk seperti gaya mushaf */
+.lemma-head .big { font-family: "Scheherazade New", "Amiri Quran", serif; font-size: 64px; line-height: 1.6; }
 @media (max-width: 560px) { .lemma-head { grid-template-columns: 1fr; } .lemma-head .big { text-align: center; } }
 .meanings { font-size: 20px; font-weight: 600; margin: 4px 0 8px; }
 .verse { padding: 14px 0; border-top: 1px solid var(--line); }
@@ -196,7 +197,7 @@ h2 { font-size: 18px; margin: 28px 0 10px; }
 .q .lab { color: var(--rubric); font-weight: 600; }
 .tag { display: inline-block; padding: 0 8px; border-radius: 10px; font-size: 12px; font-weight: 600; color: #fff; margin-left: 4px; }
 .tag.n { background: var(--c-new); } .tag.l { background: var(--c-lrn); } .tag.r { background: var(--c-rev); } .tag.x { background: var(--surface-2); color: var(--text); }
-.mcard .word { text-align: center; font-size: clamp(54px, 13vw, 84px); line-height: 1.8; margin: 4px 0 0; overflow-wrap: anywhere; }
+.mcard .word { font-family: "Scheherazade New", "Amiri Quran", serif; text-align: center; font-size: clamp(54px, 13vw, 84px); line-height: 1.8; margin: 4px 0 0; overflow-wrap: anywhere; }
 .mcard .hint { text-align: center; color: var(--muted); margin: 0; }
 @media (prefers-reduced-motion: no-preference) { .mcard.in { animation: rise .25s ease-out; } @keyframes rise { from { transform: translateY(6px); opacity: .4; } to { transform: none; opacity: 1; } } }
 .opts { display: grid; gap: 8px; margin-top: 12px; }
@@ -238,8 +239,10 @@ h2 { font-size: 18px; margin: 28px 0 10px; }
 .seg button.on { background: var(--accent); border-color: var(--accent); color: #fff; }
 :root[data-theme="dark"] .seg button.on { color: #0e1512; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .seg button.on { color: #0e1512; } }
-details.how summary { cursor: pointer; font-weight: 600; }
-details.how ul { padding-left: 18px; margin: 6px 0; }
+details.side-d summary { cursor: pointer; font-weight: 600; }
+.study-how { margin-top: 24px; }
+.study-how h2 { margin: 0 0 8px; font-size: 18px; }
+.study-how ul { margin: 0; padding-left: 20px; display: grid; gap: 6px; line-height: 1.65; max-width: 75ch; }
 .btn:disabled { opacity: .45; cursor: default; }
 .btn.danger { border-color: var(--danger); color: var(--danger); }
 .toast { position: fixed; left: 50%; bottom: calc(84px + env(safe-area-inset-bottom, 0px)); transform: translate(-50%, 20px); opacity: 0; transition: .3s; background: var(--text); color: var(--bg); padding: 10px 16px; border-radius: 12px; z-index: 50; max-width: calc(100vw - 32px); box-shadow: var(--shadow); }
@@ -269,7 +272,10 @@ details.how ul { padding-left: 18px; margin: 6px 0; }
 .pill.khas { background: none; padding: 0 4px; border: 1px solid currentColor; color: var(--gold); font-size: 10px; font-weight: 600; }
 .ar-stack { display: flex; flex-direction: column; align-items: flex-end; line-height: 1.2; }
 .rasm-sm { font-size: 12px; color: var(--muted); opacity: .65; line-height: 1.3; }
-.big-wrap { display: grid; justify-items: center; }
+.big-wrap { display: grid; justify-items: center; align-content: center; gap: 2px; min-width: 170px; padding: 6px 28px 12px;
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
+.big-wrap .rasm { margin: 0; }
+@media (max-width: 560px) { .big-wrap { order: -1; justify-self: stretch; padding: 4px 16px 10px; } }
 .big-wrap .rasm .ar { font-size: 19px; }
 .rasm-dd { opacity: .6; font-size: 11px; }
 .rasm-dd .ar { font-size: 17px; line-height: 1.6; }
@@ -277,8 +283,8 @@ details.how ul { padding-left: 18px; margin: 6px 0; }
 .vitem .ar.rasm-sm { font-size: 15px; line-height: 1.3; }
 
 /* info sharaf */
-.sharaf { margin: 10px 0 4px; }
-.sharaf .dar, .det .jm .dar { font-size: 22px; line-height: 1.6; }
+.sharaf { margin: 10px 0 4px; align-items: baseline; }
+.sharaf .dar, .det .jm .dar { font-family: "Scheherazade New", "Amiri Quran", serif; font-size: 26px; line-height: 1.5; }
 .jm { display: inline-flex; align-items: baseline; gap: 6px; margin-right: 14px; flex-wrap: wrap; }
 .wz { font-size: 20px; color: var(--accent); }
 .sharaf dd { display: flex; flex-wrap: wrap; gap: 2px 14px; align-items: baseline; }

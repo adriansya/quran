@@ -265,7 +265,7 @@ export async function pageStudy() {
       <p class="small muted" id="srcNote"></p>
       <div class="lock-note" id="lockNote" hidden><b>🔒 Perlu masuk</b><span id="lockTxt"></span><button class="btn sm primary" type="button" id="lockIn">Masuk / daftar gratis</button></div>
       <div class="lvls" id="lvls"></div>
-      <details class="how" id="custom"><summary>Atau pilih juz/halaman tertentu</summary>
+      <details class="side-d" id="custom"><summary>Atau pilih juz/halaman tertentu</summary>
         <div class="row" style="margin-top:8px">
           <select id="juz" aria-label="Juz">${Array.from({ length: 30 }, (_, i) => `<option value="${i + 1}">Juz ${i + 1} · ${C.esc(juzName(i + 1))}</option>`).join("")}</select>
           <select id="hal" aria-label="Halaman"></select>
@@ -276,15 +276,18 @@ export async function pageStudy() {
       <div class="seg" id="npd">${[5, 10, 20, 30].map((n) => `<button data-v="${n}">${n}</button>`).join("")}</div>
       <h3>Jenis kata</h3>
       <div class="seg" id="scope"><button data-v="all">Semua</button><button data-v="i" title="kata benda">Isim <span class="ar">اسْمٌ</span></button><button data-v="f" title="kata kerja">Fi'il <span class="ar">فِعْلٌ</span></button><button data-v="h" title="kata tugas">Harf <span class="ar">حَرْفٌ</span></button></div>
-      <details class="how"><summary>Cara kerja hafalannya</summary><ul class="small">
+    </aside>
+  </div>
+  <section class="card study-how">
+    <h2>Cara kerja hafalannya</h2>
+    <ul>
         <li>Pilih arti yang benar (A–D). Salah atau “Saya belum tahu” → kartu dinilai <b>Lagi</b> dan muncul lagi 1 menit kemudian.</li>
         <li>Kalau benar, nilai sendiri: <b>Sulit</b>, <b>Baik</b>, atau <b>Mudah</b>. Jarak ulangan berikutnya tertulis di tiap tombol.</li>
         <li>Kata baru melewati langkah 1 dan 10 menit, lalu lulus ke ulangan 1 hari. Setelah itu jaraknya makin panjang. Jarak ≥ 21 hari = <b>dikuasai</b>.</li>
         <li>Satu kartu = satu kata dasar (lemma) dari Quranic Arabic Corpus, jadi semua bentuknya (رَزَقْنَاهُمْ, يُرْزَقُونَ, …) ikut dipahami.</li>
         <li>Keyboard: A–D atau 1–4 memilih jawaban; lalu 1–4 menilai; Spasi/Enter = Baik.</li>
-      </ul></details>
-    </aside>
-  </div>`;
+    </ul>
+  </section>`;
   const $ = (id) => document.getElementById(id);
   let cur = null, answered = false, right = false, drill = null, timer = null, combo = 0, best = 0;
 

@@ -46,6 +46,9 @@ const rootSpaced = (r) => (r ? [...r].join(" ") : "—");
 const rasmHTML = (L) => (L.rasm ? `<span class="muted">Di mushaf:</span> <span class="ar">${L.rasm}</span>${L.rasmX ? ' <span class="pill khas">ejaan khas mushaf</span>' : ""}` : "");
 // Info sharaf: wazan & mudhari' (fi'il), jamak & muannats (isim), catatan — sebagai pasangan <dt>/<dd>.
 const MABNI_AR = { sukun: "السُّكُونِ", fathah: "الْفَتْحِ", dhammah: "الضَّمِّ", kasrah: "الْكَسْرِ" };
+// Potongan teks Arab di dalam kalimat Latin dibungkus <bdi> supaya urutan kata, angka & tanda baca tidak tertukar.
+const AR_RUN = /[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]+(?:[ /\u2026]+[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]+)*/g;
+const arBidi = (html) => html.replace(AR_RUN, (m) => `<bdi class="ar" dir="rtl">${m}</bdi>`);
 function sharafRows(L) {
   const r = [];
   if (L.wazan) r.push(["Wazan", `<span class="ar dar">${L.wazan}</span>${L.vform ? ` <span class="muted small">bentuk ${L.vform}</span>` : ""}`]);
@@ -58,7 +61,7 @@ function sharafRows(L) {
   if (L.mamnu) r.push(["I'rab", `<span class="small">Ghairu munsharif <span class="ar">(مَمْنُوعٌ مِنَ الصَّرْفِ)</span>: tidak menerima tanwin; majrurnya dengan fathah.</span>`]);
   if (L.mabni) r.push(["I'rab", `<span class="small"><b>Mabni</b> <span class="ar">(مَبْنِيٌّ عَلَى ${MABNI_AR[L.mabni]})</span>: akhirnya selalu ${esc(L.mabni)}, tidak berubah walau kedudukannya dalam kalimat berubah.${L.mabniKet ? " " + esc(L.mabniKet) : ""}</span>`]);
   else if (L.mabniCatatan) r.push(["I'rab", `<span class="small">${esc(L.mabniCatatan)}</span>`]);
-  if (L.catatan) r.push(["Catatan", `<span class="small">${esc(L.catatan)}</span>`]);
+  if (L.catatan) r.push(["Catatan", `<span class="small">${arBidi(esc(L.catatan))}</span>`]);
   if (L.dibentuk) r.push(["Catatan", `<span class="small muted">Bentuk madhi ini tidak tertulis di Al-Qur'an; disusun dari akar dan wazannya.</span>`]);
   return r.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join("");
 }
