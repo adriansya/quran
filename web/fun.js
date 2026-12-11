@@ -67,4 +67,7 @@ export function floatText(from, text, cls = "") {
 
 // Ikon level (urut jalur paling sering) dan ikon juz.
 export const LEVEL_IC = ["🌱", "🌿", "🌳", "⛰️", "🏆"];
-export const levelIcon = (i, src = "freq") => (src === "freq" ? LEVEL_IC[i] || "⭐" : "📖");
+// Jalur urut mushaf: 30 level (satu per juz), ikon bertahap dari tunas → bunga → pohon → buah → puncak → piala.
+export const JUZ_IC = ["🌱", "🌿", "☘️", "🍀", "🪴", "🌾", "🌷", "🌼", "🌸", "🌻", "🌹", "💐", "🎋", "🌲", "🌳",
+  "🌴", "🍏", "🍎", "🍐", "🍊", "🍇", "🍒", "🌄", "⛰️", "🏔️", "🌙", "⭐", "🌟", "👑", "🏆"];
+export const levelIcon = (i, src = "freq") => (src === "freq" ? LEVEL_IC[i] || "⭐" : JUZ_IC[i] || "📖");
