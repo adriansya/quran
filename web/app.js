@@ -52,7 +52,10 @@ const arBidi = (html) => html.replace(AR_RUN, (m) => `<bdi class="ar" dir="rtl">
 function sharafRows(L) {
   const r = [];
   if (L.wazan) r.push(["Wazan", `<span class="ar dar">${L.wazan}</span>${L.vform ? ` <span class="muted small">bentuk ${L.vform}</span>` : ""}`]);
-  if (L.mudhari) r.push(["Mudhari'", `<span class="ar dar">${L.mudhari}</span>`]);
+  if (L.k === "f" && (L.mudhari || L.amr)) {  // tashrif istilahi, dibaca kanan ke kiri: madhi – mudhari' – amr
+    const it = [[L.ar, "madhi"], [L.mudhari, "mudhari'"], [L.amr, "amr"]].filter(([a]) => a);
+    r.push(["Tashrif", `<span class="tsr" dir="rtl">${it.map(([a, lab]) => `<span class="tsr-i"><span class="ar dar">${a}</span><span class="tsr-l" dir="ltr">${lab}</span></span>`).join('<span class="tsr-s" aria-hidden="true">–</span>')}</span>`]);
+  } else if (L.mudhari) r.push(["Mudhari'", `<span class="ar dar">${L.mudhari}</span>`]);
   const link = (id) => { const X = LEMMAS[id]; return X ? `<a class="jm" href="#/kata/${X.id}"><span class="ar dar">${X.ar}</span> <span class="muted small">${esc(X.mean[0] || "")} · ${fmt(X.n)}×</span></a>` : ""; };
   if (Number.isInteger(L.mufrad)) r.push(["Mufrad", link(L.mufrad) + ` <span class="muted small">(kartu ini bentuk jamak taksirnya)</span>`]);
   if (L.taksir) r.push(["Jamak taksir", L.taksir.map(link).join("")]);

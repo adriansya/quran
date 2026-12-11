@@ -288,6 +288,10 @@ details.side-d summary { cursor: pointer; font-weight: 600; }
 .sharaf .dar, .det .jm .dar { font-family: "Scheherazade New", "Amiri Quran", serif; font-size: 26px; line-height: 1.5; }
 .jm { display: inline-flex; align-items: baseline; gap: 6px; margin-right: 14px; flex-wrap: wrap; }
 .wz { font-size: 20px; color: var(--accent); }
+.tsr { display: inline-flex; align-items: flex-start; gap: 4px 12px; flex-wrap: wrap; }
+.tsr-i { display: inline-grid; justify-items: center; line-height: 1; }
+.tsr-l { font-size: 11px; color: var(--muted); margin-top: 2px; }
+.tsr-s { color: var(--muted); padding-top: 10px; }
 .sharaf dd { display: flex; flex-wrap: wrap; gap: 2px 14px; align-items: baseline; }
 @media (max-width: 420px) { .vitem { grid-template-columns: 44px minmax(0, 1fr) auto; gap: 8px; padding: 8px 10px; } .vitem .rank { min-width: 0; padding: 3px 4px; font-size: 13px; } }
 .pill.jenis .ar { font-size: 15px; line-height: 1; }

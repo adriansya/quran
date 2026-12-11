@@ -23,6 +23,7 @@ import canon as CANON  # noqa: E402
 import naw as NAW  # noqa: E402
 import review_fix as REVIEW  # noqa: E402
 import modul_mean as MODUL  # noqa: E402
+import amr as AMR  # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 RAW = ROOT / "data" / "raw"
@@ -268,6 +269,10 @@ def sharaf_info(k, L, pos, ar, notes):
                 0 if re.search(r"(iy|uw|aY`?|aA)$", x[0]) else 1 if x[0].endswith("u") else 2, -x[1]))
             cands = [x[0] for x in ranked]
             info["mudhari"] = REVIEW.MUDHARI.get(k) or MUDHARI_FIX.get(k) or marfu_mudhari(std(re.sub(r"^(.)~", r"\1", cands[0])), L["root"] or "")
+        if info.get("mudhari") and NAW.classify(k, pos, L["root"], L["feat"], [], form) != "f_jamid":
+            a = AMR.amr(info["mudhari"], form, ar)
+            if a:
+                info["amr"] = a
     elif pos in ("N", "ADJ"):
         pl = REVIEW.JAMAK[k] if k in REVIEW.JAMAK else plural_forms(L, ar)
         if pl:
