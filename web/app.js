@@ -212,6 +212,7 @@ function pageVocab(q, mod) {
   $app.innerHTML = `<h1>${mod ? "170 kata kunci 70% Plus" : "Kosakata"}</h1>
   <p class="muted">${mod ? `Kata-kata yang mencakup sekitar 70% kata Al-Qur'an, urut seperti materi 70% Plus (kata depan, kata sambung, … kata kerja). <a href="#/kosakata">Lihat semua kosakata</a>.`
     : `${fmt(LEMMAS.length)} kata dasar (lemma), diurutkan dari yang paling sering muncul. Lihat juga <a href="#/kosakata?m=70">170 kata kunci 70% Plus</a> dan <a href="#/akar">daftar akar kata</a>.`}</p>
+  <div class="seg kls" id="kls" role="group" aria-label="Kelas kata"><button data-v="">Semua</button>${["i", "f", "h"].map((k) => `<button data-v="k:${k}">${KELAS_AR[k][0]} <span class="ar">${KELAS_AR[k][1]}</span></button>`).join("")}</div>
   <div class="toolbar">
     <input id="q" type="search" placeholder="Cari arti, latin, atau Arab…" value="${esc(state.q)}" autocomplete="off">
     <select id="pos" aria-label="Jenis kata">${jenisOptions()}</select>
@@ -235,6 +236,8 @@ function pageVocab(q, mod) {
   }
   function render() {
     const items = filtered();
+    const kls = state.pos.match(/^[kg]:([ifh])/)?.[1] || "";
+    $("kls").querySelectorAll("button").forEach((b) => b.classList.toggle("on", b.dataset.v === (kls ? "k:" + kls : "")));
     $("count").textContent = `${fmt(items.length)} hasil`;
     $("list").innerHTML = items.slice(0, state.limit).map(lemmaRow).join("") || `<div class="empty muted">Tidak ada hasil.</div>`;
     $("more").style.display = items.length > state.limit ? "" : "none";
@@ -243,6 +246,7 @@ function pageVocab(q, mod) {
   }
   let t; $("q").addEventListener("input", (e) => { clearTimeout(t); t = setTimeout(() => { state.q = e.target.value; state.limit = 100; render(); }, 150); });
   $("pos").onchange = (e) => { state.pos = e.target.value; state.limit = 100; render(); };
+  $("kls").onclick = (e) => { const b = e.target.closest("button"); if (!b) return; state.pos = b.dataset.v; $("pos").value = state.pos; state.limit = 100; render(); };
   $("st").onchange = (e) => { state.st = e.target.value; state.limit = 100; render(); };
   $("more").onclick = () => { state.limit += 200; render(); };
   render();
