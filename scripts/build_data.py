@@ -225,6 +225,33 @@ RASM_FIX = {"SaY`Hib": "صَٰحِب"}
 MUDHARI_FIX = {"jaA^'a": "يَجِيءُ", ">anzala": "يُنْزِلُ", "mak~a": "يُمَكِّنُ", ">aAxa*a": "يُؤَاخِذُ",
                "saqaY`": "يَسْقِي", "EaraDa": "يَعْرِضُ", "Hamiya": "يَحْمَى"}
 
+# Mudhari' kata kerja yang di Al-Qur'an hanya muncul dalam bentuk madhi (dilengkapi manual supaya tashrif utuh)
+MUDHARI_FIX.update({
+    "taEa`laY`": "يَتَعَالَى", "haAda": "يَهُودُ", "dal~aY`": "يُدَلِّي", "baA^'a": "يَبُوءُ", "salafa": "يَسْلُفُ",
+    "*aAda": "يَذُودُ", ">alaA": "يَأْلُو", "TaraHa": "يَطْرَحُ", "naHara": "يَنْحَرُ", "nafaY": "يَنْفِي",
+    "nakasa": "يَنْكُسُ", "naqara": "يَنْقُرُ", "qaSada": "يَقْصِدُ", "qalaba": "يَقْلِبُ", "raj~a": "يَرُجُّ",
+    "saAHa": "يَسِيحُ", "saEida": "يَسْعَدُ", "saTaHa": "يَسْطَحُ", "vabata": "يَثْبُتُ", "waliya": "يَلِي",
+    "wasama": "يَسِمُ", "Zal~a": "يَظَلُّ", "baAta": "يَبِيتُ",
+    ">aEotada": "يُعْتِدُ", ">asoraY`": "يُسْرِي", "laq~aY`": "يُلَقِّي", "{sotamotaEa": "يَسْتَمْتِعُ",
+    ">aHoSana": "يُحْصِنُ", ">ajorama": "يُجْرِمُ", "qar~aba": "يُقَرِّبُ", "tawaASaY": "يَتَوَاصَى",
+    "t~aqaT~aEa": "يَتَقَطَّعُ", "{kotasaba": "يَكْتَسِبُ", "{n$aq~a": "يَنْشَقُّ", "{qotaraba": "يَقْتَرِبُ",
+    ">ahal~a": "يُهِلُّ", "$ab~aha": "يُشَبِّهُ", "$ar~ada": "يُشَرِّدُ", ">a$oraba": "يُشْرِبُ", ">aEaA*a": "يُعِيذُ",
+    ">abo$ara": "يُبْشِرُ", ">ajolaba": "يُجْلِبُ", ">akofara": "يُكْفِرُ", ">amohala": "يُمْهِلُ", ">amokana": "يُمْكِنُ",
+    ">amosaY": "يُمْسِي", ">aqonaY`": "يُقْنِي", "Sad~ada": "يُصَدِّدُ", "Taw~aqa": "يُطَوِّقُ", "na$~a>a": "يُنَشِّئُ",
+    "nak~ara": "يُنَكِّرُ", "qaAsama": "يُقَاسِمُ", "raAbaTa": "يُرَابِطُ", "saAbaqa": "يُسَابِقُ", "saE~ara": "يُسَعِّرُ",
+    "saj~ara": "يُسَجِّرُ", "sak~ara": "يُسَكِّرُ", "taHas~asa": "يَتَحَسَّسُ", "taTaAwala": "يَتَطَاوَلُ",
+    "tabat~ala": "يَتَبَتَّلُ", "tafas~aHa": "يَتَفَسَّحُ", "tahaj~ada": "يَتَهَجَّدُ", "tamay~aza": "يَتَمَيَّزُ",
+    "taqaAsama": "يَتَقَاسَمُ", "taraAjaEa": "يَتَرَاجَعُ", "tasal~ala": "يَتَسَلَّلُ", "tazaw~ada": "يَتَزَوَّدُ",
+    "vab~aTa": "يُثَبِّطُ", "vaw~aba": "يُثَوِّبُ", "waq~ata": "يُوَقِّتُ", "xal~afa": "يُخَلِّفُ", "zaHozaHa": "يُزَحْزِحُ",
+    "zay~ala": "يُزَيِّلُ", "{SoTaAda": "يَصْطَادُ", "{jotav~a": "يَجْتَثُّ", "{kotataba": "يَكْتَتِبُ",
+    "{lotamasa": "يَلْتَمِسُ", "{motaAza": "يَمْتَازُ", "{nfalaqa": "يَنْفَلِقُ", "{nofaTara": "يَنْفَطِرُ",
+    "{nofajara": "يَنْفَجِرُ", "{qotadaY": "يَقْتَدِي", "{sotaEoSama": "يَسْتَعْصِمُ", "{sotaEolaY`": "يَسْتَعْلِي",
+    "{sotaHofaZa": "يَسْتَحْفِظُ", "{sotaToEama": "يَسْتَطْعِمُ", "{sotanobaTa": "يَسْتَنْبِطُ", "{sotanoqa*a": "يَسْتَنْقِذُ",
+    "{t~amana": "يَأْتَمِنُ", "|safa": "يُؤْسِفُ",
+})
+# Kata kerja yang tidak lazim diberi bentuk amr
+AMR_SKIP = {"taEa`laY`", ">alaA", "layosa"}
+
 
 def marfu_mudhari(m, root):
     """Bentuk kamus mudhari' = marfu': يَقْتُلَ/يَجِدْ -> يَقْتُلُ/يَجِدُ; يَتَّقِ -> يَتَّقِي; يَدْعُ -> يَدْعُو; يَخْشَ -> يَخْشَى."""
@@ -269,10 +296,11 @@ def sharaf_info(k, L, pos, ar, notes):
                 0 if re.search(r"(iy|uw|aY`?|aA)$", x[0]) else 1 if x[0].endswith("u") else 2, -x[1]))
             cands = [x[0] for x in ranked]
             info["mudhari"] = REVIEW.MUDHARI.get(k) or MUDHARI_FIX.get(k) or marfu_mudhari(std(re.sub(r"^(.)~", r"\1", cands[0])), L["root"] or "")
-        if info.get("mudhari") and NAW.classify(k, pos, L["root"], L["feat"], [], form) != "f_jamid":
+        if info.get("mudhari") and k not in AMR_SKIP and NAW.classify(k, pos, L["root"], L["feat"], [], form) != "f_jamid":
             a = AMR.amr(info["mudhari"], form, ar)
             if a:
                 info["amr"] = a
+        info["tn"] = [L["asp"]["PERF"], L["asp"]["IMPF"], L["asp"]["IMPV"]]  # kemunculan madhi, mudhari', amr
     elif pos in ("N", "ADJ"):
         pl = REVIEW.JAMAK[k] if k in REVIEW.JAMAK else plural_forms(L, ar)
         if pl:
@@ -523,7 +551,7 @@ def main():
                     L = lemmas.setdefault(a["lem"], {
                         "root": a["root"], "pos": collections.Counter(), "vform": collections.Counter(),
                         "mean": collections.Counter(), "core": collections.Counter(),
-                        "forms": collections.Counter(), "stems": collections.Counter(), "tr": {},
+                        "forms": collections.Counter(), "asp": collections.Counter(), "stems": collections.Counter(), "tr": {},
                         "orig": collections.Counter(), "plural": collections.Counter(), "fem": collections.Counter(),
                         "impf": collections.Counter(), "pcpl": 0, "nums": collections.Counter(), "dict": collections.Counter(), "plain": collections.Counter(),
                         "feat": collections.Counter(), "pl_tan": collections.Counter(), "pl_gf": collections.Counter(),
@@ -559,6 +587,8 @@ def main():
                     elif a["pos"] == "V" and "IMPF" in ft and "3MS" in ft and "PASS" not in ft:
                         L["impf"][a["stem"]] += 1
                     L["pos"][a["pos"]] += 1
+                    if a["pos"] == "V":
+                        L["asp"]["PERF" if "PERF" in ft else "IMPV" if "IMPV" in ft else "IMPF"] += 1
                     if a["vform"]:
                         L["vform"][a["vform"]] += 1
                     meaning = (w["translation"]["text"] or "").strip()

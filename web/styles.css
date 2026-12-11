@@ -291,6 +291,8 @@ details.side-d summary { cursor: pointer; font-weight: 600; }
 .tsr { display: inline-flex; align-items: flex-start; gap: 4px 12px; flex-wrap: wrap; }
 .tsr-i { display: inline-grid; justify-items: center; line-height: 1; }
 .tsr-l { font-size: 11px; color: var(--muted); margin-top: 2px; }
+.tsr-n { font-size: 11px; color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; }
+.tsr-0 .ar { color: var(--danger); }
 .tsr-s { color: var(--muted); padding-top: 10px; }
 .sharaf dd { display: flex; flex-wrap: wrap; gap: 2px 14px; align-items: baseline; }
 @media (max-width: 420px) { .vitem { grid-template-columns: 44px minmax(0, 1fr) auto; gap: 8px; padding: 8px 10px; } .vitem .rank { min-width: 0; padding: 3px 4px; font-size: 13px; } }
