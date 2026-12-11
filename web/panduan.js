@@ -137,7 +137,7 @@ export function pagePanduan(C) {
         <div class="pd-exs">${ex(xs)}</div></div>`;
     }).join("");
     const [lat, ar, id, desc] = KELAS[k];
-    return `<details class="pd-kls" open><summary><span class="pd-kls-t">${lat} <span class="ar">${ar}</span> <span class="muted">· ${id}</span></span>
+    return `<details class="pd-kls"><summary><span class="pd-kls-t">${lat} <span class="ar">${ar}</span> <span class="muted">· ${id}</span></span>
       <span class="pd-g-n">${fmt(all.length)} kata · ${fmt(nTok(all))}×</span></summary><p class="pd-lead">${esc(desc)}</p>${items}</details>`;
   }).join("");
 
@@ -253,7 +253,7 @@ export function pagePanduan(C) {
     const s = q.value.trim().toLowerCase();
     let any = 0;
     app.querySelectorAll(".pd-g").forEach((g) => { const ok = !s || g.dataset.q.includes(s); g.hidden = !ok; any += ok; });
-    app.querySelectorAll(".pd-kls").forEach((d) => { d.open = true; d.hidden = ![...d.querySelectorAll(".pd-g")].some((g) => !g.hidden); });
+    app.querySelectorAll(".pd-kls").forEach((d) => { d.open = !!s; d.hidden = ![...d.querySelectorAll(".pd-g")].some((g) => !g.hidden); });
     document.getElementById("pdq0").hidden = !!any;
   };
 }
