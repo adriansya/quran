@@ -4,7 +4,7 @@
 
 Isi: daftar kata per level (kunci Buckwalter + nama kelompok), urut seperti di materi.
 Level 1 = 170 kata inti (kelompok dari materi_list.py, urutan kelompok mengikuti kurikulum: URUT), Level 2 = 100 kata bonus.
-Inti = 160 kata paling sering + 6 jamak taksir dari kata inti (berdampingan dengan mufradnya) + 3 isim pilihan + مَا nafi.
+Inti = 160 kata paling sering + 6 jamak taksir dari kata inti (berdampingan dengan mufradnya) + 4 isim pilihan.
 Nomor kata (id) sengaja tidak dipakai supaya data ini tetap benar walau nomor kata bergeser.
 """
 import json, os, runpy, sys
@@ -20,9 +20,7 @@ TAMBAH = [
     # jamak taksir paling sering dari kata inti (berdampingan dengan mufradnya)
     "TKS:>anfus", "TKS:quluwb", "TKS:EibaAd", "TKS:rusul", "TKS:>aSoHa`b", "TKS:mala`}ikap",
     # isim pilihan
-    "kaviyr", "qaliyl", "Ea`lam",
-    # مَا nafi (tidak), dipisah dari مَا maushul; menggantikan خَالِدٌ supaya tetap 170 kata
-    "maA2",
+    "kaviyr", "qaliyl", "xa`lid", "Ea`lam",
 ]
 sys.argv = ["materi_list.py", "0", "0", "0", "Jenjang 70%", ",".join("+" + b for b in INTI160 + TAMBAH)]
 M = runpy.run_path(os.path.join(HERE, "materi_list.py"))

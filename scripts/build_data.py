@@ -410,8 +410,6 @@ SPLIT = {
     "duEaA^'": [(r"^>adoEiyaA", "daEiy~"), (r"", "duEaA^'")],  # أَدْعِيَاء (anak angkat) bukan jamak دُعَاء
     "ha`*aA": [(r"&ulaA", "ha`&ulaA'i"), (r"\*ihi", "ha`*ihi"), (r"", "ha`*aA")],
 }
-# Satu lemma Corpus, fungsi berbeda menurut POS -> kartu terpisah: مَا nafi (tidak) dipisah dari مَا isim (apa yang).
-SPLIT_POS = {("maA", "NEG"): "maA2"}
 BENTUK = {
     "{l~a*iY": "mufrad mudzakkar", "{l~a*iyna": "jamak mudzakkar (mufradnya الَّذِي)",
     "{l~a*aAni": "mutsanna mudzakkar (manshub/majrur: اللَّذَيْنِ)", "{l~atiY": "mufrad muannats",
@@ -479,7 +477,6 @@ def analyse(segs):
     if lem in SPLIT:
         clean = re.sub(r"[\[\]@^]", "", stem[0])
         lem = next(key for rx, key in SPLIT[lem] if re.search(rx, clean))
-    lem = SPLIT_POS.get((lem, pos), lem)
     lem = TAKSIR.get((lem, stem[0]), lem)  # jamak taksir = kartu sendiri
     has_al = any("Al+" in f for s in segs for f in s[2])
     return {"lem": lem, "orig": orig, "root": get("ROOT:"), "pos": pos, "vform": form, "bare": bare,
@@ -521,7 +518,7 @@ def main():
                     L = lemmas.setdefault(a["lem"], {
                         "root": a["root"], "pos": collections.Counter(), "vform": collections.Counter(),
                         "mean": collections.Counter(), "core": collections.Counter(),
-                        "forms": collections.Counter(), "bforms": collections.Counter(), "stems": collections.Counter(), "tr": {},
+                        "forms": collections.Counter(), "stems": collections.Counter(), "tr": {},
                         "orig": collections.Counter(), "plural": collections.Counter(), "fem": collections.Counter(),
                         "impf": collections.Counter(), "pcpl": 0, "nums": collections.Counter(), "dict": collections.Counter(), "plain": collections.Counter(),
                         "feat": collections.Counter(), "pl_tan": collections.Counter(), "pl_gf": collections.Counter(),
@@ -576,8 +573,6 @@ def main():
                             L["dict"][clean_mean(meaning, False)] += 1
                     L["stems"][a["stem"]] += 1
                     L["forms"][w["text_uthmani"]] += 1
-                    if a["bare"]:
-                        L["bforms"][w["text_uthmani"]] += 1
                     L["tr"].setdefault(w["text_uthmani"], w["transliteration"]["text"])
                     occ[a["lem"]].append(loc)
                     for seg in corpus[loc]:  # huruf menempel (وَ، فَ، بِ، لِ …) = kemunculan kartu tersendiri
@@ -653,8 +648,6 @@ def main():
         L = lemmas[k]
         pos = L["pos"].most_common(1)[0][0]
         top_form = L["forms"].most_common(1)[0][0]
-        if k in SPLIT_POS.values() and L["bforms"]:  # مَا nafi paling sering berbentuk وَمَا: tampilkan bentuk tunggalnya
-            top_form = L["bforms"].most_common(1)[0][0]
         display = k.split(":", 1)[1] if ":" in k and k.split(":")[0] in POS_ID else k
         display = re.sub(r"\d+$", "", display)
         means = []

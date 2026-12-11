@@ -135,7 +135,7 @@ const parts = (m) => m.split(/[,;/]|\bdan\b/).map((x) => norm(x.replace(/\(.*?\)
   .flatMap((x) => { const w = x.split(" "); return w.length === 2 ? [x, w[0]] : [x]; });
 function options(L) {
   const out = [L], seen = new Set([norm(answerOf(L))]), used = new Set(L.mean.flatMap(parts));
-  // Kata yang tulisannya sama (homograf, mis. مَا "apa yang" dan مَا "tidak") tidak pernah tampil bersama dalam satu soal:
+  // Kata yang tulisannya sama (homograf) tidak pernah tampil bersama dalam satu soal:
   // bukan pengecoh untuk soalnya, dan bukan sesama pengecoh.
   const ars = new Set([L.ar]), homo = new Set(L.homo || []);
   const clash = (M) => parts(answerOf(M)).some((x) => used.has(x));
