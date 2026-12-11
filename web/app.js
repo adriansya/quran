@@ -143,6 +143,7 @@ async function pageHome() {
     <div class="how-s"><span class="how-n">1</span><div><b>Hafal ${npd} kata sehari</b><p>Kuis pilihan ganda singkat, mulai dari kata yang paling sering muncul.</p></div></div>
     <div class="how-s"><span class="how-n">2</span><div><b>Diulang tepat waktu</b><p>Web mengingatkan kapan kata perlu diulang, sebelum kamu lupa.</p></div></div>
     <div class="how-s"><span class="how-n">3</span><div><b>Temukan di ayat</b><p>Di menu Mushaf, kata baru berwarna merah. Tebak artinya, lalu cek.</p></div></div>
+      <p class="how-more"><a href="#/panduan">📘 Baca panduan lengkap &amp; glosarium →</a></p>
   </section>
   <section class="card adv">
     <div class="card-h"><h2>🗺️ Peta petualangan</h2>
@@ -563,6 +564,7 @@ async function route() {
       case "surah": parts[1] ? await pageSurah(+parts[1], q) : pageSurahList(); break;
       case "mushaf": await pageMushaf(q); break;
       case "latihan": await pageStudy(); break;
+      case "panduan": (await import("./panduan.js")).pagePanduan({ app: $app, LEMMAS, fmt, esc }); break;
       case "capaian": case "progres": case "statistik": await pageProgres(); break;
       case "admin": await pageAdmin({ app: $app, LEMMAS, TOTAL_WORDS, fmt, pct, esc, getJSON, K }); break;
       default: notFound();

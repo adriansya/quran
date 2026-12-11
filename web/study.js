@@ -279,7 +279,7 @@ export async function pageStudy() {
     </aside>
   </div>
   <section class="card study-how">
-    <h2>Cara kerja hafalannya</h2>
+    <h2>Cara kerja hafalannya <a class="small" href="#/panduan" style="font-weight:600;margin-left:6px">Panduan lengkap →</a></h2>
     <ul>
         <li>Pilih arti yang benar (A–D). Salah atau “Saya belum tahu” → kartu dinilai <b>Lagi</b> dan muncul lagi 1 menit kemudian.</li>
         <li>Kalau benar, nilai sendiri: <b>Sulit</b>, <b>Baik</b>, atau <b>Mudah</b>. Jarak ulangan berikutnya tertulis di tiap tombol.</li>
