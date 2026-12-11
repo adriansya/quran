@@ -288,12 +288,17 @@ details.side-d summary { cursor: pointer; font-weight: 600; }
 .sharaf .dar, .det .jm .dar { font-family: "Scheherazade New", "Amiri Quran", serif; font-size: 26px; line-height: 1.5; }
 .jm { display: inline-flex; align-items: baseline; gap: 6px; margin-right: 14px; flex-wrap: wrap; }
 .wz { font-size: 20px; color: var(--accent); }
-.tsr { display: inline-flex; align-items: flex-start; gap: 4px 12px; flex-wrap: wrap; }
-.tsr-i { display: inline-grid; justify-items: center; line-height: 1; }
-.tsr-l { font-size: 11px; color: var(--muted); margin-top: 2px; }
-.tsr-n { font-size: 11px; color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; }
-.tsr-0 .ar { color: var(--danger); }
-.tsr-s { color: var(--muted); padding-top: 10px; }
+.tsr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; width: 100%; max-width: 420px; margin: 2px 0 6px; }
+.tsr-i { display: grid; justify-items: center; align-content: start; gap: 4px; padding: 8px 6px 10px; text-align: center;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 14px; }
+.tsr-l { font-size: 12px; font-weight: 700; color: var(--text); line-height: 1.2; }
+.tsr-l small { display: block; font-size: 10.5px; font-weight: 500; color: var(--muted); }
+.tsr .tsr-a { font-family: "Scheherazade New", "Amiri Quran", serif; font-size: 30px; line-height: 1.5; }
+.tsr-n { font-size: 11.5px; font-weight: 700; padding: 1px 9px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-variant-numeric: tabular-nums; }
+.tsr-0 { border-style: dashed; }
+.tsr-0 .tsr-a { color: var(--danger); }
+.sharaf dd:has(> .tsr) { display: block; }
+@media (max-width: 560px) { .sharaf dd:has(> .tsr) { grid-column: 1 / -1; } .tsr { max-width: none; } }
 .sharaf dd { display: flex; flex-wrap: wrap; gap: 2px 14px; align-items: baseline; }
 @media (max-width: 420px) { .vitem { grid-template-columns: 44px minmax(0, 1fr) auto; gap: 8px; padding: 8px 10px; } .vitem .rank { min-width: 0; padding: 3px 4px; font-size: 13px; } }
 .pill.jenis .ar { font-size: 15px; line-height: 1; }

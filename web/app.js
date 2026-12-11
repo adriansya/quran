@@ -55,8 +55,9 @@ function sharafRows(L) {
   if (L.k === "f" && (L.mudhari || L.amr)) {  // tashrif istilahi, dibaca kanan ke kiri: madhi – mudhari' – amr
     // angka = kemunculan di Al-Qur'an (semua orang/jumlah); bentuk yang tidak pernah muncul ditulis merah tanpa angka
     const tn = L.tn || [];
-    const it = [[L.ar, "madhi", tn[0]], [L.mudhari, "mudhari'", tn[1]], [L.amr, "amr", tn[2]]].filter(([a]) => a);
-    r.push(["Tashrif", `<span class="tsr" dir="rtl">${it.map(([a, lab, n]) => `<span class="tsr-i${n === 0 ? " tsr-0" : ""}"${n === 0 ? ' title="Tidak ada di Al-Qur\'an"' : ""}><span class="ar dar">${a}</span><span class="tsr-l" dir="ltr">${lab}</span>${n ? `<span class="tsr-n" dir="ltr">${fmt(n)}×</span>` : ""}</span>`).join('<span class="tsr-s" aria-hidden="true">–</span>')}</span>`]);
+    const it = [[L.ar, "Madhi", "lampau", tn[0]], [L.mudhari, "Mudhari'", "sekarang/akan", tn[1]], [L.amr, "Amr", "perintah", tn[2]]].filter(([a]) => a);
+    r.push(["Tashrif", `<div class="tsr" dir="rtl">${it.map(([a, lab, arti, n]) => `<div class="tsr-i${n === 0 ? " tsr-0" : ""}" dir="ltr"${n === 0 ? ' title="Bentuk ini tidak ada di Al-Qur\'an"' : ""}>
+      <span class="tsr-l">${lab}<small>${arti}</small></span><span class="ar tsr-a">${a}</span>${n ? `<span class="tsr-n">${fmt(n)}×</span>` : ""}</div>`).join("")}</div>`]);
   } else if (L.mudhari) r.push(["Mudhari'", `<span class="ar dar">${L.mudhari}</span>`]);
   const link = (id) => { const X = LEMMAS[id]; return X ? `<a class="jm" href="#/kata/${X.id}"><span class="ar dar">${X.ar}</span> <span class="muted small">${esc(X.mean[0] || "")} · ${fmt(X.n)}×</span></a>` : ""; };
   if (Number.isInteger(L.mufrad)) r.push(["Mufrad", link(L.mufrad) + ` <span class="muted small">(kartu ini bentuk jamak taksirnya)</span>`]);
