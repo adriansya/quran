@@ -114,7 +114,7 @@ function lemmaRow(L) {
   return `<a class="vitem" href="#/kata/${L.id}">
     <span class="rank" title="Urutan frekuensi: 1 = paling sering muncul">${fmt(L.id + 1)}</span>
     <span><div class="mean">${esc(L.mean.slice(0, 2).join("; ") || "—")}</div>
-      <div class="meta">${esc(L.tr)} · ${esc(L.jenis[0])} · ${fmt(L.n)}×</div></span>
+      <div class="meta">${esc(L.jenis[0])} · ${fmt(L.n)}×</div></span>
     <span class="ar-col"><span class="ar-stack"><span class="ar">${L.ar}</span>${L.rasm ? `<span class="ar rasm-sm" title="tulisan mushaf">${L.rasm}</span>` : ""}</span><span class="dot s${level(L.id)}" title="status hafalan"></span></span>
   </a>`;
 }
@@ -221,7 +221,7 @@ function pageVocab(q, mod) {
     : `${fmt(LEMMAS.length)} kata dasar (lemma), diurutkan dari yang paling sering muncul. Lihat juga <a href="#/kosakata?m=70">170 kata kunci 70% Plus</a> dan <a href="#/akar">daftar akar kata</a>.`}</p>
   <div class="seg kls" id="kls" role="group" aria-label="Kelas kata"><button data-v="">Semua</button>${["i", "f", "h"].map((k) => `<button data-v="k:${k}">${KELAS_AR[k][0]} <span class="ar">${KELAS_AR[k][1]}</span></button>`).join("")}</div>
   <div class="toolbar">
-    <input id="q" type="search" placeholder="Cari arti, latin, atau Arab…" value="${esc(state.q)}" autocomplete="off">
+    <input id="q" type="search" placeholder="Cari arti atau kata Arab…" value="${esc(state.q)}" autocomplete="off">
     <select id="pos" aria-label="Jenis kata">${jenisOptions()}</select>
     <select id="st"><option value="">Semua status</option><option value="0">Belum dipelajari</option><option value="1">Sedang dipelajari</option><option value="2">Sudah lulus</option></select>
   </div>
@@ -292,7 +292,7 @@ async function pageLemma(id) {
     <div class="lp-word">
       <div class="ar lp-big">${L.ar}</div>
       ${L.rasm ? `<div class="rasm">${rasmHTML(L)}</div>` : ""}
-      ${L.form && stripAr(L.form) !== stripAr(L.ar) ? `<div class="lp-form"><span>bentuk tersering</span><span class="ar">${L.form}</span><span class="lp-tr">${esc(L.tr)}</span></div>` : `<div class="lp-form"><span class="lp-tr">${esc(L.tr)}</span></div>`}
+      ${L.form && stripAr(L.form) !== stripAr(L.ar) ? `<div class="lp-form"><span>bentuk tersering</span><span class="ar">${L.form}</span></div>` : ""}
     </div>
     <div class="lp-main">
       <div class="lp-tags"><span class="pill accent jenis" title="${esc(L.jenis[2])}">${esc(L.jenis[0])} · <span class="ar">${L.jenis[1]}</span> · ${esc(L.jenis[2])}</span>${L.menempel ? `<span class="pill" title="Ditulis bersambung dengan kata sesudahnya">huruf menempel</span>` : ""}</div>
@@ -365,7 +365,7 @@ async function pageRoot(bw) {
 }
 
 function pageSurahList() {
-  $app.innerHTML = `<h1>Baca per surah</h1><p class="muted">Kata per kata dengan arti, transliterasi, dan terjemah Kemenag. Ketuk kata untuk melihat kosakatanya.</p>
+  $app.innerHTML = `<h1>Baca per surah</h1><p class="muted">Kata per kata dengan arti dan terjemah Kemenag. Ketuk kata untuk melihat kosakatanya.</p>
   <div class="toolbar"><input id="q" type="search" placeholder="Cari surah…"></div><div id="list" class="slist"></div>`;
   const render = (qs) => {
     qs = qs.toLowerCase();
@@ -418,20 +418,18 @@ async function pageSurah(n, q) {
   <div class="muted">${esc(c.arti)} · ${c.ayat} ayat · ${c.place === "makkah" ? "Makkiyah" : "Madaniyah"}</div></div>
   <div class="ar" style="font-size:36px">${c.ar}</div></div>
   <div class="toolbar"><label class="small"><input type="checkbox" id="m" ${settings.showM ? "checked" : ""}> Arti per kata</label>
-  <label class="small"><input type="checkbox" id="t" ${settings.showT ? "checked" : ""}> Transliterasi</label>
   ${m70 ? `<span class="klg small"><span class="m70-in">● 70% Plus</span><span class="m70-out">● kata baru</span></span><a class="btn sm" href="#/surah/${n}">Tampilan biasa</a>`
     : `<span class="klg small"><span class="k-i">● Isim</span><span class="k-f">● Fi'il</span><span class="k-h">● Harf</span><span class="kn">▁ sudah lulus</span></span><a class="btn sm" href="#/surah/${n}?m=70">Lihat kata 70% Plus</a>`}</div>
   ${m70box}
-  <div id="ayat" class="${settings.showM ? "" : "hide-m"} ${settings.showT ? "" : "hide-t"}">${V.map((v) => `
+  <div id="ayat" class="${settings.showM ? "" : "hide-m"}">${V.map((v) => `
     <div class="ayah" id="a${v.n}"><span class="num">${v.n}</span>
-      <div class="words">${v.w.map((w, i) => `<a class="word ${m70 ? (wIn(`${n}:${v.n}:${i + 1}`, w[3]) ? "w70" : "wnew") : "k-" + wordKind(LI.get(`${n}:${v.n}:${i + 1}`), w[3])}${!m70 && level(w[3]) >= 2 ? " known" : ""}" href="#/kata/${w[3]}"><span class="ar">${w[0]}</span><span class="m">${esc(w[1])}</span><span class="t">${esc(w[2])}</span></a>`).join("")}</div>
+      <div class="words">${v.w.map((w, i) => `<a class="word ${m70 ? (wIn(`${n}:${v.n}:${i + 1}`, w[3]) ? "w70" : "wnew") : "k-" + wordKind(LI.get(`${n}:${v.n}:${i + 1}`), w[3])}${!m70 && level(w[3]) >= 2 ? " known" : ""}" href="#/kata/${w[3]}"><span class="ar">${w[0]}</span><span class="m">${esc(w[1])}</span></a>`).join("")}</div>
       <div class="tr">${esc(v.t)}</div></div>`).join("")}</div>
   <div class="row" style="justify-content:space-between;margin-top:16px">
     ${n > 1 ? `<a class="btn" href="#/surah/${n - 1}${m70 ? "?m=70" : ""}">← ${esc(CHAPTERS[n - 2].name)}</a>` : "<span></span>"}
     ${n < 114 ? `<a class="btn" href="#/surah/${n + 1}${m70 ? "?m=70" : ""}">${esc(CHAPTERS[n].name)} →</a>` : ""}</div>`;
   const box = document.getElementById("ayat");
   document.getElementById("m").onchange = (e) => { settings.showM = e.target.checked; saveSettings(); box.classList.toggle("hide-m", !settings.showM); };
-  document.getElementById("t").onchange = (e) => { settings.showT = e.target.checked; saveSettings(); box.classList.toggle("hide-t", !settings.showT); };
   const a = q.get("a"); if (a) document.getElementById("a" + a)?.scrollIntoView({ block: "center" });
 }
 

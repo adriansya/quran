@@ -204,7 +204,7 @@ export function pagePanduan(C) {
   ${card("kata", "📖", "Halaman kata", `
     <p>Ketuk kata di mana saja (latihan, kosakata, surah, mushaf) untuk membuka halaman lengkapnya.</p>
     <dl class="pd-dl">
-      <dt>Panel kata Arab</dt><dd>Bentuk kamus (dasar) kata itu, ejaan di mushaf bila berbeda, dan bentuk yang paling sering muncul beserta cara bacanya.</dd>
+      <dt>Panel kata Arab</dt><dd>Bentuk kamus (dasar) kata itu, ejaan di mushaf bila berbeda, dan bentuk yang paling sering muncul di Al-Qur'an.</dd>
       <dt>Jenis kata</dt><dd>Label hijau, mis. <i>Fi'il tsulatsi mujarrad</i>. Penjelasannya ada di <a href="#" data-go="pd-jenis">Glosarium</a>.</dd>
       <dt>Statistik</dt><dd>Berapa kali muncul (semua bentuknya), peringkat (No. 1 = paling sering), dan akar kata. Bilah hijau menunjukkan cakupan bila kamu hafal semua kata sampai peringkat ini.</dd>
       <dt>Wazan</dt><dd>Pola kata. Lihat <a href="#" data-go="pd-pola">Pola fi'il</a>.</dd>
@@ -216,10 +216,10 @@ export function pagePanduan(C) {
 
   ${card("baca", "🕌", "Surah, Mushaf & Kosakata", `
     <dl class="pd-dl">
-      <dt><a href="#/surah">Surah</a></dt><dd>Baca per surah, kata per kata dengan arti dan transliterasi. Warna kata: <b>hitam</b> isim, <span style="color:var(--k-f)"><b>warna fi'il</b></span>, <span style="color:var(--k-h)"><b>warna harf</b></span>; kata bergaris bawah = sudah lulus.</dd>
+      <dt><a href="#/surah">Surah</a></dt><dd>Baca per surah, kata per kata dengan arti dan terjemah Kemenag. Warna kata: <b>hitam</b> isim, <span style="color:var(--k-f)"><b>warna fi'il</b></span>, <span style="color:var(--k-h)"><b>warna harf</b></span>; kata bergaris bawah = sudah lulus.</dd>
       <dt>Mode 70%</dt><dd>Tombol \"Lihat kata 70% Plus\": kata <b class="pd-green">hijau</b> termasuk 170 kata inti, <b class="pd-red">merah</b> kata baru. Persentase di atas menunjukkan berapa banyak kata surah itu yang sudah tercakup.</dd>
       <dt><a href="#/mushaf">Mushaf</a></dt><dd>Latihan mandiri per halaman mushaf. Kata <b class="pd-red">merah</b> = pertama kali muncul di Al-Qur'an; tebak artinya, lalu ketuk kata untuk mengecek. Daftar kata baru ada di bawah halaman.</dd>
-      <dt><a href="#/kosakata">Kosakata</a></dt><dd>Semua kata dasar urut paling sering. Saring dengan tombol Isim/Fi'il/Harf, jenis kata, status hafalan, atau cari dengan Arab/latin/arti. <a href="#/kosakata?m=70">170 kata kunci</a> punya daftar sendiri.</dd>
+      <dt><a href="#/kosakata">Kosakata</a></dt><dd>Semua kata dasar urut paling sering. Saring dengan tombol Isim/Fi'il/Harf, jenis kata, status hafalan, atau cari dengan kata Arab atau arti. <a href="#/kosakata?m=70">170 kata kunci</a> punya daftar sendiri.</dd>
       <dt><a href="#/akar">Akar kata</a></dt><dd>Daftar akar kata beserta semua turunannya.</dd>
     </dl>`)}
 
