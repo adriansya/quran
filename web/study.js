@@ -367,7 +367,7 @@ export async function pageStudy() {
     $("qLab").innerHTML = `Apa artinya? <span class="tag ${kind}">${KIND[kind]}</span>`;
     $("qMeta").textContent = `No. ${C.fmt(L.id + 1)} · ${JAL.grp[L.id] || L.jenis[0]} · ${C.fmt(L.n)}× dalam Al-Qur'an`;
     $("word").textContent = L.ar;
-    $("hint").hidden = true; // transliterasi tidak ditampilkan saat menjawab (tetap ada di detail jawaban)
+    $("hint").hidden = true; // transliterasi tidak ditampilkan di latihan
     $("rasm").innerHTML = ""; // tulisan mushaf ditampilkan di detail jawaban saja
     $("opts").innerHTML = options(L).map((M, i) => `<button class="opt" type="button" data-id="${M.id}"><span class="k">${"ABCD"[i]}</span><span class="t">${C.esc(answerOf(M))}</span></button>`).join("");
     $("opts").querySelectorAll(".opt").forEach((b) => (b.onclick = () => answer(+b.dataset.id)));
@@ -403,7 +403,7 @@ export async function pageStudy() {
     // detail kata
     $("det").innerHTML = `
       <dt>Arti</dt><dd><b>${C.esc(L.mean.join("; "))}</b></dd>
-      <dt>Kata dasar</dt><dd><a href="#/kata/${L.id}" class="ar dar">${L.ar}</a> <span class="muted">${C.esc(L.tr)}</span></dd>
+      <dt>Kata dasar</dt><dd><a href="#/kata/${L.id}" class="ar dar">${L.ar}</a></dd>
       <dt>Jenis kata</dt><dd>${C.esc(L.jenis[0])} · <span class="ar dar">${L.jenis[1]}</span> <span class="muted small">(${C.esc(L.jenis[2])})</span></dd>
       ${L.rasm ? `<dt>Tulisan mushaf</dt><dd class="rasm-dd"><span class="ar">${L.rasm}</span>${L.rasmX ? ' <span class="pill khas">ejaan khas mushaf</span>' : ""}</dd>` : ""}
       ${C.sharafRows(L)}
