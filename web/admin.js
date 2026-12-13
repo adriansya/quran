@@ -113,16 +113,27 @@ const polos = (t) => String(t || "").replace(HARAKAT, "").replace(/[أإآٱ]/g,
 async function koreksiUI(C, box) {
   const { LEMMAS, fmt, esc, K } = C;
   const byBw = new Map(LEMMAS.map((L) => [L.bw, L]));
+  const tabs = (xs, on = "") => [["", "Semua", "كُلُّ الْكَلِمَاتِ"], ["i", "Isim", "اسْمٌ"], ["f", "Fi'il", "فِعْلٌ"], ["h", "Harf", "حَرْفٌ"]].map(([v, lab, ar]) =>
+    `<button type="button" data-v="${v}"${v === on ? ' class="on"' : ""}><span class="kt-l">${lab} <span class="ar">${ar}</span></span><b class="kt-n">${fmt(v ? xs.filter((L) => L.k === v).length : xs.length)}</b><span class="kt-s">kata</span></button>`).join("");
+  // Pencocokan pencarian: huruf Arab (tanpa harakat), arti sekarang/asli, latin, atau kode buckwalter.
+  const cocok = (L, raw) => {
+    const q = raw.trim().toLowerCase(); if (!q) return true;
+    if (/[\u0600-\u06FF]/.test(q)) return polos(L.ar).includes(polos(q));
+    return (L.tr || "").toLowerCase().includes(q) || L.bw.toLowerCase() === q ||
+      L.mean.some((m) => m.toLowerCase().includes(q)) || (L.mean0 || []).some((m) => m.toLowerCase().includes(q));
+  };
   box.innerHTML = `<p class="muted">Ubah arti kata dasar (bukan terjemah per kata di ayat). Perubahan langsung berlaku untuk semua pengguna
     dan tidak memengaruhi progres hafalan. Arti asli tetap tersimpan dan bisa dikembalikan kapan saja.</p>
     <div class="card"><div class="card-h"><h2>Daftar kata</h2><span class="muted small" id="kcount"></span></div>
-      <div class="kor-tabs" id="kk" role="group" aria-label="Kelas kata">${[["", "Semua", "كُلُّ الْكَلِمَاتِ"], ["i", "Isim", "اسْمٌ"], ["f", "Fi'il", "فِعْلٌ"], ["h", "Harf", "حَرْفٌ"]].map(([v, lab, ar]) =>
-        `<button type="button" data-v="${v}"${v ? "" : ' class="on"'}><span class="kt-l">${lab} <span class="ar">${ar}</span></span><b class="kt-n">${fmt(v ? LEMMAS.filter((L) => L.k === v).length : LEMMAS.length)}</b><span class="kt-s">kata</span></button>`).join("")}</div>
-      <div class="toolbar"><input id="kq" type="search" placeholder="Cari Arab, latin, atau arti… (mis. قلب, qalb, hati)" autocomplete="off"></div>
+      <div class="kor-tabs" id="kk" role="group" aria-label="Kelas kata">${tabs(LEMMAS)}</div>
+      <div class="toolbar"><input id="kq" type="search" placeholder="Cari kata Arab atau arti… (mis. قلب, hati)" autocomplete="off"></div>
       <div id="kres"></div>
       <div class="row" style="justify-content:center;margin-top:10px"><button id="kmore" class="btn" type="button">Tampilkan lebih banyak</button></div></div>
     <section class="card kor-ed" id="ked" hidden></section>
-    <div class="card"><div class="card-h"><h2>Sudah dikoreksi</h2><span class="muted small" id="kn"></span></div><div id="klist"><p class="muted">Memuat…</p></div></div>`;
+    <div class="card"><div class="card-h"><h2>Sudah dikoreksi</h2><span class="muted small" id="kn"></span></div>
+      <div class="kor-tabs" id="dk" role="group" aria-label="Kelas kata (sudah dikoreksi)">${tabs([])}</div>
+      <div class="toolbar"><input id="dq" type="search" placeholder="Cari kata yang sudah dikoreksi (Arab atau arti)…" autocomplete="off"></div>
+      <div id="klist"><p class="muted">Memuat…</p></div></div>`;
   const $ = (id) => document.getElementById(id);
   let daftar = [];
   const row = (L, extra = "") => `<tr data-bw="${esc(L.bw)}"><td class="ar dar">${L.ar}</td><td>${esc(L.mean.join("; "))}${L.koreksi ? ' <span class="pill">dikoreksi</span>' : ""}</td>
@@ -131,19 +142,22 @@ async function koreksiUI(C, box) {
   async function muatDaftar() {
     const j = await adminRpc("admin_koreksi_daftar").catch((e) => ({ ok: false, err: e.message }));
     if (!j.ok) { $("klist").innerHTML = `<p class="muted">Gagal memuat (${esc(j.err || "")}). Sudahkah docs/koreksi.sql dijalankan di Supabase?</p>`; return; }
-    daftar = j.list;
-    $("kn").textContent = `${daftar.length} kata`;
-    $("klist").innerHTML = daftar.length ? `<div class="dscroll"><table class="dtbl kor-t"><thead><tr><th>Kata</th><th>Arti sekarang</th><th>×</th><th>Arti asli</th><th>Diubah</th><th></th></tr></thead><tbody>${
-      daftar.map((d) => { const L = byBw.get(d.bw); return L ? row(L, `<td class="muted">${esc((L.mean0 || []).join("; "))}</td><td class="muted small">${tgl(d.diubah)}</td>`) : ""; }).join("")}</tbody></table></div>`
-      : `<p class="muted">Belum ada koreksi.</p>`;
+    daftar = j.list.map((d) => ({ d, L: byBw.get(d.bw) })).filter((x) => x.L);
+    $("dk").innerHTML = tabs(daftar.map((x) => x.L), dKelas);
+    tampilDaftar();
+  }
+  let dKelas = "";
+  function tampilDaftar() {
+    const xs = daftar.filter(({ L }) => (!dKelas || L.k === dKelas) && cocok(L, $("dq").value));
+    $("kn").textContent = xs.length === daftar.length ? `${fmt(daftar.length)} kata` : `${fmt(xs.length)} dari ${fmt(daftar.length)} kata`;
+    $("klist").innerHTML = !daftar.length ? `<p class="muted">Belum ada koreksi.</p>` : !xs.length ? `<p class="muted">Tidak ditemukan.</p>`
+      : `<div class="dscroll"><table class="dtbl kor-t"><thead><tr><th>Kata</th><th>Arti sekarang</th><th>×</th><th>Arti asli</th><th>Diubah</th><th></th></tr></thead><tbody>${
+        xs.map(({ d, L }) => row(L, `<td class="muted">${esc((L.mean0 || []).join("; "))}</td><td class="muted small">${tgl(d.diubah)}</td>`)).join("")}</tbody></table></div>`;
   }
   // Daftar kata: default semua kata, urut seperti Kosakata (paling sering dulu); bisa disaring kelas kata & dicari.
   let kelas = "", batas = 100;
   function cari() {
-    const q = $("kq").value.trim().toLowerCase();
-    const qa = polos(q), isAr = /[\u0600-\u06FF]/.test(q);
-    const hasil = LEMMAS.filter((L) => (!kelas || L.k === kelas) && (!q || (isAr ? polos(L.ar).includes(qa) : (L.tr || "").toLowerCase().includes(q) || L.bw.toLowerCase() === q ||
-      L.mean.some((m) => m.toLowerCase().includes(q)) || (L.mean0 || []).some((m) => m.toLowerCase().includes(q)))));
+    const hasil = LEMMAS.filter((L) => (!kelas || L.k === kelas) && cocok(L, $("kq").value));
     $("kcount").textContent = `${fmt(hasil.length)} kata`;
     $("kres").innerHTML = hasil.length ? `<div class="dscroll"><table class="kor-list"><thead><tr><th title="Peringkat di daftar ini"><span class="kl-wide">Peringkat</span><span class="kl-narrow">#</span></th><th title="Nomor urut kata di seluruh Al-Qur'an (paling sering = 1)">No.</th><th>Kata</th><th>Arti</th><th class="num">Muncul</th><th></th></tr></thead><tbody>${
       hasil.slice(0, batas).map((L, i) => `<tr data-bw="${esc(L.bw)}"><td><span class="kl-rk${i < 3 ? " top" : ""}">${fmt(i + 1)}</span></td><td><span class="kl-no">${fmt(L.id + 1)}</span></td>
@@ -187,6 +201,9 @@ async function koreksiUI(C, box) {
   let t; $("kq").oninput = () => { clearTimeout(t); t = setTimeout(() => { batas = 100; cari(); }, 150); };
   $("kk").onclick = (e) => { const b = e.target.closest("button"); if (!b) return; kelas = b.dataset.v; batas = 100;
     $("kk").querySelectorAll("button").forEach((x) => x.classList.toggle("on", x === b)); cari(); };
+  let t2; $("dq").oninput = () => { clearTimeout(t2); t2 = setTimeout(tampilDaftar, 150); };
+  $("dk").onclick = (e) => { const b = e.target.closest("button"); if (!b) return; dKelas = b.dataset.v;
+    $("dk").querySelectorAll("button").forEach((x) => x.classList.toggle("on", x === b)); tampilDaftar(); };
   $("kmore").onclick = () => { batas += 200; cari(); };
   cari();
   box.onclick = (e) => { const b = e.target.closest("tr[data-bw] button.btn"); if (b) ubah(b.closest("tr").dataset.bw); };
