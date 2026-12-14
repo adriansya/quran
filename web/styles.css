@@ -1479,3 +1479,26 @@ kbd { font: 600 12px/1 ui-monospace, monospace; padding: 3px 6px; border-radius:
   .pd-dl > :nth-child(2) { border-top: 0; } .pd-ist dt { max-width: none; }
 }
 @media (max-width: 480px) { .pd-two { grid-template-columns: 1fr; } }
+
+/* HP: beranda & header lebih ringkas (huruf lebih kecil, tidak terpotong) */
+@media (max-width: 600px) {
+  .top-r { gap: 5px; }
+  .brand-ar { font-size: 17px; }
+  .help-btn { width: 28px; height: 28px; font-size: 14px; }
+  .hud { gap: 4px; }
+  .hud-c { padding: 1px 7px; font-size: 12px; border-width: 1.5px; }
+  .acct-btn { width: 30px; height: 30px; font-size: 13px; }
+  .hello { padding: 18px 14px; gap: 12px; border-radius: 20px; }
+  .hello .hi { font-size: 12px; }
+  .hello h1 { font-size: 21px; line-height: 1.18; }
+  .hello .lead { font-size: 13px; line-height: 1.55; margin-bottom: 12px; }
+  .hello .row { flex-wrap: wrap; gap: 8px; }
+  .hello .btn.big { font-size: 14px; padding: 9px 14px; }
+  .hello .btn:not(.primary) { font-size: 13px; padding: 9px 12px; }
+  .me-strip { gap: 5px; margin-top: 10px; }
+  .me-strip .chip-s { font-size: 12px; padding: 3px 9px; }
+  .hello-r { padding: 14px 12px; gap: 6px; border-radius: 18px; }
+  .hello-r .ring { width: 132px !important; height: 132px !important; } .hello-r .ring svg { width: 132px; height: 132px; }
+  .hello-r .ring.big .ring-in b { font-size: 26px; } .hello-r .ring.big .ring-in small { font-size: 10px; max-width: 100px; line-height: 1.2; }
+  .hr-t { font-size: 12px; margin-top: 0; }
+}
